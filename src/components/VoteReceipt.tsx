@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { Search, CheckCircle2, XCircle, Loader2, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { fetchBallotByReceiptCode, fetchBallotByReceipt } from '@/lib/supabase';
+import { verifyReceipt } from '@/lib/ballotReceipt';
+
+interface Props {
+  onBack: () => void;
+}
+
+type VerifyState = 'idle' | 'checking' | 'verified' | 'not_found';
+
+export default function VoteReceipt({ onBack }: Props) {
+  const [code, setCode] = useState('');
+  const [state, setState] = useState<VerifyState>('idle');
+  const [detail, setDetail] = useState('');
+
+  async function handleVerify() {
+    if (!code.trim()) return;
+    setState('checking');
+    setDetail('');
+
+    try {
+      const trimmed = code.trim().toUpperCase();
+      let entry = await fetchBallotByReceiptCode(trimmed);
+      if (!entry) {
+        entry = await fetchBallotByReceipt(trimmed);
+      }
+
+      if (!entry) {
+        setState('not_found');
+        setDetail('No ballot found with this tracker code. Check the code and try again.');
+        return;
+      }
+
+      const result = await verifyReceipt(entry.receipt_hash, {
+        receipt_hash: entry.receipt_hash,
+        encrypted_vote_payload: entry.encrypted_vote_payload,
+        cast_at: entry.cast_at,
+      });
+
+      if (result.verified) {
+        setState('verified');
+        const castDate = new Date(entry.cast_at).toLocaleString();
+        setDetail(`Ballot verified in the public ledger. Cast at ${castDate}. Your vote was counted.`);
+      } else {
+        setState('not_found');
+        setDetail(result.reason);
+      }
+    } catch {
+      setState('not_found');
+      setDetail('Verification failed — could not reach the ballot ledger.');
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 overflow-y-auto" style={{ background: '#030712' }}>
+      <div className="max-w-lg mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-8">
+          <button onClick={onBack} className="p-2 rounded transition-colors" style={{ color: 'rgba(255,255,255,0.6)' }}>
+            <ArrowLeft size={20} />
+          </button>
+          <div>
+            <h1 className="font-cinzel font-bold text-lg tracking-wider" style={{ color: '#c9a84c' }}>
+              BALLOT VERIFICATION
+            </h1>
+            <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+              Verify your vote was counted — without revealing your choice
+            </p>
+          </div>
+        </div>
+
+        {/* Info card */}
+        <div className="rounded-lg p-5 mb-6" style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.2)' }}>
+          <div className="flex items-start gap-3">
+            <ShieldCheck size={24} className="flex-shrink-0 mt-0.5" style={{ color: '#c9a84c' }} />
+            <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
+              Enter the tracker code you received after casting your ballot. The system
+              will search the public ballot ledger and confirm your vote was recorded —
+              without revealing which candidate you selected.
+            </p>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="flex gap-2 mb-6">
+          <input
+            type="text"
+            value={code}
+            onChange={e => setCode(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && state !== 'checking') handleVerify(); }}
+            placeholder="XXXX-XXXX"
+            className="flex-1 font-mono text-lg tracking-[0.2em] text-center px-4 py-3 rounded outline-none transition-all"
+            style={{
+              background: 'rgba(255,255,255,0.05)',
+              border: '1.5px solid rgba(201,168,76,0.3)',
+              color: '#c9a84c',
+              caretColor: '#c9a84c',
+            }}
+          />
+          <button
+            onClick={handleVerify}
+            disabled={!code.trim() || state === 'checking'}
+            className="px-5 rounded flex items-center justify-center transition-all"
+            style={{
+              background: code.trim() ? '#c9a84c' : 'rgba(201,168,76,0.15)',
+              color: code.trim() ? '#1a1a22' : 'rgba(255,255,255,0.3)',
+              cursor: code.trim() && state !== 'checking' ? 'pointer' : 'not-allowed',
+            }}
+          >
+            {state === 'checking' ? <Loader2 size={20} className="animate-spin" /> : <Search size={20} />}
+          </button>
+        </div>
+
+        {/* Results */}
+        {state === 'verified' && (
+          <div className="rounded-lg p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.3)' }}>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 size={28} className="flex-shrink-0" style={{ color: '#2ecc71' }} />
+              <div>
+                <p className="font-cinzel text-sm font-bold tracking-wider mb-1" style={{ color: '#2ecc71' }}>
+                  BALLOT VERIFIED
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                  {detail}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {state === 'not_found' && (
+          <div className="rounded-lg p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(224,85,85,0.08)', border: '1px solid rgba(224,85,85,0.3)' }}>
+            <div className="flex items-start gap-3">
+              <XCircle size={28} className="flex-shrink-0" style={{ color: '#e05555' }} />
+              <div>
+                <p className="font-cinzel text-sm font-bold tracking-wider mb-1" style={{ color: '#e05555' }}>
+                  NOT FOUND
+                </p>
+                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                  {detail}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Audit note */}
+        <p className="text-center text-[11px] mt-8" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          Every ballot is cryptographically sealed and recorded in the tamper-evident audit chain.
+          Your tracker code proves the ballot exists without exposing your vote.
+        </p>
+      </div>
+    </div>
+  );
+}

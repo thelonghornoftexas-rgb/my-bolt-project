@@ -1,0 +1,173 @@
+import { useState, useEffect, useRef } from 'react';
+import { ShieldAlert, MonitorOff, PhoneCall, X } from 'lucide-react';
+import { captureGuard, type CaptureThreat } from '@/lib/captureGuard';
+
+interface Props {
+  active: boolean;
+  onExit: () => void;
+}
+
+// Global capture-prohibition guard that runs across the entire voting flow.
+// Shows a full-screen overlay when a screenshot, screen share, or phone call
+// is detected — on every voting step, not just the ballot.
+export default function CaptureProhibitionGuard({ active, onExit }: Props) {
+  const [screenshotDetected, setScreenshotDetected] = useState(false);
+  const [screenShareBlocked, setScreenShareBlocked] = useState(false);
+  const [callBlocked, setCallBlocked] = useState(false);
+  const disposedRef = useRef(false);
+
+  useEffect(() => {
+    if (!active) return;
+
+    captureGuard.start();
+
+    // Check for active screen sharing or calls on entry — block if detected
+    captureGuard.snapshot().then((threats: CaptureThreat[]) => {
+      if (disposedRef.current) return;
+      if (threats.some(t => t.type === 'screen_share')) {
+        setScreenShareBlocked(true);
+      }
+      if (threats.some(t => t.type === 'active_call')) {
+        setCallBlocked(true);
+      }
+    });
+
+    const disposeIntercept = captureGuard.onScreenshotIntercept(() => {
+      setScreenshotDetected(true);
+    });
+
+    const disposeThreat = captureGuard.onThreat((threat: CaptureThreat) => {
+      if (threat.type === 'screenshot') {
+        setScreenshotDetected(true);
+      } else if (threat.type === 'screen_share') {
+        setScreenShareBlocked(true);
+      } else if (threat.type === 'active_call') {
+        setCallBlocked(true);
+      }
+    });
+
+    disposedRef.current = false;
+
+    return () => {
+      disposedRef.current = true;
+      disposeIntercept();
+      disposeThreat();
+    };
+  }, [active]);
+
+  // Reset state when deactivated
+  useEffect(() => {
+    if (!active) {
+      setScreenshotDetected(false);
+      setScreenShareBlocked(false);
+      setCallBlocked(false);
+    }
+  }, [active]);
+
+  if (!active) return null;
+
+  // ── Phone call prohibited overlay ──
+  if (callBlocked) {
+    return (
+      <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden"
+        style={{ background: 'rgba(3,7,18,0.97)' }}>
+        <div
+          className="relative z-10 max-w-md mx-4 rounded-2xl p-8 text-center"
+          style={{
+            background: 'rgba(179,25,66,0.15)',
+            border: '2px solid rgba(224,85,85,0.5)',
+            backdropFilter: 'blur(16px)',
+          }}
+        >
+          <div
+            className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-5"
+            style={{ background: 'rgba(224,85,85,0.18)', border: '2px solid rgba(224,85,85,0.4)' }}
+          >
+            <PhoneCall size={32} color="#e05555" />
+          </div>
+          <h1 className="font-cinzel font-bold text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
+            PHONE CALLS ARE PROHIBITED
+          </h1>
+          <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
+            An active phone call or video meeting was detected on your device. Voting is not allowed while you are on a call.
+            <br /><br />
+            Please end all calls and meetings, then return to vote.
+          </p>
+          <button
+            onClick={onExit}
+            className="btn-secondary w-full flex items-center justify-center gap-2"
+          >
+            <X size={15} />
+            EXIT VOTING
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Screen-sharing prohibited overlay ──
+  if (screenShareBlocked) {
+    return (
+      <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden"
+        style={{ background: 'rgba(3,7,18,0.97)' }}>
+        <div
+          className="relative z-10 max-w-md mx-4 rounded-2xl p-8 text-center"
+          style={{
+            background: 'rgba(179,25,66,0.15)',
+            border: '2px solid rgba(224,85,85,0.5)',
+            backdropFilter: 'blur(16px)',
+          }}
+        >
+          <div
+            className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-5"
+            style={{ background: 'rgba(224,85,85,0.18)', border: '2px solid rgba(224,85,85,0.4)' }}
+          >
+            <MonitorOff size={32} color="#e05555" />
+          </div>
+          <h1 className="font-cinzel font-bold text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
+            SCREEN SHARING IS PROHIBITED
+          </h1>
+          <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
+            Screen sharing or screen recording was detected on your device. Voting is not allowed while your screen is being shared.
+            <br /><br />
+            Please stop all screen sharing and screen recording, then return to vote.
+          </p>
+          <button
+            onClick={onExit}
+            className="btn-secondary w-full flex items-center justify-center gap-2"
+          >
+            <X size={15} />
+            EXIT VOTING
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Screenshot prohibited overlay ──
+  if (screenshotDetected) {
+    return (
+      <div
+        className="fixed inset-0 z-[200] flex items-center justify-center"
+        style={{ background: 'rgba(3,7,18,0.98)', animation: 'fade-in 0.1s ease' }}
+      >
+        <div className="text-center px-6">
+          <div
+            className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-5"
+            style={{ background: 'rgba(224,85,85,0.18)', border: '2px solid rgba(224,85,85,0.4)' }}
+          >
+            <ShieldAlert size={32} color="#e05555" />
+          </div>
+          <h1 className="font-cinzel font-bold text-2xl sm:text-3xl tracking-[0.2em] mb-4" style={{ color: '#e05555' }}>
+            SCREENSHOT IS PROHIBITED
+          </h1>
+          <p className="text-sm max-w-sm mx-auto leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            Screen capture is not allowed during voting. This incident has been logged and reported.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}

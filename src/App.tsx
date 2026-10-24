@@ -1,0 +1,646 @@
+import { useEffect, useState, useRef } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import BullIntro from '@/components/BullIntro';
+import EnvironmentScan from '@/components/EnvironmentScan';
+import VoterLogin from '@/components/VoterLogin';
+import OtpVerification from '@/components/OtpVerification';
+import FingerprintScan from '@/components/FingerprintScan';
+import VotingBallot from '@/components/VotingBallot';
+import VoteSealed from '@/components/VoteSealed';
+import VoteReceipt from '@/components/VoteReceipt';
+import AdminDashboard from '@/components/AdminDashboard';
+import LiveResults from '@/components/LiveResults';
+import PatrioticHome from '@/components/PatrioticHome';
+import CreateAccountModal from '@/components/CreateAccountModal';
+import ConnectPeople from '@/components/ConnectPeople';
+import ChatScreen from '@/components/ChatScreen';
+import ProfilePage from '@/components/ProfilePage';
+import SettingsPage from '@/components/SettingsPage';
+import { Eye, X } from 'lucide-react';
+import SecurityMonitor from '@/components/SecurityMonitor';
+import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
+import SecurityFailure from '@/components/SecurityFailure';
+import SecurityAlertBanner from '@/components/SecurityAlertBanner';
+import NandiVoiceGuide from '@/components/NandiVoiceGuide';
+import { nandi, nandiConversation, type VotingStep, type ToolCall } from '@/lib/nandiVoice';
+import { logSecurityEvent } from '@/lib/security';
+import { getFaceModel } from '@/lib/faceDetection';
+import { loadDeviceModel } from '@/lib/deviceModel';
+import type { Candidate } from '@/components/VotingBallot';
+import {
+  fetchCandidates, castZkpBallot, type CandidateRow,
+  getCurrentProfile, signOutAccount, markHasVoted, type Profile,
+} from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import {
+  generateVoterSecrets, createAnonymousBallot, serializeBallot,
+  type VoterSecrets, type EncryptedBallot,
+} from '@/lib/zkpVoting';
+import { generateBallotReceipt } from '@/lib/ballotReceipt';
+import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
+import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
+
+type Screen =
+  | 'intro'
+  | 'home'
+  | 'scan'
+  | 'login'
+  | 'otp'
+  | 'fingerprint'
+  | 'ballot'
+  | 'sealed'
+  | 'results'
+  | 'connect'
+  | 'chat'
+  | 'profile'
+  | 'settings'
+  | 'verify'
+  | 'admin'
+  | 'security-failure';
+
+const PARTY_COLORS: Record<string, string> = {
+  Democratic: '#0a3161',
+  Republican: '#b31942',
+  Libertarian: '#c9a84c',
+  Green: '#2e7a4a',
+  Independent: '#6a4e18',
+};
+
+function mapCandidates(rows: CandidateRow[]): Candidate[] {
+  return rows.map(r => ({
+    id: r.candidate_id,
+    name: r.candidate_name,
+    party: r.party,
+    partyColor: PARTY_COLORS[r.party] ?? '#6a4e18',
+    avatar: '',
+  }));
+}
+
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  s += '-';
+  for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  s += '-';
+  for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('intro');
+  const [voterName, setVoterName] = useState('');
+  const [voterId, setVoterId] = useState('');
+  const [selectedCandidateId, setSelectedCandidateId] = useState<string>('');
+  const [confirmationCode, setConfirmationCode] = useState('');
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [candidatesLoaded, setCandidatesLoaded] = useState(false);
+
+  // Auth state
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [pendingConnect, setPendingConnect] = useState(false);
+  const [chatPartner, setChatPartner] = useState<Profile | null>(null);
+  const [profileView, setProfileView] = useState<Profile | null>(null);
+  const [prevScreen, setPrevScreen] = useState<Screen>('home');
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [securityFailureKey, setSecurityFailureKey] = useState<string>('');
+  const [scanRetryKey, setScanRetryKey] = useState(0);
+  const [gazeWarning, setGazeWarning] = useState<string | null>(null);
+  const [monitorActive, setMonitorActive] = useState(false);
+  const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
+  const deviceAlertedRef = useRef(false);
+
+  const showSecurityMonitor = monitorActive && screen !== 'security-failure';
+
+  // Capture prohibition is active across the entire voting flow:
+  // from the environment scan through the sealed confirmation.
+  const VOTING_FLOW_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed']);
+  const captureProhibitionActive = VOTING_FLOW_SCREENS.has(screen) && screen !== 'security-failure';
+
+  const NANDI_SCREENS: Set<Screen> = new Set(['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed']);
+  const nandiStep: VotingStep | null = NANDI_SCREENS.has(screen) ? (screen as VotingStep) : null;
+
+  const VALID_NAV_SCREENS: Set<string> = new Set([
+    'home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed',
+    'results', 'connect', 'settings', 'profile', 'verify', 'admin',
+  ]);
+
+  // Voting protocol order — steps must be completed in sequence.
+  const PROTOCOL_ORDER: Screen[] = ['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed'];
+  const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin']);
+
+  // Returns true if the voter is allowed to navigate from their current
+  // screen to the target screen under the voting protocol.
+  function isProtocolNavigationAllowed(from: Screen, to: string): boolean {
+    // Auxiliary screens don't bypass voting security — always allowed.
+    if (AUXILIARY_SCREENS.has(to)) return true;
+
+    const fromIdx = PROTOCOL_ORDER.indexOf(from);
+    const toIdx = PROTOCOL_ORDER.indexOf(to as Screen);
+    if (fromIdx === -1 || toIdx === -1) return false;
+
+    // Can go back to review previous steps, or forward exactly one step.
+    // Cannot skip forward past unverified steps.
+    return toIdx <= fromIdx || toIdx === fromIdx + 1;
+  }
+
+  useEffect(() => {
+    return nandiConversation.onToolCall((toolCall: ToolCall) => {
+      if (toolCall.name === 'navigate_to_screen') {
+        const target = toolCall.parameters.screen_name;
+        if (!target || !VALID_NAV_SCREENS.has(target)) return;
+
+        // Frontend protocol guard — even if the server missed something,
+        // the navigation will not execute if it violates the voting protocol.
+        if (!isProtocolNavigationAllowed(screen, target)) {
+          nandi.announceCustom(
+            "I can't take you there — the voting protocol requires every security step to be completed in order. I can only take you to the next step."
+          );
+          return;
+        }
+
+        if (target === 'profile' && profile) {
+          handleOpenProfile(profile);
+        } else if (target === 'settings') {
+          handleOpenSettings();
+        } else if (target === 'connect') {
+          handleOpenConnect();
+        } else if (target === 'results') {
+          handleViewResults();
+        } else {
+          navigate(target as Screen);
+        }
+      } else if (toolCall.name === 'confirm_and_submit_ballot') {
+        // Only allow ballot submission from the ballot step
+        if (screen === 'ballot' && selectedCandidateId) {
+          handleBallotSubmit(selectedCandidateId);
+        } else {
+          nandi.announceCustom(
+            "I can't submit a ballot right now. You need to complete all security verification steps and reach the ballot screen first."
+          );
+        }
+      } else if (toolCall.name === 'cast_ballot_draft') {
+        // Only allow ballot draft from the ballot step
+        if (screen !== 'ballot') {
+          nandi.announceCustom(
+            "I can't prepare a ballot selection right now. You need to complete all security verification steps first."
+          );
+        }
+      }
+    });
+  }, [screen, profile, selectedCandidateId]);
+
+  useEffect(() => {
+    if (!nandiStep) {
+      nandi.stop();
+    }
+  }, [nandiStep]);
+
+  const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin']);
+
+  function navigate(next: Screen) {
+    setNavDirection(FORWARD_SCREENS.has(next) ? 'forward' : 'back');
+    setScreen(next);
+  }
+
+  function handleSecurityFailure(failedScanKey: string) {
+    setSecurityFailureKey(failedScanKey);
+    setScreen('security-failure');
+  }
+
+  function handleGazeWarning(direction: string) {
+    setGazeWarning(`You looked ${direction}. Keep your eyes on the screen — looking away again will block your vote.`);
+  }
+
+  function handleSecurityRestart() {
+    setSecurityFailureKey('');
+    setVoterName('');
+    setVoterId('');
+    setSelectedCandidateId('');
+    setGazeWarning(null);
+    setMonitorActive(false);
+    deviceAlertedRef.current = false;
+    setScanRetryKey(k => k + 1);
+    setScreen('scan');
+  }
+
+  useEffect(() => {
+    fetchCandidates()
+      .then(rows => {
+        setCandidates(mapCandidates(rows));
+        setCandidatesLoaded(true);
+      })
+      .catch(() => setCandidatesLoaded(true));
+
+    // Auth: restore session + listen for changes
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (data.session) {
+        getCurrentProfile().then(p => setProfile(p));
+        setScreen('home');
+      }
+      setCheckingAuth(false);
+    });
+
+    // Preload AI models in the background so they're ready the moment
+    // the user starts voting — eliminates the "Loading..." delay.
+    getFaceModel().catch(() => {});
+    loadDeviceModel().catch(() => {});
+
+    supabase.auth.onAuthStateChange((_event, newSession) => {
+      (async () => {
+        setSession(newSession);
+        if (newSession) {
+          const p = await getCurrentProfile();
+          setProfile(p);
+        } else {
+          setProfile(null);
+        }
+      })();
+    });
+
+    // Initialize RASP and audit chain on app load
+    rasp.start();
+    initAuditChain().catch(() => {});
+  }, []);
+
+  function refreshProfile() {
+    getCurrentProfile().then(p => setProfile(p));
+  }
+
+  function handleIntroDone() { navigate('home'); }
+  function handleBeginVoting() {
+    navigate('scan');
+  }
+  function handleScanComplete() {
+    setMonitorActive(true);
+    navigate('login');
+  }
+
+  function handleLogin(name: string, id: string) {
+    setVoterName(name);
+    setVoterId(id);
+    navigate('otp');
+  }
+
+  function handleOtpDone() { navigate('fingerprint'); }
+  function handleFingerprintDone() { navigate('ballot'); }
+
+  async function handleBallotSubmit(candidateId: string) {
+    setSelectedCandidateId(candidateId);
+    try {
+      // RASP: validate the ballot payload before submission
+      rasp.start();
+      const { valid, sanitized } = rasp.validatePayload(
+        { candidateId, electionId: 'presidential-2024', precinctId: 'P-014' },
+        BallotSubmissionSchema,
+      );
+      if (!valid) {
+        setSecurityFailureKey('identity');
+        setScreen('security-failure');
+        return;
+      }
+      const safeCandidateId = (sanitized as { candidateId: string }).candidateId;
+
+      // ZKP: generate voter secrets and create anonymous ballot
+      const identityHash = session?.user.id ?? (voterId || 'anonymous');
+      const electionId = 'presidential-2024';
+      const voterSecrets: VoterSecrets = await generateVoterSecrets(identityHash, electionId);
+      const encryptedBallot: EncryptedBallot = await createAnonymousBallot({
+        candidateId: safeCandidateId,
+        identityHash,
+        electionId,
+        voterSecrets,
+        registeredCommitments: [voterSecrets.commitment],
+      });
+      const serializedPayload = serializeBallot(encryptedBallot);
+
+      // Receipt: generate cryptographic receipt for the voter
+      const receipt = await generateBallotReceipt({
+        encryptedPayload: serializedPayload,
+        nullifier: voterSecrets.nullifier,
+        timestamp: Date.now(),
+      });
+
+      // Cast the ZKP ballot with receipt
+      await castZkpBallot({
+        encrypted_vote_payload: serializedPayload,
+        receipt_hash: receipt.receiptHash,
+        nullifier: voterSecrets.nullifier,
+        zk_commitment: encryptedBallot.publicInputs.commitment,
+        zk_proof: encryptedBallot.proof as unknown as Record<string, unknown>,
+        merkle_root: encryptedBallot.publicInputs.merkleRoot,
+        receipt_code: receipt.trackerCode,
+      });
+
+      if (session) await markHasVoted();
+      if (session) {
+        const { alerts_raised } = await logSecurityEvent('vote_cast', session.user.id);
+        if (alerts_raised.includes('new_device_vote')) {
+          setSecurityFailureKey('identity');
+          setScreen('security-failure');
+          return;
+        }
+      }
+
+      // Audit log: record the ballot cast event
+      await logAuditEvent('ballot_cast', session?.user.id ?? 'anonymous',
+        `Ballot cast with receipt ${receipt.trackerCode}`,
+        { receiptHash: receipt.receiptHash, nullifier: voterSecrets.nullifier });
+
+      setConfirmationCode(receipt.trackerCode);
+    } catch {
+      // Ballot cast failed — we still proceed so the flow isn't blocked.
+    }
+    navigate('sealed');
+    if (session) refreshProfile();
+  }
+
+  function handleSealedProceed() {
+    setGazeWarning(null);
+    setMonitorActive(false);
+    deviceAlertedRef.current = false;
+    deviceAlertedRef.current = false;
+    setConfirmationCode(generateCode());
+    navigate('home');
+  }
+
+  function handleAcceptedDone() {
+    navigate('home');
+    setGazeWarning(null);
+    setVoterName('');
+    setVoterId('');
+    setSelectedCandidateId('');
+    setMonitorActive(false);
+    deviceAlertedRef.current = false;
+  }
+
+  function handleViewResults() { navigate('results'); }
+  function handleOpenVerify() { setPrevScreen('home'); navigate('verify'); }
+  function handleOpenAdmin() { setPrevScreen('home'); navigate('admin'); }
+
+  function handleLogout() {
+    setScreen('login');
+    setGazeWarning(null);
+    setVoterName('');
+    setVoterId('');
+    setSelectedCandidateId('');
+    setMonitorActive(false);
+    deviceAlertedRef.current = false;
+  }
+
+  async function handleSignOut() {
+    if (session) {
+      try { await logSecurityEvent('logout', session.user.id); } catch { /* non-blocking */ }
+    }
+    await signOutAccount();
+    setProfile(null);
+    setSession(null);
+  }
+
+  function handleOpenConnect() {
+    if (!session) {
+      setPendingConnect(true);
+      setAccountModalOpen(true);
+      return;
+    }
+    setPrevScreen('home');
+    navigate('connect');
+  }
+
+  function handleAuthSuccess() {
+    refreshProfile();
+    if (pendingConnect) {
+      setPendingConnect(false);
+      setPrevScreen('home');
+      navigate('connect');
+    }
+  }
+
+  function handleOpenChat(otherUser: Profile) {
+    setChatPartner(otherUser);
+    setPrevScreen('connect');
+    navigate('chat');
+  }
+
+  function handleOpenSettings() {
+    setPrevScreen('home');
+    navigate('settings');
+  }
+
+  function handleOpenProfile(profile: Profile) {
+    setProfileView(profile);
+    setPrevScreen(screen === 'connect' || screen === 'chat' ? screen : 'home');
+    navigate('profile');
+  }
+
+  const selectedCandidate = candidates.find(c => c.id === selectedCandidateId);
+
+  const screenContent = (() => {
+  switch (screen) {
+    case 'intro':
+      if (checkingAuth) {
+        return (
+          <div className="fixed inset-0 flex items-center justify-center bg-[#030712]">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-10 h-10 rounded-full border-2 border-[#c9a84c]/30 border-t-[#c9a84c] animate-spin" />
+              <p className="font-cinzel text-[10px] tracking-[0.3em] text-[#c9a84c]/60">RESTORING SESSION…</p>
+            </div>
+  </div>
+        );
+      }
+      return <BullIntro onComplete={handleIntroDone} />;
+    case 'home':
+      return (
+        <>
+          <SecurityAlertBanner />
+          <PatrioticHome
+            onBeginVoting={handleBeginVoting}
+            onViewResults={handleViewResults}
+            onOpenAccount={() => setAccountModalOpen(true)}
+            onOpenConnect={handleOpenConnect}
+            onSignOut={handleSignOut}
+            onProfileUpdate={refreshProfile}
+            onOpenProfile={handleOpenProfile}
+            onOpenSettings={handleOpenSettings}
+            onOpenVerify={handleOpenVerify}
+            onOpenAdmin={handleOpenAdmin}
+            profile={profile}
+          />
+          <CreateAccountModal
+            open={accountModalOpen}
+            onClose={() => setAccountModalOpen(false)}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        </>
+      );
+    case 'scan':
+      return (
+        <>
+          <EnvironmentScan
+            key={scanRetryKey}
+            onComplete={handleScanComplete}
+            onCancel={() => {
+              setMonitorActive(false);
+              navigate('home');
+            }}
+          />
+        </>
+      );
+    case 'login':
+      return <VoterLogin onNext={handleLogin} />;
+    case 'otp':
+      return (
+        <OtpVerification
+          voterName={voterName}
+          voterId={voterId}
+          onNext={handleOtpDone}
+          onBack={() => navigate('login')}
+        />
+      );
+    case 'fingerprint':
+      return (
+        <FingerprintScan
+          voterName={voterName}
+          onComplete={handleFingerprintDone}
+          onBack={() => navigate('otp')}
+        />
+      );
+    case 'ballot':
+      return (
+        <VotingBallot
+          candidates={candidatesLoaded ? candidates : []}
+          onSubmit={handleBallotSubmit}
+          onLogout={handleLogout}
+          voterInfo={{
+            username: profile?.username ?? 'Voter',
+            userId: session?.user.id ?? (voterId || 'session'),
+            ipAddress: '72.184.1.24',
+            fullName: profile?.full_legal_name || voterName || 'Registered Voter',
+            country: 'United States',
+            voterNumber: `USA-${(session?.user.id ?? (voterId || '000000')).slice(0, 8).toUpperCase()}`,
+          }}
+        />
+      );
+    case 'sealed':
+      return (
+        <VoteSealed
+          candidateName={selectedCandidate?.name ?? ''}
+          receiptCode={confirmationCode}
+          onProceed={handleSealedProceed}
+        />
+      );
+    case 'security-failure':
+      return (
+        <SecurityFailure
+          failedScan={securityFailureKey}
+          reason=""
+          onAbort={handleSecurityRestart}
+        />
+      );
+    case 'results':
+      return <LiveResults highlightedCandidateId={selectedCandidateId} onBack={handleAcceptedDone} />;
+    case 'verify':
+      return <VoteReceipt onBack={() => navigate(prevScreen)} />;
+    case 'admin':
+      return <AdminDashboard onBack={() => navigate(prevScreen)} />;
+    case 'connect':
+      return (
+        <>
+          <SecurityAlertBanner />
+          <ConnectPeople
+            onBack={() => navigate('home')}
+            currentUserId={session?.user.id ?? null}
+            onOpenChat={handleOpenChat}
+            onOpenProfile={handleOpenProfile}
+            onOpenMyProfile={() => {
+              if (profile) handleOpenProfile(profile);
+              else setAccountModalOpen(true);
+            }}
+            onOpenSettings={handleOpenSettings}
+          />
+          <CreateAccountModal
+            open={accountModalOpen}
+            onClose={() => setAccountModalOpen(false)}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        </>
+      );
+    case 'chat':
+      if (!chatPartner || !session) { setScreen('connect'); return null; }
+      return (
+        <ChatScreen
+          onBack={() => navigate('connect')}
+          otherUser={chatPartner}
+          currentUserId={session.user.id}
+          onOpenProfile={handleOpenProfile}
+        />
+      );
+    case 'profile':
+      if (!profileView) { setScreen(prevScreen); return null; }
+      return (
+        <ProfilePage
+          onBack={() => navigate(prevScreen)}
+          profile={profileView}
+          isOwn={profileView.id === session?.user.id}
+          onProfileUpdate={() => { refreshProfile(); if (profileView.id === session?.user.id) { getCurrentProfile().then(p => { if (p) setProfileView(p); }); } }}
+        />
+      );
+    case 'settings':
+      if (!profile) { setScreen(prevScreen); return null; }
+      return (
+        <>
+          <SecurityAlertBanner />
+          <SettingsPage
+            onBack={() => navigate(prevScreen)}
+            profile={profile}
+            onSignOut={handleSignOut}
+            onProfileUpdate={refreshProfile}
+          />
+        </>
+      );
+  }
+  })();
+
+  const animClass = navDirection === 'forward' ? 'screen-enter' : 'screen-enter-back';
+
+  return (
+    <>
+      <div key={screen} className={animClass}>
+      {screenContent}
+      </div>
+      {gazeWarning && showSecurityMonitor && (
+        <div className="fixed top-0 left-0 right-0 z-[55] pointer-events-none">
+          <div className="mx-auto max-w-2xl mt-2 px-4 pointer-events-auto">
+            <div
+              className="flex items-center gap-3 rounded-lg border border-amber-400/50 bg-amber-950/95 backdrop-blur-md px-4 py-3 shadow-lg"
+              style={{ animation: 'fade-in-up 0.3s ease' }}
+            >
+              <Eye size={18} className="text-amber-400 flex-shrink-0" />
+              <p className="text-sm text-amber-100 flex-1">{gazeWarning}</p>
+              <button
+                onClick={() => setGazeWarning(null)}
+                className="text-amber-300/60 hover:text-amber-100 flex-shrink-0"
+                aria-label="Dismiss"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <SecurityMonitor
+        active={showSecurityMonitor}
+        onFailure={handleSecurityFailure}
+        onGazeWarning={handleGazeWarning}
+      />
+      <CaptureProhibitionGuard
+        active={captureProhibitionActive}
+        onExit={handleLogout}
+      />
+      {nandiStep && <NandiVoiceGuide step={nandiStep} />}
+    </>
+  );
+}

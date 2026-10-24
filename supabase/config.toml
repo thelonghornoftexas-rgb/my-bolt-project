@@ -1,0 +1,9 @@
+[functions.fraud-detection]
+verify_jwt = false
+
+[functions.nandi-chat]
+verify_jwt = false
+
+[functions.nandi-voice]
+verify_jwt = false
+

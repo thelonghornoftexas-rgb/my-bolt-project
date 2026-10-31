@@ -107,7 +107,6 @@ export default function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [securityFailureKey, setSecurityFailureKey] = useState<string>('');
   const [scanRetryKey, setScanRetryKey] = useState(0);
-  const [captureResetKey, setCaptureResetKey] = useState(0);
   const [gazeWarning, setGazeWarning] = useState<string | null>(null);
   const [monitorActive, setMonitorActive] = useState(false);
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
@@ -223,7 +222,6 @@ export default function App() {
     setMonitorActive(false);
     deviceAlertedRef.current = false;
     setScanRetryKey(k => k + 1);
-    setCaptureResetKey(k => k + 1);
     setScreen('scan');
   }
 
@@ -638,10 +636,7 @@ export default function App() {
         onGazeWarning={handleGazeWarning}
       />
       <CaptureProhibitionGuard
-        key={captureResetKey}
         active={captureProhibitionActive}
-        onExit={handleLogout}
-        onRestart={handleSecurityRestart}
       />
       {nandiStep && <NandiVoiceGuide step={nandiStep} />}
     </>

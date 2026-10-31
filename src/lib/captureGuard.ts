@@ -4,6 +4,8 @@
 // canvas captures return blank, and the app keeps running normally.
 // No overlay, no lockout, no message — the capture just fails.
 
+import { getNativeScreenshotBlocker, isNativeApp } from '@/lib/nativeScreenshotBlocker';
+
 export function isMobilePlatform(): boolean {
   const ua = navigator.userAgent || '';
   return /android|iphone|ipad|ipod|mobile|crios/i.test(ua);
@@ -21,9 +23,20 @@ class CaptureGuard {
   private origRTC: typeof RTCPeerConnection | null = null;
   private origMediaRecorder: typeof MediaRecorder | null = null;
 
-  start() {
+  async start() {
     if (this.active) return;
     this.active = true;
+
+    // If running inside a native app (Capacitor), activate the OS-level
+    // screenshot blocker: FLAG_SECURE on Android, secure text field +
+    // Guided Access on iOS. This blocks the hardware screenshot buttons
+    // — something impossible from pure JavaScript.
+    if (isNativeApp()) {
+      try {
+        const blocker = await getNativeScreenshotBlocker();
+        if (blocker) await blocker.enable();
+      } catch { /* native plugin not available — JS guards still run */ }
+    }
 
     this.disposers.push(this.hookScreenshotKeys());
     this.disposers.push(this.hookCanvasCapture());
@@ -41,6 +54,12 @@ class CaptureGuard {
   stop() {
     if (!this.active) return;
     this.active = false;
+
+    if (isNativeApp()) {
+      getNativeScreenshotBlocker().then(blocker => {
+        if (blocker) blocker.disable().catch(() => {});
+      });
+    }
 
     for (const dispose of this.disposers) {
       try { dispose(); } catch { /* noop */ }

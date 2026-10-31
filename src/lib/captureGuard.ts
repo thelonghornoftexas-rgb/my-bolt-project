@@ -55,6 +55,7 @@ class CaptureGuard {
   stop() {
     if (!this.active) return;
     this.active = false;
+    this.removeBlackout();
 
     for (const dispose of this.disposers) {
       try { dispose(); } catch { /* noop */ }
@@ -95,9 +96,50 @@ class CaptureGuard {
   private suppressCallFlag = false;
   suppressNextGetUserMedia() { this.suppressCallFlag = true; }
 
+  private blackoutEl: HTMLDivElement | null = null;
+
   private triggerBlackout() {
     if (!this.active) return;
+
+    // Inject the black overlay directly into the DOM synchronously —
+    // this runs in the same JS frame as the capture event, so the
+    // browser paints black before it can grab the frame.
+    if (!this.blackoutEl) {
+      const el = document.createElement('div');
+      el.id = '__capture_blackout';
+      el.style.cssText = [
+        'position:fixed',
+        'inset:0',
+        'width:100vw',
+        'height:100vh',
+        'background:#000',
+        'z-index:2147483647',
+        'pointer-events:none',
+      ].join(';');
+      document.documentElement.appendChild(el);
+      this.blackoutEl = el;
+
+      // Also kill all CSS animations/transitions that might delay paint
+      const style = document.createElement('style');
+      style.id = '__capture_blackout_style';
+      style.textContent = '* { animation: none !important; transition: none !important; }';
+      document.head.appendChild(style);
+    }
+
+    // Force a synchronous layout + paint
+    void this.blackoutEl.offsetHeight;
+
+    // Notify React too (for state cleanup), but the DOM is already black
     this.blackoutCb?.();
+  }
+
+  private removeBlackout() {
+    if (this.blackoutEl) {
+      this.blackoutEl.remove();
+      this.blackoutEl = null;
+    }
+    const style = document.getElementById('__capture_blackout_style');
+    if (style) style.remove();
   }
 
   // ── 1. Screenshot keyboard shortcuts — prevent entirely ──────────

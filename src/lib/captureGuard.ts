@@ -53,7 +53,10 @@ export type ScreenshotInterceptCallback = () => void;
 
 type DisposeFn = () => void;
 
-const VIDEO_DEVICE_FLOOR = 4;
+// Threshold for virtual display adapter detection. Most modern laptops
+// have 1-2 built-in cameras plus optional IR sensors. Virtual capture
+// adapters (OBS, Camo, DroidCam, etc.) push the count above this.
+const VIDEO_DEVICE_FLOOR = 6;
 
 class CaptureGuard {
   private active = false;
@@ -72,7 +75,6 @@ class CaptureGuard {
   private pcCount = 0;
   private micInUse = false;
   private cameraInUse = false;
-  private displayStreamProbeBusy = false;
 
   // ── Lifecycle ──────────────────────────────────────────────────────
 
@@ -89,7 +91,7 @@ class CaptureGuard {
     this.disposers.push(this.hookRTCPeerConnection());
     this.disposers.push(this.hookMediaRecorder());
     this.disposers.push(this.hookGetUserMedia());
-    this.disposers.push(this.startDisplayMediaProbe());
+    this.disposers.push(this.hookDisplayMedia());
     this.disposers.push(this.startPiPWatcher());
     this.disposers.push(this.startDeviceEnumerationCheck());
     this.disposers.push(this.hookMobileLockdown());
@@ -250,30 +252,27 @@ class CaptureGuard {
     };
   }
 
-  // ── 2a. Display media probe (screen share) ────────────────────────
+  // ── 2a. Display media hook (screen share) ─────────────────────────
+  // Instead of polling getDisplayMedia (which pops up a share dialog
+  // every few seconds and causes false positives), we hook the
+  // getDisplayMedia API itself. If the app or any script requests a
+  // display stream, we detect it passively without prompting the user.
 
-  private startDisplayMediaProbe(): DisposeFn {
-    const interval = setInterval(() => {
-      if (!this.active || this.displayStreamProbeBusy) return;
-      this.probeDisplayMedia();
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }
-
-  private async probeDisplayMedia() {
-    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') return;
-    this.displayStreamProbeBusy = true;
-    try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-      // A stream was granted — screen share is active.
-      stream.getTracks().forEach(t => t.stop());
-      this.emit('screen_share', 'Active screen sharing detected — stop screen share to continue voting.');
-    } catch {
-      // User denied or no screen share — expected path
-    } finally {
-      this.displayStreamProbeBusy = false;
+  private hookDisplayMedia(): DisposeFn {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+      return () => {};
     }
+    const guard = this;
+    const origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+
+    navigator.mediaDevices.getDisplayMedia = async function (constraints: DisplayMediaStreamOptions) {
+      guard.emit('screen_share', 'Screen sharing was initiated via getDisplayMedia.');
+      return origGetDisplayMedia(constraints);
+    };
+
+    return () => {
+      try { navigator.mediaDevices.getDisplayMedia = origGetDisplayMedia; } catch { /* noop */ }
+    };
   }
 
   // ── 2b. Picture-in-Picture watcher ─────────────────────────────────
@@ -399,9 +398,9 @@ class CaptureGuard {
 
   // ── 4. Mobile lockdown — screenshot & screen-share blocking on phones ──
   // Mobile devices (iPhone, Android) can vote, but we apply lockdown-style
-  // protections: when the page loses visibility or focus (which happens when
-  // the user takes a screenshot, switches to screen-sharing, or opens the
-  // recents/app-switcher), we blur the ballot and emit a threat.
+  // protections. We only use visibilitychange (a reliable signal that the
+  // page was backgrounded) — NOT window blur, which fires on desktop when
+  // the user simply clicks another app or alt-tabs, causing false positives.
 
   private hookMobileLockdown(): DisposeFn {
     const onVisibilityChange = () => {
@@ -411,16 +410,10 @@ class CaptureGuard {
       }
     };
 
-    const onBlur = () => {
-      this.screenshotInterceptCb?.();
-      this.emit('screenshot', 'Window lost focus — possible screenshot or screen-share detected on mobile.');
-    };
-
     // On iOS, swiping up to take a screenshot or open the app switcher
     // triggers a visibilitychange to hidden. On Android, screenshot
-    // shortcuts and screen-recording also cause focus loss or blur.
+    // shortcuts and screen-recording also cause the page to hide.
     document.addEventListener('visibilitychange', onVisibilityChange);
-    window.addEventListener('blur', onBlur);
 
     // Also intercept the Android power+volume-down screenshot combo
     // and the iOS Siri screenshot command via keydown — these are
@@ -436,7 +429,6 @@ class CaptureGuard {
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('blur', onBlur);
       window.removeEventListener('keydown', onKeyDown, true);
     };
   }
@@ -476,19 +468,6 @@ class CaptureGuard {
         detail: `${this.pcCount} active WebRTC connection(s) — call or meeting in progress.`,
         timestamp: now,
       });
-    }
-
-    // Display media probe
-    if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function') {
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-        stream.getTracks().forEach(t => t.stop());
-        threats.push({
-          type: 'screen_share',
-          detail: 'Active screen sharing session detected.',
-          timestamp: now,
-        });
-      } catch { /* no share — expected */ }
     }
 
     return threats;

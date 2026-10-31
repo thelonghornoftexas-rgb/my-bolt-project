@@ -53,3 +53,5 @@ interface Window {
   SpeechRecognition: typeof SpeechRecognition;
   webkitSpeechRecognition: typeof SpeechRecognition;
 }
+
+declare module '@tensorflow-models/coco-ssd/dist/coco-ssd.es2017.esm.min.js';

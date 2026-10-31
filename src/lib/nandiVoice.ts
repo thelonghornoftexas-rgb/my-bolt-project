@@ -2,7 +2,6 @@ export type VotingStep =
   | 'scan'
   | 'login'
   | 'otp'
-  | 'fingerprint'
   | 'ballot'
   | 'sealed'
   | 'home';
@@ -44,14 +43,6 @@ const DIALOGUE: Record<VotingStep, StepDialogue> = {
     stuck: [
       "Hey, no code yet? Make sure your phone has signal. If it's been a while, you can request a new code.",
       "Still waiting? Sometimes texts take a minute. If it's been too long, tap to request a new code and I'll send another one.",
-    ],
-  },
-  fingerprint: {
-    greeting: "Almost there. Now we just need to verify it's really you with a quick fingerprint scan. Tap me if you need help.",
-    guide: "Just place your finger on the scanner and hold it steady for a couple seconds. That's it — it just confirms you're the registered student.",
-    stuck: [
-      "Hey, the scan's waiting on you. Press your finger firmly on the scanner and hold still. Should only take a few seconds.",
-      "Still having trouble? Try cleaning your finger and the scanner, then press a bit harder and hold steady.",
     ],
   },
   ballot: {
@@ -583,14 +574,13 @@ class NandiConversation {
     }
 
     // Navigation intents — respect the voting protocol
-    const PROTOCOL_STEPS: VotingStep[] = ['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed'];
+    const PROTOCOL_STEPS: VotingStep[] = ['home', 'scan', 'login', 'otp', 'ballot', 'sealed'];
     const currentIdx = PROTOCOL_STEPS.indexOf(step);
     const stepLabels: Record<string, string> = {
       home: 'the home screen',
       scan: 'the environment security scan',
       login: 'the login step',
       otp: 'the OTP verification',
-      fingerprint: 'the fingerprint check',
       ballot: 'the ballot',
       sealed: 'the sealed confirmation',
     };
@@ -598,7 +588,6 @@ class NandiConversation {
     // Check for forward-jump attempts to protocol steps
     const forwardTargets: Array<{ keywords: string[]; screen: string }> = [
       { keywords: ['ballot', 'cast vote', 'cast my vote'], screen: 'ballot' },
-      { keywords: ['fingerprint'], screen: 'fingerprint' },
       { keywords: ['otp', 'verification code'], screen: 'otp' },
       { keywords: ['login', 'log in', 'sign in'], screen: 'login' },
       { keywords: ['scan', 'environment', 'security check'], screen: 'scan' },
@@ -627,7 +616,6 @@ class NandiConversation {
         case 'scan': return "Let the camera and microphone check your surroundings. Stay in a quiet room alone and look at the camera.";
         case 'login': return "Enter your full legal name and your voter ID number. Make sure they match your registration exactly.";
         case 'otp': return "Check your phone for a six digit code and type it in. If you didn't get it, wait a moment and request a new one.";
-        case 'fingerprint': return "Place your finger on the scanner and hold still for a couple seconds. That confirms it's really you.";
         case 'ballot': return "Tap reveal to see the candidates, pick your choice, then hit Seal and Submit. Take your time.";
         case 'sealed': return "Your vote is cast and sealed. Tap proceed to head back home.";
         default: return "I'm here to help. What do you need?";

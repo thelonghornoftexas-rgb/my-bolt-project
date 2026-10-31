@@ -146,7 +146,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    return nandiConversation.onToolCall((toolCall: ToolCall) => {
+    const unsub = nandiConversation.onToolCall((toolCall: ToolCall) => {
       if (toolCall.name === 'navigate_to_screen') {
         const target = toolCall.parameters.screen_name;
         if (!target || !VALID_NAV_SCREENS.has(target)) return;
@@ -189,6 +189,7 @@ export default function App() {
         }
       }
     });
+    return () => { unsub(); };
   }, [screen, profile, selectedCandidateId]);
 
   useEffect(() => {

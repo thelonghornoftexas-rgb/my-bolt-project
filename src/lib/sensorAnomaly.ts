@@ -48,7 +48,7 @@ export class SensorAnomalyDetector {
           this.lightSamples++;
         }
       });
-      (this.sensor as { start: () => void }).start();
+      (this.sensor as unknown as { start: () => void }).start();
       return true;
     } catch {
       return false;

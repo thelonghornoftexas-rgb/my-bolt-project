@@ -243,7 +243,7 @@ export function checkBrowserIntegrity(): WebCheckResult {
 
   for (const fn of nativeFuncs) {
     try {
-      const target = (fn.obj as Record<string, unknown>)[fn.prop];
+      const target = (fn.obj as unknown as Record<string, unknown>)[fn.prop];
       if (typeof target === 'function' && !target.toString().includes('[native code]')) {
         issues.push(`hooked:${fn.name}`);
       }

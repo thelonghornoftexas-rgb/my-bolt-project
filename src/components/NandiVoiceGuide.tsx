@@ -79,11 +79,12 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
       if (t) setTranscript(t);
       if (s === 'idle' || s === 'listening') setTranscript('');
     });
-    return unsub;
+    return () => { unsub(); };
   }, []);
 
   useEffect(() => {
-    return nandiConversation.onHistoryChange(setChatHistory);
+    const unsub = nandiConversation.onHistoryChange(setChatHistory);
+    return () => { unsub(); };
   }, []);
 
   useEffect(() => {

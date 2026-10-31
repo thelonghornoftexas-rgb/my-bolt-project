@@ -28,7 +28,8 @@ const FACE_CHECK_INTERVAL_MS_MOBILE = 600;
 const SILENCE_THRESHOLD = 4;
 const FACE_DETECTION_GRACE = 2;
 const PROXIMITY_GRACE = 2;
-const AUDIO_GRACE = 30;
+const FACE_ABSENT_LIMIT = 15; // consecutive checks with no visible face before voting is blocked
+const AUDIO_GRACE = 20;
 const GAZE_SUSTAIN_THRESHOLD = 5; // frames of sustained looking away before it counts as 1 strike
 const GAZE_MAX_STRIKES = 2; // 2 strikes = blocked
 
@@ -57,7 +58,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
   const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingBusyRef = useRef(false);
   const captureGuardDisposeRef = useRef<(() => void) | null>(null);
-  const captureGraceRef = useRef(0);
+  const faceAbsentRef = useRef(0);
   const onFailureRef = useRef(onFailure);
   onFailureRef.current = onFailure;
   const faceGraceRef = useRef(0);
@@ -97,19 +98,14 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
       };
       const label = labelMap[threat.type] ?? threat.type;
       updateScan('capture', 'fail', `${label} — ${threat.detail}`);
-      captureGraceRef.current += 1;
-      // Screenshot and screen-share block immediately;
-      // calls/recording get one grace tick to avoid false positives.
-      if (threat.type === 'screenshot' || threat.type === 'screen_share' || captureGraceRef.current >= 2) {
-        const reason = threat.type === 'active_call'
-          ? 'Active call or meeting detected — end the call before voting.'
-          : threat.type === 'screenshot'
-            ? 'Screenshot attempt detected — screen capture is not allowed during voting.'
-            : threat.type === 'screen_recording'
-              ? 'Screen recording detected — stop recording before voting.'
-              : 'Screen sharing detected — stop screen share before voting.';
-        triggerBlock(reason, 'capture');
-      }
+      const reason = threat.type === 'active_call'
+        ? 'Active call or meeting detected — end the call before voting.'
+        : threat.type === 'screenshot'
+          ? 'Screenshot attempt detected — screen capture is not allowed during voting.'
+          : threat.type === 'screen_recording'
+            ? 'Screen recording detected — stop recording before voting.'
+            : 'Screen sharing detected — stop screen share before voting.';
+      triggerBlock(reason, 'capture');
     });
   }, [updateScan, triggerBlock]);
   const startCamera = useCallback(async () => {
@@ -135,6 +131,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
 
           if (result.faceCount === 1) {
             faceGraceRef.current = 0;
+            faceAbsentRef.current = 0;
             if (!blockedRef.current) {
               updateScan('camera', 'pass', '1 voter');
             }
@@ -142,11 +139,15 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
             // ── Gaze tracking — disabled (code retained for future use) ──
           } else if (result.faceCount === 0) {
             faceGraceRef.current = 0;
-            if (!blockedRef.current) {
-              updateScan('camera', 'scanning', 'No face — look at camera');
+            faceAbsentRef.current += 1;
+            if (faceAbsentRef.current >= FACE_ABSENT_LIMIT) {
+              triggerBlock('Voter left the camera — voting blocked. Keep your face in view until your vote is sent.', 'camera');
+            } else if (!blockedRef.current) {
+              updateScan('camera', 'scanning', `No face — look at camera (${faceAbsentRef.current}/${FACE_ABSENT_LIMIT})`);
             }
           } else {
             // 2+ people — start grace countdown
+            faceAbsentRef.current = 0;
             faceGraceRef.current += 1;
             updateScan('camera', 'fail', `${result.faceCount} people detected!`);
             if (faceGraceRef.current >= FACE_DETECTION_GRACE) {
@@ -173,12 +174,11 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
       setAudioLevel(result.level);
       if (blockedRef.current) return;
 
-      // Only treat speech, virtual devices, and disconnects as real threats.
-      // Ambient noise ("too-loud") and brief transients ("sudden-noise") are
-      // tolerated during voting — the environment scan already confirmed the
-      // room is quiet enough.
+      // Speech, virtual devices, disconnects, and sudden noises are threats.
+      // Sustained loud room noise also counts; ordinary background hum does not.
       const realThreats = result.threats.filter(
         t => t === 'speech-detected' || t === 'virtual-device' || t === 'device-disconnect'
+          || t === 'sudden-noise' || (t === 'too-loud' && result.level > 40)
       );
 
       if (realThreats.length === 0) {
@@ -247,9 +247,9 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
         totalNearbyCount = Math.max(totalNearbyCount, count);
         const detail = `${count} device${count > 1 ? 's' : ''} within 5m${rssi !== null ? ` (${rssi}dBm)` : ''}`;
         updateScan('proximity', 'fail', detail);
-        // Very close device (RSSI > -55 ≈ within ~2 m) → block immediately
+        // Very close device (RSSI > -60 ≈ within ~2 m) → block immediately
         // Otherwise require PROXIMITY_GRACE consecutive windows.
-        if (rssi !== null && rssi > -55) {
+        if (rssi !== null && rssi > -60) {
           triggerBlock(`${count} electronic device${count > 1 ? 's' : ''} detected within 2m (signal: ${rssi}dBm) — voting blocked. Remove ALL devices from the area.`, 'proximity');
         } else if (proximityGrace >= PROXIMITY_GRACE) {
           triggerBlock(`${totalNearbyCount} electronic device${totalNearbyCount > 1 ? 's' : ''} detected within 5m — voting blocked. Remove ALL phones, tablets, and electronic devices from the area.`, 'proximity');
@@ -287,8 +287,8 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
 
       scan.addEventListener('advertisementreceived', (e: { device?: { name?: string; id?: string }; rssi?: number }) => {
         const rssi = e.rssi ?? -100;
-        // Lowered threshold from -70 to -80: catches devices up to ~5 m.
-        if (rssi > -80) {
+        // Catches devices up to ~4 m.
+        if (rssi > -75) {
           const id = e.device?.id ?? e.device?.name ?? `dev-${rssi}`;
           const prev = windowDeviceIds.get(id);
           if (prev === undefined || rssi > prev) {
@@ -373,7 +373,6 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
       captureGuardDisposeRef.current?.();
       captureGuardDisposeRef.current = null;
       captureGuard.stop();
-      captureGraceRef.current = 0;
       streamRef.current?.getTracks().forEach(t => t.stop());
       streamRef.current = null;
       audioAnalyzerRef.current?.stop();
@@ -400,7 +399,6 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
       captureGuardDisposeRef.current?.();
       captureGuardDisposeRef.current = null;
       captureGuard.stop();
-      captureGraceRef.current = 0;
       streamRef.current?.getTracks().forEach(t => t.stop());
       streamRef.current = null;
       audioAnalyzerRef.current?.stop();

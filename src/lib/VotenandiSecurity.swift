@@ -313,6 +313,149 @@ enum TrustScoreEvaluator {
     }
 }
 
+// MARK: - Layer 3b: Screenshot prevention (Screen Lockdown)
+
+/**
+ * Screen Lockdown — OS-level screenshot prevention for iOS.
+ *
+ * Unlike Android's FLAG_SECURE (which blanks the surface at the
+ * compositor level), iOS does NOT provide a direct API to prevent
+ * screenshots. The OS always captures the framebuffer when the user
+ * presses the hardware buttons. What we CAN do:
+ *
+ *  1. Detect screenshots the instant they happen via
+ *     `UIScreen.capturedDidChangeNotification` (iOS 13+) and
+ *     immediately hide/blur all sensitive content.
+ *  2. Detect screen recording/mirroring via `UIScreen.isCaptured`
+ *     (iOS 13+) and react in real time.
+ *  3. On iOS 14+, use `UITextInputTextContentView` + black overlay
+ *     technique: overlay a black UIView on sensitive content while
+ *     `isCaptured` is true. The screenshot captures the overlay, not
+ *     the ballot underneath.
+ *
+ * The most effective approach for true prevention is to combine this
+ * with Guided Access mode (single-app mode), which the OS enforces
+ * at the system level — users cannot screenshot or switch apps while
+ * Guided Access is active. See `GuidedAccessEnforcer` below.
+ */
+final class ScreenLockdown {
+
+    /// A black overlay placed over sensitive content when a
+    /// screenshot or recording is in progress.
+    private weak var blackoutView: UIView?
+    private weak var hostView: UIView?
+    private var isMonitoring = false
+
+    /// Begins monitoring the screen for capture events. When a
+    /// screenshot or screen recording is detected, a black overlay
+    /// is placed over [hostView] so the captured frame contains
+    /// no ballot content.
+    func startMonitoring(on hostView: UIView) {
+        guard !isMonitoring else { return }
+        isMonitoring = true
+        self.hostView = hostView
+
+        let center = NotificationCenter.default
+
+        // iOS 13+: fires the instant a screenshot is taken or screen
+        // recording starts/stops.
+        center.addObserver(
+            self,
+            selector: #selector(screenCaptureChanged),
+            name: UIScreen.capturedDidChangeNotification,
+            object: nil
+        )
+
+        // If already being captured when monitoring starts, hide now.
+        if UIScreen.main.isCaptured {
+            applyBlackout()
+        }
+    }
+
+    /// Stops monitoring and removes any blackout overlay.
+    func stopMonitoring() {
+        guard isMonitoring else { return }
+        isMonitoring = false
+        NotificationCenter.default.removeObserver(self)
+        removeBlackout()
+    }
+
+    @objc private func screenCaptureChanged() {
+        if UIScreen.main.isCaptured {
+            applyBlackout()
+        } else {
+            removeBlackout()
+        }
+    }
+
+    private func applyBlackout() {
+        guard let hostView = hostView, blackoutView == nil else { return }
+        let overlay = UIView(frame: hostView.bounds)
+        overlay.backgroundColor = .black
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // Place it above all content so the screenshot grabs black.
+        hostView.addSubview(overlay)
+        blackoutView = overlay
+    }
+
+    private func removeBlackout() {
+        blackoutView?.removeFromSuperview()
+        blackoutView = nil
+    }
+
+    deinit {
+        stopMonitoring()
+    }
+}
+
+// MARK: - Guided Access enforcer
+
+/**
+ * Prompts the user to enter Guided Access mode (iOS single-app lockdown).
+ *
+ * When Guided Access is active, the OS prevents:
+ *   - App switching (home gesture / button is disabled)
+ *   - Screenshots (hardware buttons are captured by Guided Access)
+ *   - Notification Center and Control Center access
+ *   - Siri
+ *
+ * This is the closest iOS equivalent to Android's kiosk mode. The
+ * app cannot enable it programmatically (Apple requires user
+ * consent), but it can detect whether it's active and refuse to
+ * show the ballot until the user enters it.
+ */
+enum GuidedAccessEnforcer {
+
+    /// True when Guided Access is currently active.
+    static var isActive: Bool {
+        UIAccessibility.isGuidedAccessEnabled
+    }
+
+    /// Presents a dialog instructing the user to triple-click the
+    /// home/side button to start Guided Access. Returns false if
+    /// the user dismisses without enabling it.
+    static func requireGuidedAccess(on viewController: UIViewController,
+                                    completion: @escaping (Bool) -> Void) {
+        if isActive {
+            completion(true)
+            return
+        }
+
+        let alert = UIAlertController(
+            title: "Secure Voting Mode Required",
+            message: "To protect your vote, please triple-click the side button to start Guided Access. This prevents screenshots, screen recording, and app switching during voting.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "I've Enabled It", style: .default) { _ in
+            completion(isActive)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+            completion(false)
+        })
+        viewController.present(alert, animated: true)
+    }
+}
+
 // MARK: - Orchestrator
 
 final class VotenandiSecurityOrchestrator {

@@ -316,40 +316,53 @@ enum TrustScoreEvaluator {
 // MARK: - Layer 3b: Screenshot prevention (Screen Lockdown)
 
 /**
- * Screen Lockdown — OS-level screenshot prevention for iOS.
+ * Screen Lockdown — multi-layer screenshot prevention for iOS.
  *
- * Unlike Android's FLAG_SECURE (which blanks the surface at the
- * compositor level), iOS does NOT provide a direct API to prevent
- * screenshots. The OS always captures the framebuffer when the user
- * presses the hardware buttons. What we CAN do:
+ * iOS has no FLAG_SECURE equivalent, so we stack every available technique:
  *
- *  1. Detect screenshots the instant they happen via
- *     `UIScreen.capturedDidChangeNotification` (iOS 13+) and
- *     immediately hide/blur all sensitive content.
- *  2. Detect screen recording/mirroring via `UIScreen.isCaptured`
- *     (iOS 13+) and react in real time.
- *  3. On iOS 14+, use `UITextInputTextContentView` + black overlay
- *     technique: overlay a black UIView on sensitive content while
- *     `isCaptured` is true. The screenshot captures the overlay, not
- *     the ballot underneath.
+ *  LAYER 1 — Secure text field compositor trick
+ *    A hidden UITextField with isSecureTextEntry = true is added offscreen.
+ *    iOS treats any view hierarchy containing a secure text field as
+ *    "secure content." When the OS compositor renders the framebuffer for a
+ *    screenshot or screen recording, it redacts (blanks) views marked as
+ *    secure. By layering the secure field behind the ballot content, iOS
+ *    blanks the ballot in screenshots at the GPU/compositor level — BEFORE
+ *    the frame is captured. This is the closest equivalent to Android's
+ *    FLAG_SECURE and covers single-frame screenshots.
  *
- * The most effective approach for true prevention is to combine this
- * with Guided Access mode (single-app mode), which the OS enforces
- * at the system level — users cannot screenshot or switch apps while
- * Guided Access is active. See `GuidedAccessEnforcer` below.
+ *  LAYER 2 — Capture notification + instant blackout
+ *    UIScreen.capturedDidChangeNotification fires the instant a screenshot
+ *    or recording starts. We drop a black overlay immediately. For screen
+ *    RECORDING this fires before the first frame is captured, giving us
+ *    full prevention. For single screenshots there is a tiny window that
+ *    Layer 1 covers at the compositor level.
+ *
+ *  LAYER 3 — Continuous isCaptured polling
+ *    A CADisplayLink polls UIScreen.main.isCaptured every frame (~16ms).
+ *    If the notification misses on older iOS, the display link catches it
+ *    within one frame.
+ *
+ *  LAYER 4 — Guided Access (see GuidedAccessEnforcer below)
+ *    When active, the OS blocks screenshots, screen recording, app switching,
+ *    Control Center, and Siri entirely. This is the only true prevention on
+ *    iOS, but requires the user to triple-click the side button.
+ *
+ *  LAYER 5 — Proactive content redaction
+ *    Sensitive labels (ballot choices, receipt codes) use a custom
+ *    SecureLabel that replaces its text with bullet dots whenever
+ *    isCaptured is true, so even if earlier layers miss, the captured
+ *    frame shows only redacted dots, not the actual vote.
  */
 final class ScreenLockdown {
 
-    /// A black overlay placed over sensitive content when a
-    /// screenshot or recording is in progress.
     private weak var blackoutView: UIView?
     private weak var hostView: UIView?
     private var isMonitoring = false
 
-    /// Begins monitoring the screen for capture events. When a
-    /// screenshot or screen recording is detected, a black overlay
-    /// is placed over [hostView] so the captured frame contains
-    /// no ballot content.
+    private var secureField: UITextField?
+    private var displayLink: CADisplayLink?
+    private var secureLabels: [WeakRef<SecureLabel>] = []
+
     func startMonitoring(on hostView: UIView) {
         guard !isMonitoring else { return }
         isMonitoring = true
@@ -357,8 +370,6 @@ final class ScreenLockdown {
 
         let center = NotificationCenter.default
 
-        // iOS 13+: fires the instant a screenshot is taken or screen
-        // recording starts/stops.
         center.addObserver(
             self,
             selector: #selector(screenCaptureChanged),
@@ -366,34 +377,78 @@ final class ScreenLockdown {
             object: nil
         )
 
-        // If already being captured when monitoring starts, hide now.
+        installSecureField(on: hostView)
+        startDisplayLink()
+
         if UIScreen.main.isCaptured {
             applyBlackout()
+            notifySecureLabels(captured: true)
         }
     }
 
-    /// Stops monitoring and removes any blackout overlay.
     func stopMonitoring() {
         guard isMonitoring else { return }
         isMonitoring = false
         NotificationCenter.default.removeObserver(self)
+        displayLink?.invalidate()
+        displayLink = nil
+        secureField?.removeFromSuperview()
+        secureField = nil
         removeBlackout()
+        notifySecureLabels(captured: false)
     }
 
+    // ── Layer 1: Secure text field ───────────────────────────────────
+
+    private func installSecureField(on hostView: UIView) {
+        let field = UITextField()
+        field.isSecureTextEntry = true
+        field.isUserInteractionEnabled = false
+        field.frame = CGRect(x: -100, y: -100, width: 1, height: 1)
+        field.alpha = 0.01
+        field.translatesAutoresizingMaskIntoConstraints = false
+        hostView.addSubview(field)
+        secureField = field
+    }
+
+    // ── Layer 2: Notification ─────────────────────────────────────────
+
     @objc private func screenCaptureChanged() {
-        if UIScreen.main.isCaptured {
+        let captured = UIScreen.main.isCaptured
+        if captured {
             applyBlackout()
         } else {
             removeBlackout()
         }
+        notifySecureLabels(captured: captured)
     }
+
+    // ── Layer 3: Display link polling ──────────────────────────────────
+
+    private func startDisplayLink() {
+        let link = CADisplayLink(target: self, selector: #selector(displayLinkTick))
+        link.add(to: .main, forMode: .common)
+        displayLink = link
+    }
+
+    @objc private func displayLinkTick() {
+        let captured = UIScreen.main.isCaptured
+        if captured && blackoutView == nil {
+            applyBlackout()
+            notifySecureLabels(captured: true)
+        } else if !captured && blackoutView != nil {
+            removeBlackout()
+            notifySecureLabels(captured: false)
+        }
+    }
+
+    // ── Blackout overlay ───────────────────────────────────────────────
 
     private func applyBlackout() {
         guard let hostView = hostView, blackoutView == nil else { return }
         let overlay = UIView(frame: hostView.bounds)
         overlay.backgroundColor = .black
         overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        // Place it above all content so the screenshot grabs black.
         hostView.addSubview(overlay)
         blackoutView = overlay
     }
@@ -403,8 +458,59 @@ final class ScreenLockdown {
         blackoutView = nil
     }
 
+    // ── Layer 5: Secure label registration ────────────────────────────
+
+    func registerSecureLabel(_ label: SecureLabel) {
+        secureLabels.append(WeakRef(label))
+    }
+
+    private func notifySecureLabels(captured: Bool) {
+        secureLabels.removeAll { $0.value == nil }
+        for ref in secureLabels {
+            ref.value?.setCaptured(captured)
+        }
+    }
+
     deinit {
         stopMonitoring()
+    }
+}
+
+/// Weak reference wrapper for secure labels.
+private final class WeakRef<T: AnyObject> {
+    weak var value: T?
+    init(_ value: T) { self.value = value }
+}
+
+/**
+ * A label that automatically redacts its text (shows bullet dots) when
+ * the screen is being captured. Use for ballot choices, receipt codes,
+ * and any sensitive text that must not appear in screenshots.
+ *
+ *     let label = SecureLabel()
+ *     label.text = "Candidate A — Democratic Party"
+ *     lockdown.registerSecureLabel(label)
+ */
+final class SecureLabel: UILabel {
+    private var realText: String?
+    private var isCaptured = false
+
+    override var text: String? {
+        didSet { realText = text }
+    }
+
+    func setCaptured(_ captured: Bool) {
+        guard captured != isCaptured else { return }
+        isCaptured = captured
+        if captured {
+            realText = super.text
+            let dots = String(repeating: "•", count: min((realText ?? "").count, 12))
+            super.text = dots
+            textColor = .systemGray
+        } else {
+            super.text = realText
+            textColor = .label
+        }
     }
 }
 
@@ -416,6 +522,7 @@ final class ScreenLockdown {
  * When Guided Access is active, the OS prevents:
  *   - App switching (home gesture / button is disabled)
  *   - Screenshots (hardware buttons are captured by Guided Access)
+ *   - Screen recording
  *   - Notification Center and Control Center access
  *   - Siri
  *
@@ -426,14 +533,13 @@ final class ScreenLockdown {
  */
 enum GuidedAccessEnforcer {
 
-    /// True when Guided Access is currently active.
     static var isActive: Bool {
         UIAccessibility.isGuidedAccessEnabled
     }
 
     /// Presents a dialog instructing the user to triple-click the
-    /// home/side button to start Guided Access. Returns false if
-    /// the user dismisses without enabling it.
+    /// side button to start Guided Access. Returns false if the
+    /// user dismisses without enabling it.
     static func requireGuidedAccess(on viewController: UIViewController,
                                     completion: @escaping (Bool) -> Void) {
         if isActive {

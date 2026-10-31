@@ -114,10 +114,9 @@ export default function App() {
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
 
-  // Capture prohibition is active across the entire voting flow:
-  // from the environment scan through the sealed confirmation.
-  const VOTING_FLOW_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed']);
-  const captureProhibitionActive = VOTING_FLOW_SCREENS.has(screen) && screen !== 'security-failure';
+  // Capture prohibition is active on EVERY screen — screenshots and
+  // screen sharing are never allowed anywhere in the app.
+  const captureProhibitionActive = screen !== 'security-failure';
 
   const NANDI_SCREENS: Set<Screen> = new Set(['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed']);
   const nandiStep: VotingStep | null = NANDI_SCREENS.has(screen) ? (screen as VotingStep) : null;

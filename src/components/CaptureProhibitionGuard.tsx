@@ -8,9 +8,9 @@ interface Props {
   onRestart: () => void;
 }
 
-// Global capture-prohibition guard that runs across the entire voting flow.
+// Global capture-prohibition guard that runs on every screen in the app.
 // Shows a full-screen overlay when a screenshot, screen share, or phone call
-// is detected — on every voting step, not just the ballot.
+// is detected — no matter where the user is in the app.
 export default function CaptureProhibitionGuard({ active, onExit, onRestart }: Props) {
   const [screenshotDetected, setScreenshotDetected] = useState(false);
   const [screenShareBlocked, setScreenShareBlocked] = useState(false);
@@ -40,7 +40,7 @@ export default function CaptureProhibitionGuard({ active, onExit, onRestart }: P
     const disposeThreat = captureGuard.onThreat((threat: CaptureThreat) => {
       if (threat.type === 'screenshot') {
         setScreenshotDetected(true);
-      } else if (threat.type === 'screen_share') {
+      } else if (threat.type === 'screen_share' || threat.type === 'screen_recording') {
         setScreenShareBlocked(true);
       } else if (threat.type === 'active_call') {
         setCallBlocked(true);

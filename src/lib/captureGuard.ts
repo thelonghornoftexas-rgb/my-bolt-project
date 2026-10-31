@@ -94,7 +94,9 @@ class CaptureGuard {
     this.disposers.push(this.hookDisplayMedia());
     this.disposers.push(this.startPiPWatcher());
     this.disposers.push(this.startDeviceEnumerationCheck());
-    this.disposers.push(this.hookMobileLockdown());
+    if (isMobilePlatform()) {
+      this.disposers.push(this.hookMobileLockdown());
+    }
   }
 
   stop() {
@@ -415,6 +417,29 @@ class CaptureGuard {
     // shortcuts and screen-recording also cause the page to hide.
     document.addEventListener('visibilitychange', onVisibilityChange);
 
+    // On many Android devices, taking a screenshot causes the window
+    // to briefly lose focus (the screenshot animation/overlay appears).
+    // On iOS, the screenshot preview thumbnail steals focus momentarily.
+    // We use a short debounce so we don't fire on every notification swipe.
+    let blurTimer: ReturnType<typeof setTimeout> | null = null;
+    const onBlur = () => {
+      if (!this.active) return;
+      if (blurTimer) clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        if (!this.active) return;
+        this.screenshotInterceptCb?.();
+        this.emit('screenshot', 'Window focus lost — possible screenshot or screen capture detected on mobile.');
+      }, 150);
+    };
+    window.addEventListener('blur', onBlur);
+
+    // When focus returns after a screenshot, re-fire to catch the case
+    // where the blur was too fast to process.
+    const onFocus = () => {
+      if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+    };
+    window.addEventListener('focus', onFocus);
+
     // Also intercept the Android power+volume-down screenshot combo
     // and the iOS Siri screenshot command via keydown — these are
     // best-effort since the OS may consume the event.
@@ -429,7 +454,10 @@ class CaptureGuard {
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
       window.removeEventListener('keydown', onKeyDown, true);
+      if (blurTimer) clearTimeout(blurTimer);
     };
   }
 

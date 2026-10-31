@@ -76,10 +76,10 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           <EagleSeal size={36} />
           <div className="min-w-0">
             <p className="font-cinzel font-bold text-xs sm:text-sm tracking-wider truncate" style={{ color: '#c9a84c' }}>
-              VOTENANDI
+              SCHOOLVOTE
             </p>
             <p className="text-[9px] sm:text-[10px] tracking-widest truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>
-              SECURE BALLOT TERMINAL · USA
+              STUDENT ELECTION TERMINAL
             </p>
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
         <div className="text-center mb-8 sm:mb-10">
           <p className="font-cinzel text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] mb-2"
             style={{ color: 'rgba(201,168,76,0.85)' }}>
-            GENERAL ELECTION · PRECINCT 14
+            GENERAL ELECTION · SCHOOL HALL
           </p>
           <h1 className="font-playfair font-black text-2xl sm:text-3xl md:text-4xl mb-2"
             style={{ color: 'white', letterSpacing: '-0.01em' }}>
@@ -114,7 +114,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             Select one candidate below. Your selection is encrypted the moment it is made. You may review before sealing the ballot.
           </p>
           <p className="font-cinzel text-[10px] sm:text-[11px] tracking-[0.2em] sm:tracking-[0.25em] mt-3" style={{ color: 'rgba(179,25,66,0.85)' }}>
-            ONE NATION · ONE VOTE · ONE VOICE
+            ONE SCHOOL · ONE VOTE · ONE VOICE
           </p>
         </div>
 

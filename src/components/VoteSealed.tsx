@@ -65,7 +65,7 @@ export default function VoteSealed({ candidateName, receiptCode, onProceed }: Pr
           className="font-cinzel text-[10px] tracking-[0.3em] mb-4"
           style={{ color: 'rgba(201,168,76,0.85)' }}
         >
-          UNITED STATES FEDERAL VOTING AUTHORITY · SECURE BALLOT
+          STUDENT COUNCIL ELECTION AUTHORITY · SECURE BALLOT
         </p>
 
         {/* Main heading */}
@@ -92,7 +92,7 @@ fontSize: 'clamp(2.5rem, 10vw, 6rem)',
             opacity: phase === 'sealing' ? 0 : 1,
           }}
         >
-          Cryptographically sealed. Anonymous. Irreversible. <span style={{ color: '#b31942' }}>God Bless America.</span>
+          Cryptographically sealed. Anonymous. Irreversible. <span style={{ color: '#b31942' }}>Go Bulldogs.</span>
         </p>
 
         {/* Badge pills */}

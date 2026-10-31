@@ -108,13 +108,13 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
             <EagleSeal size={56} />
           </div>
           <p className="font-cinzel text-[10px] tracking-[0.3em] text-center mb-1" style={{ color: 'rgba(201,168,76,0.85)' }}>
-            UNITED STATES FEDERAL VOTING AUTHORITY
+            STUDENT COUNCIL ELECTION AUTHORITY
           </p>
           <h2 className="font-playfair font-bold text-center mb-1" style={{ fontSize: '1.6rem', color: 'white' }}>
             {mode === 'create' ? 'Create Your Account' : 'Welcome Back'}
           </h2>
           <p className="text-xs text-center mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            {mode === 'create' ? 'Join your fellow Americans on Votenandi.' : 'Sign in to your Votenandi account.'}
+            {mode === 'create' ? 'Join your fellow students on SchoolVote.' : 'Sign in to your SchoolVote account.'}
           </p>
 
           {/* Mode tabs */}
@@ -145,7 +145,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
             <div className="text-center py-8" style={{ animation: 'fade-in-up 0.3s ease' }}>
               <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: '#2ecc71' }} />
               <p className="font-cinzel text-sm font-semibold" style={{ color: 'white' }}>Account Created!</p>
-              <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Welcome to Votenandi, citizen.</p>
+              <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Welcome to SchoolVote, student.</p>
             </div>
           ) : (
             <div className="space-y-4">

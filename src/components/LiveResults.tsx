@@ -70,7 +70,7 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
           <EagleSeal size={40} />
           <div>
             <p className="font-cinzel text-[10px] tracking-[0.3em]" style={{ color: 'rgba(201,168,76,0.85)' }}>
-              UNITED STATES FEDERAL VOTING AUTHORITY
+              STUDENT COUNCIL ELECTION AUTHORITY
             </p>
             <h1 className="font-playfair font-black text-2xl sm:text-3xl" style={{ color: 'white' }}>
               Live Polling Results
@@ -78,10 +78,10 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
           </div>
         </div>
         <p className="text-sm mb-1" style={{ color: 'rgba(255,255,255,0.55)' }}>
-          Presidential Election · Precinct 14 · Updated in real time as ballots are cast.
+          Student Council Election · School Hall · Updated in real time as ballots are cast.
         </p>
         <p className="font-cinzel text-[10px] tracking-[0.25em] mb-8" style={{ color: 'rgba(179,25,66,0.85)' }}>
-          IN GOD WE TRUST · ONE NATION, INDIVISIBLE
+          EVERY VOICE COUNTS · ONE SCHOOL, ONE VOTE
         </p>
 
         {onBack && (

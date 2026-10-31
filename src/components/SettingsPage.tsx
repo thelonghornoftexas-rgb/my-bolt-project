@@ -218,7 +218,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
           </div>
           <div className="flex flex-col items-start relative">
             <span className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: US.gold, fontFamily: CINZEL }}>
-              FEDERAL VOTER PROFILE
+              STUDENT VOTER PROFILE
             </span>
             <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: US.white, fontFamily: PLAYFAIR }}>
               Settings

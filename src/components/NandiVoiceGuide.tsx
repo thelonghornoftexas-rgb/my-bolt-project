@@ -385,7 +385,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
               className="font-cinzel text-[11px] tracking-[0.18em] font-bold leading-none"
               style={{ color: CYAN }}
             >
-              {convMode ? 'VOTENANDI' : 'VOTENANDI'}
+              {convMode ? 'SCHOOLVOTE' : 'SCHOOLVOTE'}
             </span>
             <span
               className="font-mono text-[7px] tracking-[0.12em] mt-1 leading-none"
@@ -543,7 +543,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
                   className="font-cinzel text-[9px] tracking-wider font-semibold"
                   style={{ color: `${CYAN}cc` }}
                 >
-                  VOTENANDI VOICE
+                  SCHOOLVOTE VOICE
                 </span>
               </div>
               <button

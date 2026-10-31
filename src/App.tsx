@@ -4,7 +4,7 @@ import BullIntro from '@/components/BullIntro';
 import EnvironmentScan from '@/components/EnvironmentScan';
 import VoterLogin from '@/components/VoterLogin';
 import OtpVerification from '@/components/OtpVerification';
-import FingerprintScan from '@/components/FingerprintScan';
+
 import VotingBallot from '@/components/VotingBallot';
 import VoteSealed from '@/components/VoteSealed';
 import VoteReceipt from '@/components/VoteReceipt';
@@ -46,7 +46,7 @@ type Screen =
   | 'scan'
   | 'login'
   | 'otp'
-  | 'fingerprint'
+
   | 'ballot'
   | 'sealed'
   | 'results'
@@ -118,16 +118,16 @@ export default function App() {
   // screen sharing are never allowed anywhere in the app.
   const captureProhibitionActive = screen !== 'security-failure';
 
-  const NANDI_SCREENS: Set<Screen> = new Set(['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed']);
+  const NANDI_SCREENS: Set<Screen> = new Set(['home', 'scan', 'login', 'otp', 'ballot', 'sealed']);
   const nandiStep: VotingStep | null = NANDI_SCREENS.has(screen) ? (screen as VotingStep) : null;
 
   const VALID_NAV_SCREENS: Set<string> = new Set([
-    'home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed',
+    'home', 'scan', 'login', 'otp', 'ballot', 'sealed',
     'results', 'connect', 'settings', 'profile', 'verify', 'admin',
   ]);
 
   // Voting protocol order — steps must be completed in sequence.
-  const PROTOCOL_ORDER: Screen[] = ['home', 'scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed'];
+  const PROTOCOL_ORDER: Screen[] = ['home', 'scan', 'login', 'otp', 'ballot', 'sealed'];
   const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin']);
 
   // Returns true if the voter is allowed to navigate from their current
@@ -197,7 +197,7 @@ export default function App() {
     }
   }, [nandiStep]);
 
-  const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'fingerprint', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin']);
+  const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin']);
 
   function navigate(next: Screen) {
     setNavDirection(FORWARD_SCREENS.has(next) ? 'forward' : 'back');
@@ -284,8 +284,7 @@ export default function App() {
     navigate('otp');
   }
 
-  function handleOtpDone() { navigate('fingerprint'); }
-  function handleFingerprintDone() { navigate('ballot'); }
+  function handleOtpDone() { navigate('ballot'); }
 
   async function handleBallotSubmit(candidateId: string) {
     setSelectedCandidateId(candidateId);
@@ -293,7 +292,7 @@ export default function App() {
       // RASP: validate the ballot payload before submission
       rasp.start();
       const { valid, sanitized } = rasp.validatePayload(
-        { candidateId, electionId: 'presidential-2024', precinctId: 'P-014' },
+        { candidateId, electionId: 'student-council-2026', precinctId: 'HALL-1' },
         BallotSubmissionSchema,
       );
       if (!valid) {
@@ -305,7 +304,7 @@ export default function App() {
 
       // ZKP: generate voter secrets and create anonymous ballot
       const identityHash = session?.user.id ?? (voterId || 'anonymous');
-      const electionId = 'presidential-2024';
+      const electionId = 'student-council-2026';
       const voterSecrets: VoterSecrets = await generateVoterSecrets(identityHash, electionId);
       const encryptedBallot: EncryptedBallot = await createAnonymousBallot({
         candidateId: safeCandidateId,
@@ -499,14 +498,6 @@ export default function App() {
           onBack={() => navigate('login')}
         />
       );
-    case 'fingerprint':
-      return (
-        <FingerprintScan
-          voterName={voterName}
-          onComplete={handleFingerprintDone}
-          onBack={() => navigate('otp')}
-        />
-      );
     case 'ballot':
       return (
         <VotingBallot
@@ -517,9 +508,9 @@ export default function App() {
             username: profile?.username ?? 'Voter',
             userId: session?.user.id ?? (voterId || 'session'),
             ipAddress: '72.184.1.24',
-            fullName: profile?.full_legal_name || voterName || 'Registered Voter',
+            fullName: profile?.full_legal_name || voterName || 'Registered Student',
             country: 'United States',
-            voterNumber: `USA-${(session?.user.id ?? (voterId || '000000')).slice(0, 8).toUpperCase()}`,
+            voterNumber: `SCH-${(session?.user.id ?? (voterId || '000000')).slice(0, 8).toUpperCase()}`,
           }}
         />
       );

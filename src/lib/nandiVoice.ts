@@ -31,11 +31,11 @@ const DIALOGUE: Record<VotingStep, StepDialogue> = {
     ],
   },
   login: {
-    greeting: "Nice, you passed the security check. Now I need you to type in your full legal name and your voter ID number. Tap me if you're not sure what to put.",
-    guide: "Your full legal name is the one on your voter registration card. Your voter ID is the number on that card or your registration confirmation. Type them in carefully and hit continue when you're done.",
+    greeting: "Nice, you passed the security check. Now I need you to type in your full name and your student ID number. Tap me if you're not sure what to put.",
+    guide: "Your full name is the one on your school registration. Your student ID is the number on your student card. Type them in carefully and hit continue when you're done.",
     stuck: [
-      "Hey, need a hand? Just enter your full legal name and your voter ID number. The continue button lights up once both are filled.",
-      "Still stuck? Double check your name and ID — they need to match your registration exactly. Tap continue when you're ready.",
+      "Hey, need a hand? Just enter your full name and your student ID number. The continue button lights up once both are filled.",
+      "Still stuck? Double check your name and ID — they need to match your school registration exactly. Tap continue when you're ready.",
     ],
   },
   otp: {
@@ -48,7 +48,7 @@ const DIALOGUE: Record<VotingStep, StepDialogue> = {
   },
   fingerprint: {
     greeting: "Almost there. Now we just need to verify it's really you with a quick fingerprint scan. Tap me if you need help.",
-    guide: "Just place your finger on the scanner and hold it steady for a couple seconds. That's it — it just confirms you're the registered voter.",
+    guide: "Just place your finger on the scanner and hold it steady for a couple seconds. That's it — it just confirms you're the registered student.",
     stuck: [
       "Hey, the scan's waiting on you. Press your finger firmly on the scanner and hold still. Should only take a few seconds.",
       "Still having trouble? Try cleaning your finger and the scanner, then press a bit harder and hold steady.",

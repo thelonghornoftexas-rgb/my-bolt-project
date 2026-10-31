@@ -194,8 +194,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
           <div className="flex items-center gap-3">
             <EagleSeal size={32} />
             <div>
-              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>VOTENANDI</p>
-              <p className="text-[9px] tracking-[0.18em]" style={{ color: 'rgba(255,255,255,0.4)' }}>SECURE BALLOT TERMINAL · USA</p>
+              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>SCHOOLVOTE</p>
+              <p className="text-[9px] tracking-[0.18em]" style={{ color: 'rgba(255,255,255,0.4)' }}>STUDENT ELECTION TERMINAL · HS</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                       <div className="flex items-center gap-1.5 mb-3">
                         <ShieldCheck size={10} style={{ color: '#c9a84c' }} />
                         <span className="text-[9px] font-bold uppercase tracking-[0.25em]" style={{ color: '#c9a84c', fontFamily: "'Cinzel', serif" }}>
-                          FEDERAL IDENTITY
+                          STUDENT IDENTITY
                         </span>
                       </div>
                       <div
@@ -419,7 +419,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
           <div className="relative z-10 flex flex-col items-center text-center px-6 pt-16 pb-16">
             <EagleSeal size={80} className="mb-5" />
             <p className="font-cinzel text-[11px] tracking-[0.4em] mb-4" style={{ color: 'rgba(201,168,76,0.9)' }}>
-              UNITED STATES FEDERAL VOTING AUTHORITY
+              STUDENT COUNCIL ELECTION AUTHORITY
             </p>
             <h1
               className="font-playfair font-black mb-4"
@@ -439,7 +439,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               E Pluribus Unum · Land of the Free · Since 1776
             </p>
             <p className="text-sm max-w-lg mt-3 mb-8" style={{ color: 'rgba(255,255,255,0.55)' }}>
-              Exercise your constitutional right. Cast a secure, anonymous, verifiable ballot in the Presidential Election.
+              Exercise your right as a student. Cast a secure, anonymous, verifiable ballot in the Student Council Election.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
               <button onClick={onBeginVoting} className="btn-primary flex items-center justify-center gap-2">
@@ -472,7 +472,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               </p>
             </div>
             <h2 className="font-playfair font-black text-3xl mb-1" style={{ color: 'white' }}>
-              Presidential Election Tally
+              Student Council Election Tally
             </h2>
             <p className="text-sm mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>
               {loading ? 'Loading…' : `${totalVotes.toLocaleString()} ballots counted · Precinct 14`}
@@ -553,7 +553,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                 ON THE SHOULDERS OF GIANTS
               </p>
               <h2 className="font-playfair font-black text-3xl sm:text-4xl" style={{ color: 'white' }}>
-                Voices of the Republic
+                Student Voices
               </h2>
             </div>
 
@@ -650,7 +650,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                 ONE NATION UNDER GOD
               </p>
               <p className="font-cinzel text-[11px] tracking-[0.3em] mt-2" style={{ color: 'rgba(201,168,76,0.85)' }}>
-                INDIVISIBLE · WITH LIBERTY AND JUSTICE FOR ALL
+                UNITED · EVERY VOICE COUNTS · TOGETHER WE DECIDE
               </p>
             </div>
           </div>
@@ -771,7 +771,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
 
             <div className="mt-8 flex items-center justify-center gap-2 text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
               <Lock size={12} />
-              <span>All actions are secured with federal-grade authentication and row-level security.</span>
+              <span>All actions are secured with school-grade authentication and row-level security.</span>
             </div>
           </div>
         </section>
@@ -783,13 +783,13 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
             Your Vote Is Your Voice
           </h2>
           <p className="text-sm max-w-md mx-auto mb-8" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Join your fellow Americans in the most sacred civic duty of our Republic. Every vote counts. Every voice matters.
+            Join your fellow students in the most important decision of the school year. Every vote counts. Every voice matters.
           </p>
           <button onClick={onBeginVoting} className="btn-primary inline-flex items-center gap-2 mx-auto" style={{ width: 'auto', paddingLeft: 24, paddingRight: 24 }}>
             <Vote size={15} /> BEGIN VOTING PROCESS <ChevronRight size={14} />
           </button>
           <p className="font-cinzel text-[10px] tracking-[0.3em] mt-10" style={{ color: 'rgba(255,255,255,0.3)' }}>
-            E PLURIBUS UNUM · IN GOD WE TRUST · LIBERTY AND JUSTICE FOR ALL
+            EVERY VOICE MATTERS · EVERY VOTE COUNTS · TOGETHER WE DECIDE
           </p>
         </section>
 

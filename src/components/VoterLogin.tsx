@@ -35,13 +35,13 @@ export default function VoterLogin({ onNext }: Props) {
 
           <p className="font-cinzel text-[10px] tracking-[0.3em] text-center mb-1"
             style={{ color: 'rgba(201,168,76,0.85)' }}>
-            UNITED STATES FEDERAL VOTING AUTHORITY
+            STUDENT COUNCIL ELECTION AUTHORITY
           </p>
           <h2 className="font-playfair font-bold text-center mb-1" style={{ fontSize: '1.7rem', color: 'white' }}>
             Voter Identification
           </h2>
           <p className="text-xs text-center mb-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            We the People — your voice, your vote.
+            We the Students — your voice, your vote.
           </p>
           <p className="text-xs text-center mb-7" style={{ color: 'rgba(255,255,255,0.45)' }}>
             Enter your registered voter credentials to proceed.

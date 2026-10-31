@@ -130,7 +130,7 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
             }}
           >
             <p className="font-cinzel text-[9px] tracking-[0.18em]" style={{ color: 'rgba(46,204,113,0.9)' }}>
-              ENCRYPTED · VERIFIED BY FEDERAL AUTHORITY
+              ENCRYPTED · VERIFIED BY SCHOOL AUTHORITY
             </p>
           </div>
 

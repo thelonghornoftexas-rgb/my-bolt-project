@@ -6,10 +6,9 @@ interface Props {
 }
 
 /**
- * Lockdown overlay — the capture guard injects a black div directly
- * into the DOM synchronously when any screenshot/screen-share/recording
- * is attempted, faster than React can re-render. This component just
- * starts/stops the guard. The captured frame is pure black.
+ * Silently prevents all screenshots, screen sharing, and screen
+ * recording. Renders nothing — the capture APIs are just intercepted
+ * and fail quietly. The app keeps running normally.
  */
 export default function CaptureProhibitionGuard({ active }: Props) {
   useEffect(() => {

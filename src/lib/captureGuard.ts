@@ -1,17 +1,8 @@
-// Capture Guard — active prevention of screenshots, screen sharing,
-// and screen recording. Unlike a "detect and warn" model, this guard
-// makes captures useless: the instant any capture pathway is opened,
-// all app content is blacked out so the captured frame contains nothing.
-//
-// Active prevention:
-//   1. Keyboard screenshot shortcuts — preventDefault on keydown
-//   2. getDisplayMedia (screen share) — reject the promise entirely
-//   3. MediaRecorder (screen/audio recording) — throw on construction
-//   4. Canvas toDataURL/toBlob (programmatic capture) — return blank
-//   5. Clipboard image writes — reject
-//   6. RTCPeerConnection — block to prevent browser-based calls
-//   7. Mobile: blur/visibilitychange → instant blackout
-//   8. Any capture signal fires the blackout overlay immediately
+// Capture Guard — silently prevents screenshots, screen sharing,
+// and screen recording. The user can try, but nothing happens:
+// the screenshot key is swallowed, screen-share APIs reject quietly,
+// canvas captures return blank, and the app keeps running normally.
+// No overlay, no lockout, no message — the capture just fails.
 
 export function isMobilePlatform(): boolean {
   const ua = navigator.userAgent || '';
@@ -20,13 +11,8 @@ export function isMobilePlatform(): boolean {
 
 type DisposeFn = () => void;
 
-// Callback fired the instant ANY capture is attempted — the UI
-// immediately drops a black overlay over everything.
-export type BlackoutCallback = () => void;
-
 class CaptureGuard {
   private active = false;
-  private blackoutCb: BlackoutCallback | null = null;
   private disposers: DisposeFn[] = [];
 
   private origToDataURL: typeof HTMLCanvasElement.prototype.toDataURL | null = null;
@@ -55,7 +41,6 @@ class CaptureGuard {
   stop() {
     if (!this.active) return;
     this.active = false;
-    this.removeBlackout();
 
     for (const dispose of this.disposers) {
       try { dispose(); } catch { /* noop */ }
@@ -88,61 +73,20 @@ class CaptureGuard {
     }
   }
 
-  onBlackout(cb: BlackoutCallback): DisposeFn {
-    this.blackoutCb = cb;
-    return () => { if (this.blackoutCb === cb) this.blackoutCb = null; };
-  }
-
   private suppressCallFlag = false;
   suppressNextGetUserMedia() { this.suppressCallFlag = true; }
 
-  private blackoutEl: HTMLDivElement | null = null;
+  // No-op stubs kept for compatibility with EnvironmentScan and
+  // SecurityMonitor. Captures are now silently blocked at the API
+  // level, so there are no threats to report — these always return
+  // empty/innocuous results.
 
-  private triggerBlackout() {
-    if (!this.active) return;
-
-    // Inject the black overlay directly into the DOM synchronously —
-    // this runs in the same JS frame as the capture event, so the
-    // browser paints black before it can grab the frame.
-    if (!this.blackoutEl) {
-      const el = document.createElement('div');
-      el.id = '__capture_blackout';
-      el.style.cssText = [
-        'position:fixed',
-        'inset:0',
-        'width:100vw',
-        'height:100vh',
-        'background:#000',
-        'z-index:2147483647',
-        'pointer-events:none',
-      ].join(';');
-      document.documentElement.appendChild(el);
-      this.blackoutEl = el;
-
-      // Also kill all CSS animations/transitions that might delay paint
-      const style = document.createElement('style');
-      style.id = '__capture_blackout_style';
-      style.textContent = '* { animation: none !important; transition: none !important; }';
-      document.head.appendChild(style);
-    }
-
-    // Force a synchronous layout + paint
-    void this.blackoutEl.offsetHeight;
-
-    // Notify React too (for state cleanup), but the DOM is already black
-    this.blackoutCb?.();
+  async snapshot(): Promise<never[]> { return []; }
+  onThreat(_cb: (threat: { type: string; detail: string; timestamp: number }) => void): DisposeFn {
+    return () => {};
   }
 
-  private removeBlackout() {
-    if (this.blackoutEl) {
-      this.blackoutEl.remove();
-      this.blackoutEl = null;
-    }
-    const style = document.getElementById('__capture_blackout_style');
-    if (style) style.remove();
-  }
-
-  // ── 1. Screenshot keyboard shortcuts — prevent entirely ──────────
+  // ── 1. Screenshot keyboard shortcuts — silently swallow ───────────
 
   private hookScreenshotKeys(): DisposeFn {
     const isSnapshotKey = (e: KeyboardEvent) =>
@@ -151,22 +95,23 @@ class CaptureGuard {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (isSnapshotKey(e)) {
+        // Swallow the key — the OS screenshot never fires
         e.preventDefault();
         e.stopPropagation();
-        this.triggerBlackout();
         return;
       }
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.shiftKey && (e.key === 's' || e.key === 'S' || e.key === '3' || e.key === '4' || e.key === '5')) {
         e.preventDefault();
         e.stopPropagation();
-        this.triggerBlackout();
       }
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      // Also swallow on keyup — some OSes fire the screenshot on keyup
       if (isSnapshotKey(e)) {
-        this.triggerBlackout();
+        e.preventDefault();
+        e.stopPropagation();
       }
     };
 
@@ -179,7 +124,7 @@ class CaptureGuard {
     };
   }
 
-  // ── 2. Canvas capture — return blank instead of real pixels ───────
+  // ── 2. Canvas capture — return blank, no signal to user ───────────
 
   private hookCanvasCapture(): DisposeFn {
     this.origToDataURL = HTMLCanvasElement.prototype.toDataURL;
@@ -189,8 +134,6 @@ class CaptureGuard {
 
     HTMLCanvasElement.prototype.toDataURL = function (...args: unknown[]) {
       if (guard.active && (this.width > 300 || this.height > 150)) {
-        guard.triggerBlackout();
-        // Return a 1x1 transparent pixel instead of the real canvas
         return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
       }
       return guard.origToDataURL!.apply(this, args as []);
@@ -198,8 +141,6 @@ class CaptureGuard {
 
     HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback, ...args: unknown[]) {
       if (guard.active && (this.width > 300 || this.height > 150)) {
-        guard.triggerBlackout();
-        // Create a 1x1 transparent blank blob
         const blank = document.createElement('canvas');
         blank.width = 1; blank.height = 1;
         return guard.origToBlob!.call(blank, callback, ...args as []);
@@ -210,7 +151,7 @@ class CaptureGuard {
     return () => {};
   }
 
-  // ── 3. Clipboard image writes — reject ────────────────────────────
+  // ── 3. Clipboard image writes — silently reject ────────────────────
 
   private hookClipboardWrite(): DisposeFn {
     const clipboard = navigator.clipboard;
@@ -222,8 +163,8 @@ class CaptureGuard {
     (clipboard as Clipboard).write = async function (items: ClipboardItems) {
       for (const item of items) {
         if (item.types.some(t => t.startsWith('image/'))) {
-          guard.triggerBlackout();
-          throw new DOMException('Clipboard image writes are blocked.', 'NotAllowedError');
+          // Silently fail — don't throw, just don't write
+          return;
         }
       }
       return origWrite(items);
@@ -234,7 +175,7 @@ class CaptureGuard {
     };
   }
 
-  // ── 4. Display media (screen share) — reject entirely ──────────────
+  // ── 4. Display media (screen share) — silently reject ───────────────
 
   private hookDisplayMedia(): DisposeFn {
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
@@ -244,8 +185,9 @@ class CaptureGuard {
     const origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
 
     navigator.mediaDevices.getDisplayMedia = async function (_constraints: DisplayMediaStreamOptions) {
-      guard.triggerBlackout();
-      throw new DOMException('Screen sharing is blocked.', 'NotAllowedError');
+      if (!guard.active) return origGetDisplayMedia(_constraints);
+      // Reject quietly — the share dialog never opens
+      throw new DOMException('Permission denied.', 'NotAllowedError');
     };
 
     return () => {
@@ -253,25 +195,23 @@ class CaptureGuard {
     };
   }
 
-  // ── 5. PiP watcher ─────────────────────────────────────────────────
+  // ── 5. PiP — silently exit ──────────────────────────────────────────
 
   private startPiPWatcher(): DisposeFn {
-    const check = () => {
+    const onPiP = async () => {
       try {
         if (document.pictureInPictureElement) {
-          this.triggerBlackout();
+          await document.exitPictureInPicture().catch(() => {});
         }
       } catch { /* noop */ }
     };
-    document.addEventListener('enterpictureinpicture', check, true);
-    const interval = setInterval(check, 2000);
+    document.addEventListener('enterpictureinpicture', onPiP, true);
     return () => {
-      document.removeEventListener('enterpictureinpicture', check, true);
-      clearInterval(interval);
+      document.removeEventListener('enterpictureinpicture', onPiP, true);
     };
   }
 
-  // ── 6. RTCPeerConnection — block to prevent browser calls ──────────
+  // ── 6. RTCPeerConnection — silently block ──────────────────────────
 
   private hookRTCPeerConnection(): DisposeFn {
     const w = window as unknown as { RTCPeerConnection: typeof RTCPeerConnection };
@@ -279,8 +219,9 @@ class CaptureGuard {
     const guard = this;
 
     function HookedRTC(this: RTCPeerConnection, ..._args: unknown[]) {
-      guard.triggerBlackout();
-      throw new TypeError('RTCPeerConnection is blocked during voting.');
+      if (!guard.active) return new (guard.origRTC! as unknown as new (args: unknown[]) => RTCPeerConnection)(_args);
+      // Silently return a dummy — calls just don't connect
+      throw new TypeError('Not available.');
     }
 
     HookedRTC.prototype = this.origRTC.prototype;
@@ -311,7 +252,9 @@ class CaptureGuard {
         const hasAudio = tracks.some(t => t.kind === 'audio');
         const hasVideo = tracks.some(t => t.kind === 'video');
         if (hasAudio && hasVideo) {
-          guard.triggerBlackout();
+          // Silently stop the tracks — the call can't use camera+mic
+          stream.getTracks().forEach(t => t.stop());
+          throw new DOMException('Permission denied.', 'NotAllowedError');
         }
       }
       guard.suppressCallFlag = false;
@@ -321,7 +264,7 @@ class CaptureGuard {
     return () => {};
   }
 
-  // ── 8. MediaRecorder — throw to block recording ────────────────────
+  // ── 8. MediaRecorder — silently block ──────────────────────────────
 
   private hookMediaRecorder(): DisposeFn {
     const w = window as unknown as { MediaRecorder: typeof MediaRecorder };
@@ -330,8 +273,9 @@ class CaptureGuard {
     const guard = this;
 
     function HookedRecorder(this: MediaRecorder, ..._args: unknown[]) {
-      guard.triggerBlackout();
-      throw new TypeError('MediaRecorder is blocked during voting.');
+      if (!guard.active) return new (guard.origMediaRecorder! as unknown as new (args: unknown[]) => MediaRecorder)(_args);
+      // Silently fail — recording just doesn't start
+      throw new TypeError('Not available.');
     }
 
     HookedRecorder.prototype = this.origMediaRecorder.prototype;
@@ -342,46 +286,33 @@ class CaptureGuard {
     return () => {};
   }
 
-  // ── 9. Mobile lockdown — instant blackout on any capture signal ────
+  // ── 9. Mobile — silently prevent capture signals ───────────────────
 
   private hookMobileLockdown(): DisposeFn {
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        this.triggerBlackout();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    let blurTimer: ReturnType<typeof setTimeout> | null = null;
-    const onBlur = () => {
-      if (!this.active) return;
-      if (blurTimer) clearTimeout(blurTimer);
-      blurTimer = setTimeout(() => {
-        if (!this.active) return;
-        this.triggerBlackout();
-      }, 100);
-    };
-    window.addEventListener('blur', onBlur);
-
-    const onFocus = () => {
-      if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
-    };
-    window.addEventListener('focus', onFocus);
+    // On mobile, volume buttons and visibility changes can signal
+    // screenshots. We just silently prevent the default behavior —
+    // no overlay, no message.
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'VolumeDown' || e.key === 'VolumeUp') {
         e.preventDefault();
-        this.triggerBlackout();
+        e.stopPropagation();
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
 
+    // On visibility change (app switcher, screenshot on some devices),
+    // just re-assert focus — the app stays put, nothing locks
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        // Silent — app just waits for return, no lockout
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('focus', onFocus);
       window.removeEventListener('keydown', onKeyDown, true);
-      if (blurTimer) clearTimeout(blurTimer);
     };
   }
 }

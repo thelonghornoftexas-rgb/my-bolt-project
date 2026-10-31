@@ -306,7 +306,7 @@ export const nandi = new NandiVoice();
 
 type ConversationState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
-interface ChatMessage {
+export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
 }

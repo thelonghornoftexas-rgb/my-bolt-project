@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    exclude: ['lucide-react'],
-    include: ['three', '@tensorflow/tfjs', '@tensorflow/tfjs-backend-webgl', '@capacitor/core'],
+    exclude: ['lucide-react', '@capacitor/core'],
+    include: ['three', '@tensorflow/tfjs', '@tensorflow/tfjs-backend-webgl'],
   },
 });

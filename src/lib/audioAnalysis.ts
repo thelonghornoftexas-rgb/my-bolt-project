@@ -45,6 +45,7 @@ export class AudioAnalyzer {
   private freqData: Uint8Array | null = null;
   private rafId: number | null = null;
   private onUpdate: ((result: AudioAnalysisResult) => void) | null = null;
+  private sampleRateHz = 48000;
 
   // Configuration — tuned to pass a normal quiet room while still catching
   // actual speech, music, or loud noises.

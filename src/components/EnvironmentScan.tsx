@@ -540,7 +540,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
       if (cancelledRef.current) return;
 
       if (threats.length > 0) {
-        const details = threats.map(t => t.detail).join('; ');
+        const details = threats.map(t => String(t)).join('; ');
         updateItem('capture', 'fail', details);
       } else {
         updateItem('capture', 'pass', 'No screenshots, screen share, or calls detected.');

@@ -5,7 +5,7 @@ import { detectFaces } from '@/lib/faceDetection';
 import { AudioAnalyzer } from '@/lib/audioAnalysis';
 import { loadDeviceModel, detectDevicesInVideo } from '@/lib/deviceModel';
 import { estimateGaze, GazeAccumulator } from '@/lib/gazeTracking';
-import { captureGuard, type CaptureThreat } from '@/lib/captureGuard';
+import { captureGuard } from '@/lib/captureGuard';
 
 type ScanStatus = 'scanning' | 'pass' | 'fail';
 
@@ -87,7 +87,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
   const startCaptureGuard = useCallback(() => {
     updateScan('capture', 'pass', 'No capture detected');
     captureGuard.start();
-    captureGuardDisposeRef.current = captureGuard.onThreat((threat: CaptureThreat) => {
+    captureGuardDisposeRef.current = captureGuard.onThreat((threat: { type: string; detail: string; timestamp: number }) => {
       if (blockedRef.current) return;
       const labelMap: Record<string, string> = {
         screenshot: 'Screenshot detected',

@@ -193,7 +193,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
         video.playsInline = true;
         video.muted = true;
         video.srcObject = stream;
-        await video.play().catch((): {});
+        await video.play().catch(() => ({}));
         videoRef.current = video;
 
         const canvas = document.createElement('canvas');

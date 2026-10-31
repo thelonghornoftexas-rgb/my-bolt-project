@@ -778,7 +778,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
 
         {/* ── Footer CTA ───────────────────────────────────── */}
         <section className="px-5 py-16 text-center reveal">
-          <EagleSeal size={60} className="mx-auto mb-5" style={{ animation: 'float-flag 4s ease-in-out infinite' }} />
+          <EagleSeal size={60} className="mx-auto mb-5" />
           <h2 className="font-playfair font-black text-3xl mb-3" style={{ color: 'white' }}>
             Your Vote Is Your Voice
           </h2>

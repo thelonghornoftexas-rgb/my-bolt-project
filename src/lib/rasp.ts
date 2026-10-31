@@ -226,7 +226,7 @@ class RaspEngine {
       }
       const obj = value as Record<string, unknown>;
       let ok = true;
-      for (const [key, fieldSchema] of Object.entries(schema.fields)) {
+      for (const [key, fieldSchema] of Object.entries(schema.fields ?? {})) {
         if (fieldSchema.required && !(key in obj)) {
           errors.push(`${path}.${key}: required field missing`);
           ok = false;
@@ -245,7 +245,7 @@ class RaspEngine {
       }
       let ok = true;
       for (let i = 0; i < value.length; i++) {
-        if (!this.checkShape(value[i], schema.items, `${path}[${i}]`, errors)) {
+        if (!this.checkShape(value[i], schema.items as PayloadSchema, `${path}[${i}]`, errors)) {
           ok = false;
         }
       }

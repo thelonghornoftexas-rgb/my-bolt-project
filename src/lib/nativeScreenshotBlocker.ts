@@ -3,8 +3,9 @@
 // Access on iOS). When running in a browser, falls back to the
 // JavaScript-only captureGuard.
 //
-// All @capacitor/core imports are dynamic so the browser never loads
-// Capacitor at all — it only loads on a native device.
+// We use a variable indirection for the dynamic import so Vite's
+// static analysis never tries to resolve or pre-bundle @capacitor/core
+// — the browser never loads Capacitor at all.
 
 export interface ScreenshotBlockerPlugin {
   enable(): Promise<void>;
@@ -22,11 +23,16 @@ let guidedAccess: GuidedAccessPlugin | null = null;
 let nativeChecked = false;
 let isNative = false;
 
+// Variable indirection — Vite cannot statically resolve this import,
+// so it's left as a runtime dynamic import that only fires on a device.
+const CAPACITOR_MODULE = '@capacitor/core';
+const PLUGIN_MODULE = '@/plugins/screenshot-blocker';
+
 async function checkNative(): Promise<boolean> {
   if (nativeChecked) return isNative;
   nativeChecked = true;
   try {
-    const cap = await import('@capacitor/core');
+    const cap = await import(/* @vite-ignore */ CAPACITOR_MODULE);
     isNative = cap.Capacitor.isNativePlatform();
   } catch {
     isNative = false;
@@ -38,7 +44,7 @@ async function loadPlugins(): Promise<void> {
   if (!(await checkNative())) return;
 
   try {
-    const mod = await import('@/plugins/screenshot-blocker');
+    const mod = await import(/* @vite-ignore */ PLUGIN_MODULE);
     screenshotBlocker = mod.ScreenshotBlocker;
     guidedAccess = mod.GuidedAccessEnforcer;
   } catch {

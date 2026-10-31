@@ -67,11 +67,12 @@ export default function AdminDashboard({ onBack }: Props) {
               <p className="text-[10px] sm:text-xs truncate" style={{ color: 'rgba(255,255,255,0.4)' }}>
                 Real-time turnout, tally, and audit chain monitoring
               </p>
-            </div>
-          <div className="flex items-center gap-2">
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
             <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#2ecc71' }} />
             <span className="font-cinzel text-[10px] tracking-widest" style={{ color: '#2ecc71' }}>LIVE</span>
           </div>
+        </div>
         </div>
 
         {loading && auditEntries.length === 0 ? (

@@ -31,7 +31,7 @@ class CaptureGuard {
     // screenshot blocker: FLAG_SECURE on Android, secure text field +
     // Guided Access on iOS. This blocks the hardware screenshot buttons
     // — something impossible from pure JavaScript.
-    if (isNativeApp()) {
+    if (await isNativeApp()) {
       try {
         const blocker = await getNativeScreenshotBlocker();
         if (blocker) await blocker.enable();
@@ -55,11 +55,13 @@ class CaptureGuard {
     if (!this.active) return;
     this.active = false;
 
-    if (isNativeApp()) {
-      getNativeScreenshotBlocker().then(blocker => {
-        if (blocker) blocker.disable().catch(() => {});
-      });
-    }
+    isNativeApp().then(native => {
+      if (native) {
+        getNativeScreenshotBlocker().then(blocker => {
+          if (blocker) blocker.disable().catch(() => {});
+        });
+      }
+    });
 
     for (const dispose of this.disposers) {
       try { dispose(); } catch { /* noop */ }

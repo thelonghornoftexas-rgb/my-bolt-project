@@ -2,8 +2,9 @@
 // native plugins (FLAG_SECURE on Android, secure text field + Guided
 // Access on iOS). When running in a browser, falls back to the
 // JavaScript-only captureGuard.
-
-import { Capacitor } from '@capacitor/core';
+//
+// All @capacitor/core imports are dynamic so the browser never loads
+// Capacitor at all — it only loads on a native device.
 
 export interface ScreenshotBlockerPlugin {
   enable(): Promise<void>;
@@ -16,13 +17,25 @@ export interface GuidedAccessPlugin {
   request(): Promise<{ enabled: boolean }>;
 }
 
-// ── Plugin registration (Capacitor auto-registers on native) ───────
-
 let screenshotBlocker: ScreenshotBlockerPlugin | null = null;
 let guidedAccess: GuidedAccessPlugin | null = null;
+let nativeChecked = false;
+let isNative = false;
+
+async function checkNative(): Promise<boolean> {
+  if (nativeChecked) return isNative;
+  nativeChecked = true;
+  try {
+    const cap = await import('@capacitor/core');
+    isNative = cap.Capacitor.isNativePlatform();
+  } catch {
+    isNative = false;
+  }
+  return isNative;
+}
 
 async function loadPlugins(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!(await checkNative())) return;
 
   try {
     const mod = await import('@/plugins/screenshot-blocker');
@@ -51,6 +64,6 @@ export async function getGuidedAccessEnforcer(): Promise<GuidedAccessPlugin | nu
   return guidedAccess;
 }
 
-export function isNativeApp(): boolean {
-  return Capacitor.isNativePlatform();
+export async function isNativeApp(): Promise<boolean> {
+  return checkNative();
 }

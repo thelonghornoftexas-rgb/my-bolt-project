@@ -411,7 +411,7 @@ export const BallotSubmissionSchema: PayloadSchema = {
   required: true,
   fields: {
     candidateId: { type: 'uuid', required: true },
-    electionId: { type: 'uuid', required: false },
+    electionId: { type: 'string', required: false, maxLength: 64 },
     precinctId: { type: 'string', required: false, maxLength: 20 },
     encryptedVotePayload: { type: 'string', required: false, maxLength: 4096 },
     receiptHash: { type: 'string', required: false, maxLength: 128 },

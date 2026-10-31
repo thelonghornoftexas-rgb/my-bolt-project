@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
-import { ShieldAlert, MonitorOff, PhoneCall, X } from 'lucide-react';
+import { ShieldAlert, MonitorOff, PhoneCall, X, RotateCcw } from 'lucide-react';
 import { captureGuard, type CaptureThreat } from '@/lib/captureGuard';
 
 interface Props {
   active: boolean;
   onExit: () => void;
+  onRestart: () => void;
 }
 
 // Global capture-prohibition guard that runs across the entire voting flow.
 // Shows a full-screen overlay when a screenshot, screen share, or phone call
 // is detected — on every voting step, not just the ballot.
-export default function CaptureProhibitionGuard({ active, onExit }: Props) {
+export default function CaptureProhibitionGuard({ active, onExit, onRestart }: Props) {
   const [screenshotDetected, setScreenshotDetected] = useState(false);
   const [screenShareBlocked, setScreenShareBlocked] = useState(false);
   const [callBlocked, setCallBlocked] = useState(false);
@@ -95,10 +96,22 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           </p>
           <button
             onClick={onExit}
-            className="btn-secondary w-full flex items-center justify-center gap-2"
+            className="btn-secondary w-full flex items-center justify-center gap-2 mb-3"
           >
             <X size={15} />
             EXIT VOTING
+          </button>
+          <button
+            onClick={onRestart}
+            className="w-full flex items-center justify-center gap-2 font-cinzel text-xs tracking-widest py-3 rounded-sm transition-all"
+            style={{
+              color: '#c9a84c',
+              border: '1px solid rgba(201,168,76,0.4)',
+              background: 'rgba(201,168,76,0.06)',
+            }}
+          >
+            <RotateCcw size={15} />
+            RESTART VOTING
           </button>
         </div>
       </div>
@@ -134,10 +147,22 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           </p>
           <button
             onClick={onExit}
-            className="btn-secondary w-full flex items-center justify-center gap-2"
+            className="btn-secondary w-full flex items-center justify-center gap-2 mb-3"
           >
             <X size={15} />
             EXIT VOTING
+          </button>
+          <button
+            onClick={onRestart}
+            className="w-full flex items-center justify-center gap-2 font-cinzel text-xs tracking-widest py-3 rounded-sm transition-all"
+            style={{
+              color: '#c9a84c',
+              border: '1px solid rgba(201,168,76,0.4)',
+              background: 'rgba(201,168,76,0.06)',
+            }}
+          >
+            <RotateCcw size={15} />
+            RESTART VOTING
           </button>
         </div>
       </div>
@@ -164,6 +189,27 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           <p className="text-xs sm:text-sm max-w-xs sm:max-w-sm mx-auto leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
             Screen capture is not allowed during voting. This incident has been logged and reported.
           </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+            <button
+              onClick={onExit}
+              className="btn-secondary flex items-center justify-center gap-2"
+            >
+              <X size={15} />
+              EXIT VOTING
+            </button>
+            <button
+              onClick={onRestart}
+              className="flex items-center justify-center gap-2 font-cinzel text-xs tracking-widest px-6 py-3 rounded-sm transition-all"
+              style={{
+                color: '#c9a84c',
+                border: '1px solid rgba(201,168,76,0.4)',
+                background: 'rgba(201,168,76,0.06)',
+              }}
+            >
+              <RotateCcw size={15} />
+              RESTART VOTING
+            </button>
+          </div>
         </div>
       </div>
     );

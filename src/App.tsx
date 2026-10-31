@@ -639,6 +639,7 @@ export default function App() {
       <CaptureProhibitionGuard
         active={captureProhibitionActive}
         onExit={handleLogout}
+        onRestart={handleSecurityRestart}
       />
       {nandiStep && <NandiVoiceGuide step={nandiStep} />}
     </>

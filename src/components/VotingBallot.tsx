@@ -70,21 +70,21 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
       <PatrioticBackdrop stars={50} />
 
       {/* Top nav */}
-      <header className="relative z-10 w-full py-5 px-6 flex items-center justify-between"
+      <header className="relative z-10 w-full py-4 sm:py-5 px-4 sm:px-6 flex items-center justify-between"
         style={{ borderBottom: '1px solid rgba(201,168,76,0.15)', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}>
-        <div className="flex items-center gap-3">
-          <EagleSeal size={40} />
-          <div>
-            <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <EagleSeal size={36} />
+          <div className="min-w-0">
+            <p className="font-cinzel font-bold text-xs sm:text-sm tracking-wider truncate" style={{ color: '#c9a84c' }}>
               VOTENANDI
             </p>
-            <p className="text-[10px] tracking-widest" style={{ color: 'rgba(255,255,255,0.45)' }}>
+            <p className="text-[9px] sm:text-[10px] tracking-widest truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>
               SECURE BALLOT TERMINAL · USA
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
           <div className="hidden sm:block">
             <WavingFlag width={48} />
           </div>
@@ -93,27 +93,27 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#2ecc71' }} />
             SESSION ENCRYPTED
           </div>
-          <button onClick={onLogout} className="btn-secondary">
+          <button onClick={onLogout} className="btn-secondary text-xs sm:text-sm">
             SIGN OUT
           </button>
         </div>
       </header>
 
-      <main className="relative z-10 max-w-2xl mx-auto px-4 py-10">
+      <main className="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:py-10">
         {/* Title */}
-        <div className="text-center mb-10">
-          <p className="font-cinzel text-[10px] tracking-[0.3em] mb-2"
+        <div className="text-center mb-8 sm:mb-10">
+          <p className="font-cinzel text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em] mb-2"
             style={{ color: 'rgba(201,168,76,0.85)' }}>
             GENERAL ELECTION · PRECINCT 14
           </p>
-          <h1 className="font-playfair font-black text-3xl sm:text-4xl mb-2"
+          <h1 className="font-playfair font-black text-2xl sm:text-3xl md:text-4xl mb-2"
             style={{ color: 'white', letterSpacing: '-0.01em' }}>
             Cast Your Vote
           </h1>
-          <p className="text-sm max-w-md mx-auto" style={{ color: 'rgba(255,255,255,0.55)' }}>
+          <p className="text-xs sm:text-sm max-w-md mx-auto" style={{ color: 'rgba(255,255,255,0.55)' }}>
             Select one candidate below. Your selection is encrypted the moment it is made. You may review before sealing the ballot.
           </p>
-          <p className="font-cinzel text-[11px] tracking-[0.25em] mt-3" style={{ color: 'rgba(179,25,66,0.85)' }}>
+          <p className="font-cinzel text-[10px] sm:text-[11px] tracking-[0.2em] sm:tracking-[0.25em] mt-3" style={{ color: 'rgba(179,25,66,0.85)' }}>
             ONE NATION · ONE VOTE · ONE VOICE
           </p>
         </div>
@@ -121,12 +121,12 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
         {/* Ballot card */}
         <div className="us-panel p-0 overflow-hidden">
           <TricolorStripe />
-          <div className="px-6 py-4 flex items-center justify-between"
+          <div className="px-4 sm:px-6 py-4 flex items-center justify-between"
             style={{ borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
-            <p className="font-cinzel text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+            <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
               OFFICIAL BALLOT
             </p>
-            <p className="font-cinzel text-[10px] tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>
+            <p className="font-cinzel text-[9px] sm:text-[10px] tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>
               {candidates.length} CANDIDATES
             </p>
           </div>
@@ -166,14 +166,14 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 <button
                   key={c.id}
                   onClick={() => handleVoteCast(c.id)}
-                  className="w-full px-6 py-5 flex items-center gap-4 text-left transition-all group"
+                  className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center gap-3 sm:gap-4 text-left transition-all group"
                   style={{
                     background: 'transparent',
                     borderColor: 'rgba(255,255,255,0.06)',
                   }}
                 >
                   {/* Avatar */}
-                  <div className="w-14 h-14 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center font-cinzel font-bold text-lg"
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center font-cinzel font-bold text-sm sm:text-lg"
                     style={{
                       border: '2px solid rgba(255,255,255,0.12)',
                       background: c.partyColor,
@@ -185,14 +185,13 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-cinzel font-semibold text-base" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                    <p className="font-cinzel font-semibold text-sm sm:text-base truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>
                       {c.name}
                     </p>
-                    <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                    <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
                       {c.party}
                     </p>
                   </div>
-
                 </button>
               );
             })}
@@ -200,12 +199,12 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           </SecureVotingViewport>
 
           {/* Action bar */}
-          <div className="px-6 py-5 flex flex-col sm:flex-row gap-3"
+          <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col sm:flex-row gap-3"
             style={{ borderTop: '1px solid rgba(201,168,76,0.15)' }}>
             <button
               onClick={handleSubmit}
               disabled={!selected || submitting}
-              className="btn-primary flex-1 flex items-center justify-center gap-2"
+              className="btn-primary flex-1 flex items-center justify-center gap-2 text-sm sm:text-base"
               style={{ opacity: selected && !submitting ? 1 : 0.4, cursor: selected && !submitting ? 'pointer' : 'not-allowed' }}>
               {submitting ? <><Loader2 size={15} className="animate-spin" /> SEALING BALLOT...</> : 'SEAL & SUBMIT BALLOT'}
             </button>
@@ -213,7 +212,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
         </div>
 
         {/* Footer note */}
-        <p className="text-center text-[11px] mt-8 max-w-md mx-auto" style={{ color: 'rgba(255,255,255,0.4)' }}>
+        <p className="text-center text-[10px] sm:text-[11px] mt-6 sm:mt-8 max-w-md mx-auto px-2" style={{ color: 'rgba(255,255,255,0.4)' }}>
           Once sealed, your ballot is cryptographically signed and cannot be modified. No one — not even system administrators — can link your identity to your vote.
         </p>
       </main>

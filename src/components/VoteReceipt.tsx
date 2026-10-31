@@ -54,27 +54,27 @@ export default function VoteReceipt({ onBack }: Props) {
 
   return (
     <div className="fixed inset-0 overflow-y-auto" style={{ background: '#030712' }}>
-      <div className="max-w-lg mx-auto px-4 py-8">
+      <div className="max-w-lg mx-auto px-4 py-6 sm:py-8">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-8">
-          <button onClick={onBack} className="p-2 rounded transition-colors" style={{ color: 'rgba(255,255,255,0.6)' }}>
+        <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
+          <button onClick={onBack} className="p-2 rounded transition-colors flex-shrink-0" style={{ color: 'rgba(255,255,255,0.6)' }}>
             <ArrowLeft size={20} />
           </button>
-          <div>
-            <h1 className="font-cinzel font-bold text-lg tracking-wider" style={{ color: '#c9a84c' }}>
+          <div className="min-w-0">
+            <h1 className="font-cinzel font-bold text-sm sm:text-lg tracking-wider truncate" style={{ color: '#c9a84c' }}>
               BALLOT VERIFICATION
             </h1>
-            <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+            <p className="text-[10px] sm:text-xs truncate" style={{ color: 'rgba(255,255,255,0.4)' }}>
               Verify your vote was counted — without revealing your choice
             </p>
           </div>
         </div>
 
         {/* Info card */}
-        <div className="rounded-lg p-5 mb-6" style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.2)' }}>
+        <div className="rounded-lg p-4 sm:p-5 mb-5 sm:mb-6" style={{ background: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.2)' }}>
           <div className="flex items-start gap-3">
-            <ShieldCheck size={24} className="flex-shrink-0 mt-0.5" style={{ color: '#c9a84c' }} />
-            <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
+            <ShieldCheck size={22} className="flex-shrink-0 mt-0.5" style={{ color: '#c9a84c' }} />
+            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
               Enter the tracker code you received after casting your ballot. The system
               will search the public ballot ledger and confirm your vote was recorded —
               without revealing which candidate you selected.
@@ -83,14 +83,14 @@ export default function VoteReceipt({ onBack }: Props) {
         </div>
 
         {/* Search */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-5 sm:mb-6">
           <input
             type="text"
             value={code}
             onChange={e => setCode(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && state !== 'checking') handleVerify(); }}
             placeholder="XXXX-XXXX"
-            className="flex-1 font-mono text-lg tracking-[0.2em] text-center px-4 py-3 rounded outline-none transition-all"
+            className="flex-1 font-mono text-base sm:text-lg tracking-[0.15em] sm:tracking-[0.2em] text-center px-3 sm:px-4 py-3 rounded outline-none transition-all min-w-0"
             style={{
               background: 'rgba(255,255,255,0.05)',
               border: '1.5px solid rgba(201,168,76,0.3)',
@@ -114,14 +114,14 @@ export default function VoteReceipt({ onBack }: Props) {
 
         {/* Results */}
         {state === 'verified' && (
-          <div className="rounded-lg p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.3)' }}>
+          <div className="rounded-lg p-4 sm:p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.3)' }}>
             <div className="flex items-start gap-3">
-              <CheckCircle2 size={28} className="flex-shrink-0" style={{ color: '#2ecc71' }} />
-              <div>
-                <p className="font-cinzel text-sm font-bold tracking-wider mb-1" style={{ color: '#2ecc71' }}>
+              <CheckCircle2 size={26} className="flex-shrink-0" style={{ color: '#2ecc71' }} />
+              <div className="min-w-0">
+                <p className="font-cinzel text-xs sm:text-sm font-bold tracking-wider mb-1" style={{ color: '#2ecc71' }}>
                   BALLOT VERIFIED
                 </p>
-                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
                   {detail}
                 </p>
               </div>
@@ -130,14 +130,14 @@ export default function VoteReceipt({ onBack }: Props) {
         )}
 
         {state === 'not_found' && (
-          <div className="rounded-lg p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(224,85,85,0.08)', border: '1px solid rgba(224,85,85,0.3)' }}>
+          <div className="rounded-lg p-4 sm:p-5" style={{ animation: 'fade-in-up 0.4s ease', background: 'rgba(224,85,85,0.08)', border: '1px solid rgba(224,85,85,0.3)' }}>
             <div className="flex items-start gap-3">
-              <XCircle size={28} className="flex-shrink-0" style={{ color: '#e05555' }} />
-              <div>
-                <p className="font-cinzel text-sm font-bold tracking-wider mb-1" style={{ color: '#e05555' }}>
+              <XCircle size={26} className="flex-shrink-0" style={{ color: '#e05555' }} />
+              <div className="min-w-0">
+                <p className="font-cinzel text-xs sm:text-sm font-bold tracking-wider mb-1" style={{ color: '#e05555' }}>
                   NOT FOUND
                 </p>
-                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
                   {detail}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default function VoteReceipt({ onBack }: Props) {
         )}
 
         {/* Audit note */}
-        <p className="text-center text-[11px] mt-8" style={{ color: 'rgba(255,255,255,0.3)' }}>
+        <p className="text-center text-[10px] sm:text-[11px] mt-6 sm:mt-8 px-4" style={{ color: 'rgba(255,255,255,0.3)' }}>
           Every ballot is cryptographically sealed and recorded in the tamper-evident audit chain.
           Your tracker code proves the ballot exists without exposing your vote.
         </p>

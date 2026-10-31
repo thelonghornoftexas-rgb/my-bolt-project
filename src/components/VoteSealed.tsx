@@ -51,10 +51,10 @@ export default function VoteSealed({ candidateName, receiptCode, onProceed }: Pr
         <div className="flex-1" style={{ background: '#1a1a22' }} />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center px-6 text-center max-w-2xl">
+      <div className="relative z-10 flex flex-col items-center px-4 sm:px-6 text-center max-w-2xl w-full">
         {/* Medallion */}
         <div
-          className="mb-8 relative"
+          className="mb-6 sm:mb-8 relative"
           style={{ animation: phase === 'sealed' ? 'stamp-in 0.6s cubic-bezier(0.22,1,0.36,1) forwards' : 'none', opacity: phase === 'sealing' ? 0 : 1 }}
         >
           <Medallion sealed={phase === 'sealed'} />
@@ -98,13 +98,13 @@ fontSize: 'clamp(2.5rem, 10vw, 6rem)',
         {/* Badge pills */}
         {showBadges && (
           <div
-            className="flex flex-wrap gap-2 justify-center mb-10"
+            className="flex flex-wrap gap-1.5 sm:gap-2 justify-center mb-8 sm:mb-10 px-2"
             style={{ animation: 'fade-in-up 0.5s ease forwards' }}
           >
             {BADGES.map(b => (
               <span
                 key={b}
-                className="font-cinzel text-[9px] tracking-[0.18em] px-3 py-1.5 rounded-sm"
+                className="font-cinzel text-[8px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.18em] px-2 sm:px-3 py-1.5 rounded-sm"
                 style={{
                   border: '1px solid rgba(201,168,76,0.4)',
                   color: 'rgba(201,168,76,0.85)',
@@ -133,7 +133,7 @@ fontSize: 'clamp(2.5rem, 10vw, 6rem)',
               <p className="font-cinzel text-[9px] tracking-[0.25em] mb-1" style={{ color: 'rgba(201,168,76,0.7)' }}>
                 BALLOT TRACKER CODE
               </p>
-              <p className="font-mono text-xl font-bold tracking-[0.2em]" style={{ color: '#c9a84c' }}>
+              <p className="font-mono text-lg sm:text-xl font-bold tracking-[0.15em] sm:tracking-[0.2em]" style={{ color: '#c9a84c' }}>
                 {receiptCode}
               </p>
               <p className="text-[10px] mt-1.5" style={{ color: 'rgba(255,255,255,0.4)' }}>

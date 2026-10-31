@@ -53,22 +53,21 @@ export default function AdminDashboard({ onBack }: Props) {
 
   return (
     <div className="fixed inset-0 overflow-y-auto" style={{ background: '#030712' }}>
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <button onClick={onBack} className="p-2 rounded transition-colors" style={{ color: 'rgba(255,255,255,0.6)' }}>
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button onClick={onBack} className="p-2 rounded transition-colors flex-shrink-0" style={{ color: 'rgba(255,255,255,0.6)' }}>
               <ArrowLeft size={20} />
             </button>
-            <div>
-              <h1 className="font-cinzel font-bold text-lg tracking-wider" style={{ color: '#c9a84c' }}>
+            <div className="min-w-0">
+              <h1 className="font-cinzel font-bold text-sm sm:text-lg tracking-wider truncate" style={{ color: '#c9a84c' }}>
                 ELECTION ADMIN DASHBOARD
               </h1>
-              <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+              <p className="text-[10px] sm:text-xs truncate" style={{ color: 'rgba(255,255,255,0.4)' }}>
                 Real-time turnout, tally, and audit chain monitoring
               </p>
             </div>
-          </div>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#2ecc71' }} />
             <span className="font-cinzel text-[10px] tracking-widest" style={{ color: '#2ecc71' }}>LIVE</span>
@@ -86,7 +85,7 @@ export default function AdminDashboard({ onBack }: Props) {
         ) : (
           <>
             {/* Stats grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
               <StatCard
                 icon={<Users size={18} />}
                 label="REGISTERED VOTERS"
@@ -114,8 +113,8 @@ export default function AdminDashboard({ onBack }: Props) {
             </div>
 
             {/* Turnout progress bar */}
-            <div className="rounded-lg p-5 mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
-              <p className="font-cinzel text-[10px] tracking-widest mb-3" style={{ color: 'rgba(201,168,76,0.7)' }}>
+            <div className="rounded-lg p-3 sm:p-5 mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
+              <p className="font-cinzel text-[9px] sm:text-[10px] tracking-widest mb-2 sm:mb-3" style={{ color: 'rgba(201,168,76,0.7)' }}>
                 VOTER TURNOUT
               </p>
               <div className="w-full h-3 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -133,16 +132,16 @@ export default function AdminDashboard({ onBack }: Props) {
             </div>
 
             {/* Live tally */}
-            <div className="rounded-lg overflow-hidden mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
-              <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
-                <p className="font-cinzel text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+            <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
+              <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+                <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
                   LIVE TALLY
                 </p>
-                <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                <p className="text-[10px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
                   {totalVotes.toLocaleString()} total votes
                 </p>
               </div>
-              <div className="p-4 space-y-3">
+              <div className="p-3 sm:p-4 space-y-3">
                 {tally.length === 0 ? (
                   <p className="text-sm text-center py-4" style={{ color: 'rgba(255,255,255,0.3)' }}>
                     No votes tallied yet
@@ -162,20 +161,20 @@ export default function AdminDashboard({ onBack }: Props) {
                     return (
                       <div key={i}>
                         <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
-                            <span className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: color }} />
+                            <span className="text-xs sm:text-sm font-medium truncate" style={{ color: 'rgba(255,255,255,0.8)' }}>
                               {row.candidate_name}
                             </span>
-                            <span className="text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                            <span className="text-[10px] sm:text-xs hidden sm:inline flex-shrink-0" style={{ color: 'rgba(255,255,255,0.35)' }}>
                               {row.party}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                            <span className="font-mono text-xs sm:text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
                               {row.vote_count.toLocaleString()}
                             </span>
-                            <span className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                            <span className="text-[10px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
                               {percent.toFixed(1)}%
                             </span>
                           </div>
@@ -195,10 +194,10 @@ export default function AdminDashboard({ onBack }: Props) {
 
             {/* Audit chain log */}
             <div className="rounded-lg overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
-              <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+              <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
                 <div className="flex items-center gap-2">
                   <Scroll size={14} style={{ color: 'rgba(201,168,76,0.85)' }} />
-                  <p className="font-cinzel text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+                  <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
                     AUDIT CHAIN LOG
                   </p>
                 </div>
@@ -215,7 +214,7 @@ export default function AdminDashboard({ onBack }: Props) {
                   </div>
                 )}
               </div>
-              <div className="max-h-64 overflow-y-auto">
+              <div className="max-h-48 sm:max-h-64 overflow-y-auto">
                 {auditEntries.length === 0 ? (
                   <p className="text-sm text-center py-6" style={{ color: 'rgba(255,255,255,0.3)' }}>
                     No audit entries recorded yet
@@ -224,19 +223,19 @@ export default function AdminDashboard({ onBack }: Props) {
                   auditEntries.map((entry, i) => (
                     <div
                       key={i}
-                      className="px-5 py-2.5 flex items-center gap-3"
+                      className="px-3 sm:px-5 py-2.5 flex items-center gap-3"
                       style={{ borderBottom: i < auditEntries.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}
                     >
                       <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: getActionColor(entry.action) }} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium truncate" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                        <p className="text-[11px] sm:text-xs font-medium truncate" style={{ color: 'rgba(255,255,255,0.7)' }}>
                           {entry.detail}
                         </p>
-                        <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                        <p className="text-[9px] sm:text-[10px]" style={{ color: 'rgba(255,255,255,0.3)' }}>
                           {entry.action.replace(/_/g, ' ').toUpperCase()} · {entry.actor} · {new Date(entry.timestamp).toLocaleTimeString()}
                         </p>
                       </div>
-                      <span className="font-mono text-[9px] flex-shrink-0" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                      <span className="font-mono text-[8px] sm:text-[9px] flex-shrink-0" style={{ color: 'rgba(255,255,255,0.2)' }}>
                         #{entry.sequenceNumber}
                       </span>
                     </div>
@@ -260,14 +259,14 @@ function getActionColor(action: string): string {
 
 function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: string; color: string }) {
   return (
-    <div className="rounded-lg p-4" style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${color}33` }}>
+    <div className="rounded-lg p-3 sm:p-4" style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${color}33` }}>
       <div className="flex items-center gap-2 mb-2" style={{ color }}>
         {icon}
       </div>
-      <p className="font-cinzel text-[8px] tracking-widest mb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
+      <p className="font-cinzel text-[7px] sm:text-[8px] tracking-widest mb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
         {label}
       </p>
-      <p className="font-bold text-lg" style={{ color }}>
+      <p className="font-bold text-base sm:text-lg" style={{ color }}>
         {value}
       </p>
     </div>

@@ -85,10 +85,10 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           >
             <PhoneCall size={32} color="#e05555" />
           </div>
-          <h1 className="font-cinzel font-bold text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
+          <h1 className="font-cinzel font-bold text-base sm:text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
             PHONE CALLS ARE PROHIBITED
           </h1>
-          <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
+          <p className="text-xs sm:text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
             An active phone call or video meeting was detected on your device. Voting is not allowed while you are on a call.
             <br /><br />
             Please end all calls and meetings, then return to vote.
@@ -124,10 +124,10 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           >
             <MonitorOff size={32} color="#e05555" />
           </div>
-          <h1 className="font-cinzel font-bold text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
+          <h1 className="font-cinzel font-bold text-base sm:text-xl tracking-[0.15em] mb-3" style={{ color: '#e05555' }}>
             SCREEN SHARING IS PROHIBITED
           </h1>
-          <p className="text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
+          <p className="text-xs sm:text-sm leading-relaxed mb-6" style={{ color: 'rgba(255,255,255,0.6)' }}>
             Screen sharing or screen recording was detected on your device. Voting is not allowed while your screen is being shared.
             <br /><br />
             Please stop all screen sharing and screen recording, then return to vote.
@@ -158,10 +158,10 @@ export default function CaptureProhibitionGuard({ active, onExit }: Props) {
           >
             <ShieldAlert size={32} color="#e05555" />
           </div>
-          <h1 className="font-cinzel font-bold text-2xl sm:text-3xl tracking-[0.2em] mb-4" style={{ color: '#e05555' }}>
+          <h1 className="font-cinzel font-bold text-xl sm:text-2xl md:text-3xl tracking-[0.15em] sm:tracking-[0.2em] mb-4" style={{ color: '#e05555' }}>
             SCREENSHOT IS PROHIBITED
           </h1>
-          <p className="text-sm max-w-sm mx-auto leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+          <p className="text-xs sm:text-sm max-w-xs sm:max-w-sm mx-auto leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
             Screen capture is not allowed during voting. This incident has been logged and reported.
           </p>
         </div>

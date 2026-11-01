@@ -28,7 +28,7 @@ const FACE_CHECK_INTERVAL_MS_MOBILE = 600;
 const SILENCE_THRESHOLD = 4;
 const FACE_DETECTION_GRACE = 2;
 const PROXIMITY_GRACE = 2;
-const FACE_ABSENT_LIMIT = 15; // consecutive checks with no visible face before voting is blocked
+const FACE_ABSENT_MS = 4000; // time without a visible face before voting is blocked
 const AUDIO_GRACE = 20;
 const GAZE_SUSTAIN_THRESHOLD = 5; // frames of sustained looking away before it counts as 1 strike
 const GAZE_MAX_STRIKES = 2; // 2 strikes = blocked
@@ -140,10 +140,11 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
           } else if (result.faceCount === 0) {
             faceGraceRef.current = 0;
             faceAbsentRef.current += 1;
-            if (faceAbsentRef.current >= FACE_ABSENT_LIMIT) {
+            const absentMs = faceAbsentRef.current * (mobile ? FACE_CHECK_INTERVAL_MS_MOBILE : FACE_CHECK_INTERVAL_MS_DESKTOP);
+            if (absentMs >= FACE_ABSENT_MS) {
               triggerBlock('Voter left the camera — voting blocked. Keep your face in view until your vote is sent.', 'camera');
             } else if (!blockedRef.current) {
-              updateScan('camera', 'scanning', `No face — look at camera (${faceAbsentRef.current}/${FACE_ABSENT_LIMIT})`);
+              updateScan('camera', 'scanning', 'No face — look at camera');
             }
           } else {
             // 2+ people — start grace countdown

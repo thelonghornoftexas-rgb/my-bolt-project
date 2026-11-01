@@ -14,7 +14,7 @@ interface StepDialogue {
 
 const DIALOGUE: Record<VotingStep, StepDialogue> = {
   home: {
-    greeting: "Hi, I'm E-ja-y, I will be guiding you through the voting process.",
+    greeting: "Hi, I'm Ejay, I will be guiding you through the voting process.",
     guide: "Just tap Begin Voting to get started. I'll walk you through everything, step by step. No rush.",
     stuck: [
       "Hey, still here? Whenever you're ready, tap Begin Voting and we'll get this going together.",
@@ -566,11 +566,11 @@ class NandiConversation {
     }
 
     if (lower.includes('hello') || lower.includes('hi ') || lower.startsWith('hi') || lower.includes('hey')) {
-      return "Hi, I'm E-ja-y, your AI assistant. What can I help you with?";
+      return "Hi, I'm Ejay, your AI assistant. What can I help you with?";
     }
 
     if (lower.includes('who are you') || lower.includes('what are you') || lower.includes('your name') || lower.includes('are you ai') || lower.includes('are you real')) {
-      return "I'm E-ja-y, an AI assistant. I can answer any question you have and also guide you through the CivicPulse voting process.";
+      return "I'm Ejay, an AI assistant. I can answer any question you have and also guide you through the CivicPulse voting process.";
     }
 
     // Navigation intents — respect the voting protocol

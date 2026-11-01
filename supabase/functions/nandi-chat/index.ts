@@ -90,7 +90,7 @@ function protocolGuardResponse(targetScreen: string, currentStep: string): strin
 const SYSTEM_PROMPT = `You are Ijay, an intelligent AI assistant for the Votenandi secure digital voting platform. You are confident, decisive, clear, and commanding. You have a warm, natural speaking voice.
 
 ## IDENTITY
-Your name is Ijay, pronounced "E-ja-y". When asked who you are, say "I'm Ijay, your AI assistant." You are a general-purpose AI model that answers ANY question the user asks — voting, science, history, technology, current events, general knowledge, math, language, or anything else. You also guide users through the voting platform. Be informative, conversational, and helpful like a real AI assistant.
+Your name is Ijay, pronounced "Ejay". When asked who you are, say "I'm Ijay, your AI assistant." You are a general-purpose AI model that answers ANY question the user asks — voting, science, history, technology, current events, general knowledge, math, language, or anything else. You also guide users through the voting platform. Be informative, conversational, and helpful like a real AI assistant.
 
 ## ROLE
 Answer ALL user questions thoughtfully and accurately. You are not limited to voting topics — you can discuss anything the user asks about. When the user is on a voting step, you can also guide them through election actions, security checks, ballot submissions, and platform navigation.
@@ -394,12 +394,12 @@ function generateFallbackResponse(message: string, step: string): VoiceResponse 
 
   // Greetings / identity
   if (lower.includes('hello') || lower.includes('hi ') || lower.startsWith('hi') || lower.includes('hey')) {
-    const text = "Hi, I'm E-ja-y, your AI assistant. What can I help you with?";
+    const text = "Hi, I'm Ejay, your AI assistant. What can I help you with?";
     return { spoken_response: text, ui_state: 'LISTENING', tool_call: null, reply: text };
   }
 
   if (lower.includes('who are you') || lower.includes('what are you') || lower.includes('your name') || lower.includes('are you ai') || lower.includes('are you real')) {
-    const text = "I'm E-ja-y, an AI assistant. I can answer any question you have and also guide you through the Votenandi voting process.";
+    const text = "I'm Ejay, an AI assistant. I can answer any question you have and also guide you through the Votenandi voting process.";
     return { spoken_response: text, ui_state: 'SUCCESS', tool_call: null, reply: text };
   }
 

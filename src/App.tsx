@@ -37,6 +37,7 @@ import {
   type VoterSecrets, type EncryptedBallot,
 } from '@/lib/zkpVoting';
 import { generateBallotReceipt } from '@/lib/ballotReceipt';
+import { saveReceipt } from '@/lib/receiptHistory';
 import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
 import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
 
@@ -346,6 +347,7 @@ export default function App() {
         merkle_root: encryptedBallot.publicInputs.merkleRoot,
         receipt_code: receipt.trackerCode,
       });
+      saveReceipt(receipt.trackerCode);
 
       if (session) await markHasVoted();
       if (session) {

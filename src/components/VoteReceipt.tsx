@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Search, CheckCircle2, XCircle, Loader2, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { fetchBallotByReceiptCode, fetchBallotByReceipt } from '@/lib/supabase';
 import { verifyReceipt } from '@/lib/ballotReceipt';
+import { loadSavedReceipts, clearSavedReceipts, type SavedReceipt } from '@/lib/receiptHistory';
 
 interface Props {
   onBack: () => void;
@@ -13,14 +14,24 @@ export default function VoteReceipt({ onBack }: Props) {
   const [code, setCode] = useState('');
   const [state, setState] = useState<VerifyState>('idle');
   const [detail, setDetail] = useState('');
+  const [savedReceipts, setSavedReceipts] = useState<SavedReceipt[]>(() => loadSavedReceipts());
 
-  async function handleVerify() {
-    if (!code.trim()) return;
+  function handleForget() {
+    clearSavedReceipts();
+    setSavedReceipts([]);
+  }
+
+  function handleVerify() {
+    verifyCode(code);
+  }
+
+  async function verifyCode(value: string) {
+    if (!value.trim()) return;
     setState('checking');
     setDetail('');
 
     try {
-      const trimmed = code.trim().toUpperCase();
+      const trimmed = value.trim().toUpperCase();
       let entry = await fetchBallotByReceiptCode(trimmed);
       if (!entry) {
         entry = await fetchBallotByReceipt(trimmed);
@@ -80,6 +91,42 @@ export default function VoteReceipt({ onBack }: Props) {
               without revealing which candidate you selected.
             </p>
           </div>
+        </div>
+
+        {/* Saved receipts */}
+        <div className="mb-5 sm:mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <p className="font-cinzel text-[10px] sm:text-[11px] tracking-widest" style={{ color: 'rgba(201,168,76,0.8)' }}>
+              MY RECEIPTS ON THIS DEVICE
+            </p>
+            {savedReceipts.length > 0 && (
+              <button onClick={handleForget} className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                Forget all
+              </button>
+            )}
+          </div>
+          {savedReceipts.length === 0 ? (
+            <p className="text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.4)' }}>
+              Receipts from ballots cast on this device appear here. They are stored only on this device and are not linked to your account.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {savedReceipts.map(r => (
+                <li key={r.code}>
+                  <button
+                    onClick={() => { setCode(r.code); verifyCode(r.code); }}
+                    className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded transition-colors"
+                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(201,168,76,0.2)' }}
+                  >
+                    <span className="font-mono tracking-[0.15em] text-sm" style={{ color: '#c9a84c' }}>{r.code}</span>
+                    <span className="text-[11px] text-right" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                      {new Date(r.savedAt).toLocaleString()} · Check
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* Search */}

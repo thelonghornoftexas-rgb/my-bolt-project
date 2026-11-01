@@ -1,25 +1,19 @@
-import { useState } from 'react';
-import { User, ChevronRight } from 'lucide-react';
+import { ChevronRight, UserPlus, Loader2, ShieldCheck } from 'lucide-react';
 import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
 
-interface Props {
-  onNext: (name: string, id: string) => void;
+export interface VoterAccount {
+  name: string;
+  id: string;
 }
 
-export default function VoterLogin({ onNext }: Props) {
-  const [name, setName] = useState('');
-  const [voterId, setVoterId] = useState('');
-  const [error, setError] = useState('');
+interface Props {
+  isSignedIn: boolean;
+  account: VoterAccount | null;
+  onNext: (name: string, id: string) => void;
+  onOpenAccount: () => void;
+}
 
-  function handleSubmit() {
-    if (!name.trim() || !voterId.trim()) {
-      setError('Please enter your full name and Voter ID.');
-      return;
-    }
-    setError('');
-    onNext(name.trim(), voterId.trim());
-  }
-
+export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount }: Props) {
   return (
     <div className="fixed inset-0 flex items-center justify-center pb-14">
       <FlagPhotoBackdrop stars={50} />
@@ -28,7 +22,6 @@ export default function VoterLogin({ onNext }: Props) {
         <TricolorStripe />
 
         <div className="p-5 sm:p-8">
-          {/* Eagle seal */}
           <div className="flex justify-center mb-5">
             <EagleSeal size={64} />
           </div>
@@ -38,72 +31,40 @@ export default function VoterLogin({ onNext }: Props) {
             STUDENT COUNCIL ELECTION AUTHORITY
           </p>
           <h2 className="font-playfair font-bold text-center mb-1" style={{ fontSize: '1.7rem', color: 'white' }}>
-            Voter Identification
+            Voter Sign-In
           </h2>
-          <p className="text-xs text-center mb-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            We the Students — your voice, your vote.
-          </p>
-          <p className="text-xs text-center mb-7" style={{ color: 'rgba(255,255,255,0.45)' }}>
-            Enter your registered voter credentials to proceed.
+          <p className="text-xs text-center mb-7" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            Voting requires a student account. Create one or sign in to continue.
           </p>
 
-          <div className="space-y-4">
-            <div>
-              <label className="font-cinzel text-[10px] tracking-widest block mb-1.5"
-                style={{ color: 'rgba(201,168,76,0.8)' }}>
-                FULL NAME
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="e.g. Eleanor Hart"
-                className="w-full px-4 py-3 rounded text-sm outline-none transition-all"
-                style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: 'white',
-                  fontFamily: 'Inter, sans-serif',
-                }}
-                onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.5)')}
-                onBlur={e => (e.target.style.borderColor = 'rgba(255,255,255,0.12)')}
-              />
+          {!isSignedIn ? (
+            <button onClick={onOpenAccount}
+              className="btn-primary w-full flex items-center justify-center gap-2">
+              <UserPlus size={14} />
+              SIGN IN OR CREATE ACCOUNT
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 rounded px-4 py-3"
+                style={{ background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.3)' }}>
+                <ShieldCheck size={16} style={{ color: '#2ecc71' }} className="flex-shrink-0" />
+                <p className="text-xs" style={{ color: 'rgba(255,255,255,0.8)' }}>
+                  Signed in as <span className="font-semibold" style={{ color: 'white' }}>{account?.name ?? '...'}</span>
+                </p>
+              </div>
+              <button
+                onClick={() => account && onNext(account.name, account.id)}
+                disabled={!account}
+                className="btn-primary w-full flex items-center justify-center gap-2"
+                style={{ opacity: account ? 1 : 0.5, cursor: account ? 'pointer' : 'not-allowed' }}>
+                {account ? (
+                  <>CONTINUE TO VERIFICATION <ChevronRight size={14} /></>
+                ) : (
+                  <><Loader2 size={14} className="animate-spin" /> LOADING ACCOUNT...</>
+                )}
+              </button>
             </div>
-
-            <div>
-              <label className="font-cinzel text-[10px] tracking-widest block mb-1.5"
-                style={{ color: 'rgba(201,168,76,0.8)' }}>
-                VOTER ID
-              </label>
-              <input
-                type="text"
-                value={voterId}
-                onChange={e => setVoterId(e.target.value)}
-                placeholder="e.g. US-0894RC1V"
-                className="w-full px-4 py-3 rounded text-sm outline-none transition-all"
-                style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: 'white',
-                  fontFamily: 'Inter, sans-serif',
-                  letterSpacing: '0.05em',
-                }}
-                onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.5)')}
-                onBlur={e => (e.target.style.borderColor = 'rgba(255,255,255,0.12)')}
-                onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-              />
-            </div>
-
-            {error && (
-              <p className="text-xs" style={{ color: '#e05555' }}>{error}</p>
-            )}
-          </div>
-
-          <button onClick={handleSubmit}
-            className="btn-primary mt-6 flex items-center justify-center gap-2">
-            CONTINUE TO VERIFICATION
-            <ChevronRight size={14} />
-          </button>
+          )}
         </div>
       </div>
     </div>

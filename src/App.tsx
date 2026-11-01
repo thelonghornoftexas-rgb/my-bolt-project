@@ -203,6 +203,10 @@ export default function App() {
     }
   }, [nandiStep]);
 
+  useEffect(() => {
+    if (screen === 'ballot' && !checkingAuth && !session) navigate('login');
+  }, [screen, session, checkingAuth]);
+
   const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin']);
 
   function navigate(next: Screen) {
@@ -293,6 +297,10 @@ export default function App() {
   function handleOtpDone() { navigate('ballot'); }
 
   async function handleBallotSubmit(candidateId: string) {
+    if (!session) {
+      navigate('login');
+      return;
+    }
     setSelectedCandidateId(candidateId);
     try {
       // RASP: validate the ballot payload before submission
@@ -494,7 +502,21 @@ export default function App() {
         </>
       );
     case 'login':
-      return <VoterLogin onNext={handleLogin} />;
+      return (
+        <>
+          <VoterLogin
+            isSignedIn={!!session}
+            account={session && profile ? { name: profile.full_legal_name || profile.username, id: session.user.id } : null}
+            onNext={handleLogin}
+            onOpenAccount={() => setAccountModalOpen(true)}
+          />
+          <CreateAccountModal
+            open={accountModalOpen}
+            onClose={() => setAccountModalOpen(false)}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        </>
+      );
     case 'otp':
       return (
         <OtpVerification

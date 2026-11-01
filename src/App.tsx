@@ -133,7 +133,7 @@ export default function App() {
   ]);
 
   // Voting protocol order — steps must be completed in sequence.
-  const PROTOCOL_ORDER: Screen[] = ['home', 'scan', 'login', 'otp', 'ballot', 'sealed'];
+  const PROTOCOL_ORDER: Screen[] = ['home', 'login', 'scan', 'otp', 'ballot', 'sealed'];
   const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin']);
 
   // Returns true if the voter is allowed to navigate from their current
@@ -282,17 +282,17 @@ export default function App() {
 
   function handleIntroDone() { navigate('home'); }
   function handleBeginVoting() {
-    navigate('scan');
+    navigate('login');
   }
   function handleScanComplete() {
     setMonitorActive(true);
-    navigate('login');
+    navigate('otp');
   }
 
   function handleLogin(name: string, id: string) {
     setVoterName(name);
     setVoterId(id);
-    navigate('otp');
+    navigate('scan');
   }
 
   function handleOtpDone() { navigate('ballot'); }
@@ -525,7 +525,7 @@ export default function App() {
           voterName={voterName}
           voterId={voterId}
           onNext={handleOtpDone}
-          onBack={() => navigate('login')}
+          onBack={() => navigate('scan')}
         />
       );
     case 'ballot':

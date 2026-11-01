@@ -574,7 +574,7 @@ class NandiConversation {
     }
 
     // Navigation intents — respect the voting protocol
-    const PROTOCOL_STEPS: VotingStep[] = ['home', 'scan', 'login', 'otp', 'ballot', 'sealed'];
+    const PROTOCOL_STEPS: VotingStep[] = ['home', 'login', 'scan', 'otp', 'ballot', 'sealed'];
     const currentIdx = PROTOCOL_STEPS.indexOf(step);
     const stepLabels: Record<string, string> = {
       home: 'the home screen',

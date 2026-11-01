@@ -194,7 +194,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
           <div className="flex items-center gap-3">
             <EagleSeal size={32} />
             <div>
-              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>SCHOOLVOTE</p>
+              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>CIVICPULSE</p>
               <p className="text-[9px] tracking-[0.18em]" style={{ color: 'rgba(255,255,255,0.4)' }}>STUDENT ELECTION TERMINAL · HS</p>
             </div>
           </div>

@@ -77,7 +77,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           <EagleSeal size={36} />
           <div className="min-w-0">
             <p className="font-cinzel font-bold text-xs sm:text-sm tracking-wider truncate" style={{ color: '#c9a84c' }}>
-              SCHOOLVOTE
+              CIVICPULSE
             </p>
             <p className="text-[9px] sm:text-[10px] tracking-widest truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>
               STUDENT ELECTION TERMINAL

@@ -143,7 +143,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
             {mode === 'create' ? 'Create Your Account' : 'Welcome Back'}
           </h2>
           <p className="text-xs text-center mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            {mode === 'create' ? 'Join your fellow students on SchoolVote.' : 'Sign in to your SchoolVote account.'}
+            {mode === 'create' ? 'Join your fellow students on CivicPulse.' : 'Sign in to your CivicPulse account.'}
           </p>
 
           {/* Mode tabs */}
@@ -174,7 +174,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
             <div className="text-center py-8" style={{ animation: 'fade-in-up 0.3s ease' }}>
               <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: '#2ecc71' }} />
               <p className="font-cinzel text-sm font-semibold" style={{ color: 'white' }}>Account Created!</p>
-              <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Welcome to SchoolVote, student.</p>
+              <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Welcome to CivicPulse, student.</p>
             </div>
           ) : (
             <div className="space-y-4">

@@ -12,7 +12,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
-const RP_NAME = "SchoolVote";
+const RP_NAME = "CivicPulse";
 const EMAIL_DOMAIN = "votenandi.us";
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 

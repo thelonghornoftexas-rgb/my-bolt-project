@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.votenandi.app',
-  appName: 'Votenandi',
+  appName: 'CivicPulse',
   webDir: 'dist',
   android: {
     allowMixedContent: false,

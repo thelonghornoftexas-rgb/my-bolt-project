@@ -398,7 +398,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
                 : isSpeaking ? 'SPEAKING...'
                 : 'TAP AN OPTION'
                 : enabled
-                  ? "Tap or say 'Hey Votenandi'"
+                  ? "Tap or say 'Hey CivicPulse'"
                   : 'TAP TO ACTIVATE'}
             </span>
           </div>
@@ -743,7 +743,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
             }}
           >
             <span className="font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
-              Voice conversation needs Chrome or Edge. Votenandi can still guide you with the on/off button.
+              Voice conversation needs Chrome or Edge. CivicPulse can still guide you with the on/off button.
             </span>
           </div>
         </div>

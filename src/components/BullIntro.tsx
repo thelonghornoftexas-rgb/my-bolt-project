@@ -164,7 +164,7 @@ export default function BullIntro({ onComplete }: Props) {
         style={{ transform: `translate(-50%,0) scale(${titleActive ? 1 : 0.72})`, opacity: titleActive ? 1 : 0, transition: 'all 0.7s cubic-bezier(0.175,0.885,0.32,1.275)' }}
       >
         <p className="mb-2 font-mono font-bold uppercase text-[#FFFF00]/80 tracking-[0.15em] sm:tracking-[0.5em] text-[10px] sm:text-[14px] md:text-[25px]">Student Council Election Authority</p>
-        <h1 className="gold-text font-display text-[clamp(2.4rem,8vw,5.5rem)] font-black uppercase leading-none" style={{ letterSpacing: '0.12em' }}>Votenandi</h1>
+        <h1 className="gold-text font-display text-[clamp(2.4rem,8vw,5.5rem)] font-black uppercase leading-none" style={{ letterSpacing: '0.12em' }}>CivicPulse</h1>
         
         <div className="mx-auto my-3 flex items-center justify-center gap-3">
           <div className="h-[2px] w-16 rounded-full" style={{ background: 'linear-gradient(90deg,transparent,#b31942)' }} />

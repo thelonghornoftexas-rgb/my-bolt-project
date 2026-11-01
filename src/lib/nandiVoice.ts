@@ -570,7 +570,7 @@ class NandiConversation {
     }
 
     if (lower.includes('who are you') || lower.includes('what are you') || lower.includes('your name') || lower.includes('are you ai') || lower.includes('are you real')) {
-      return "I'm Nandi, an AI assistant. I can answer any question you have and also guide you through the Votenandi voting process.";
+      return "I'm Nandi, an AI assistant. I can answer any question you have and also guide you through the CivicPulse voting process.";
     }
 
     // Navigation intents — respect the voting protocol

@@ -727,7 +727,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-3" style={{ background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.3)' }}>
                 <BookOpen size={22} style={{ color: '#c9a84c' }} />
               </div>
-              <h2 className="font-cinzel text-2xl md:text-3xl font-bold" style={{ color: 'white' }}>How to Use Votenandi</h2>
+              <h2 className="font-cinzel text-2xl md:text-3xl font-bold" style={{ color: 'white' }}>How to Use CivicPulse</h2>
               <p className="text-sm mt-2 max-w-xl mx-auto" style={{ color: 'rgba(255,255,255,0.55)' }}>
                 A quick walkthrough of everything you can do on this platform — from creating your account to casting your vote and connecting with fellow citizens.
               </p>

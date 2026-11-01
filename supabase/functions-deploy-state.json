@@ -1,0 +1,21 @@
+{
+  "projectId": "69371167",
+  "functions": {
+    "fraud-detection": {
+      "hasChanged": false,
+      "hash": "bcb8aef955f10363784a3a74d31c9e295cd76002ea8c7e46506172f9e56ea7c4"
+    },
+    "nandi-chat": {
+      "hasChanged": false,
+      "hash": "9e2a2d0cde5bc5be6ebe2eaf07185cb8af90ffb65c607cb2a654f2993e2607fb"
+    },
+    "nandi-voice": {
+      "hasChanged": false,
+      "hash": "757b93379d65dbf90abc488d16a05431cd53182f9050a3cec97aa1ec55e1a872"
+    },
+    "passkey": {
+      "hasChanged": false,
+      "hash": "6f434bbb4f194def0abb99f59870af065108fb9757ae920cfb40c97b1fa8cbeb"
+    }
+  }
+}

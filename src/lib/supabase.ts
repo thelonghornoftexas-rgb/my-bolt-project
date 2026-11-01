@@ -171,7 +171,10 @@ export interface ConnectionRow {
   addressee?: Profile;
 }
 
-export type PartyOption = 'Democratic' | 'Republican' | 'Libertarian' | 'Green' | 'Independent' | null;
+export type PartyOption =
+  | 'Democratic' | 'Republican' | 'Libertarian' | 'Green' | 'Independent'
+  | 'Progressivists' | 'Inclusivists' | 'Pragmatists' | 'Innovators'
+  | null;
 
 export async function signUp(
   username: string,

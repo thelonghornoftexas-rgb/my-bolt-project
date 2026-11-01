@@ -9,7 +9,7 @@
  *  voting flow.  Keep it as a documentation / future-integration artifact.
  *
  *  Flow it mirrors (from App.tsx):
- *    EnvironmentScan → FingerprintScan → VotingBallot → VoteSealed → BallotAccepted
+ *    EnvironmentScan → VotingBallot → VoteSealed → BallotAccepted
  *
  *  Checks are grouped by the phase in which they should execute.
  * ============================================================================
@@ -225,7 +225,7 @@ export async function runEnvironmentChecks(): Promise<CheckResult[]> {
 }
 
 /* ────────────────────────────────────────────────────────────────────────── */
-/*  2. BIOMETRIC SECURITY CHECKS  (runs during FingerprintScan phase)         */
+/*  2. BIOMETRIC SECURITY CHECKS  (runs before the ballot)         */
 /* ────────────────────────────────────────────────────────────────────────── */
 
 /**
@@ -591,7 +591,7 @@ export async function runBallotChecks(candidateId: string, userId: string): Prom
 /**
  * Run the complete real-time security pipeline for voting.
  * This is the entry point that would replace the mock checks in the
- * EnvironmentScan and FingerprintScan components.
+ * EnvironmentScan and ballot components.
  *
  * Returns a full report with every check result.
  */

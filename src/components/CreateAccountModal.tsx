@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { UserPlus, X, Lock, User, Smile, Flag, ChevronRight, Loader2, CheckCircle2, LogIn } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { UserPlus, X, Lock, User, Smile, Flag, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint } from 'lucide-react';
 import { TricolorStripe, EagleSeal } from '@/components/Patriotic';
 import { signUp, signIn, lookupUserIdByUsername, type PartyOption } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
+import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
 
 interface Props {
   open: boolean;
@@ -16,6 +17,10 @@ const PARTY_LIST: { value: Exclude<PartyOption, null>; label: string; color: str
   { value: 'Libertarian', label: 'Libertarian', color: '#c9a84c' },
   { value: 'Green', label: 'Green', color: '#2e7a4a' },
   { value: 'Independent', label: 'Independent', color: '#6a4e18' },
+  { value: 'Progressivists', label: 'Progressivists', color: '#1f6f8b' },
+  { value: 'Inclusivists', label: 'Inclusivists', color: '#9a6b1f' },
+  { value: 'Pragmatists', label: 'Pragmatists', color: '#4a5568' },
+  { value: 'Innovators', label: 'Innovators', color: '#b4551f' },
 ];
 
 export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Props) {
@@ -27,6 +32,11 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
+
+  useEffect(() => {
+    isFingerprintSignInAvailable().then(setFingerprintAvailable);
+  }, []);
 
   if (!open) return null;
 
@@ -77,6 +87,25 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
       }
     } catch {
       setError('Something went wrong. Please try again.');
+      setLoading(false);
+    }
+  }
+
+  async function handleFingerprintSignIn() {
+    setError('');
+    if (!username.trim()) {
+      setError('Enter your username, then use your fingerprint.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const userId = await signInWithFingerprint(username.trim());
+      try { await logSecurityEvent('login_success', userId); } catch { /* non-blocking */ }
+      setLoading(false);
+      onAuthSuccess();
+      handleClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Fingerprint sign-in failed.');
       setLoading(false);
     }
   }
@@ -254,6 +283,27 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                   <>SIGN IN <ChevronRight size={14} /></>
                 )}
               </button>
+
+              {mode === 'login' && fingerprintAvailable && (
+                <div style={{ animation: 'fade-in-up 0.25s ease' }}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="flex-1 h-px" style={{ background: 'rgba(201,168,76,0.2)' }} />
+                    <span className="font-cinzel text-[10px] tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>OR</span>
+                    <span className="flex-1 h-px" style={{ background: 'rgba(201,168,76,0.2)' }} />
+                  </div>
+                  <button
+                    onClick={handleFingerprintSignIn}
+                    disabled={loading}
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded font-cinzel text-[11px] tracking-widest font-semibold transition-all disabled:opacity-60"
+                    style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#c9a84c', background: 'rgba(201,168,76,0.08)' }}
+                  >
+                    <Fingerprint size={14} /> SIGN IN WITH FINGERPRINT
+                  </button>
+                  <p className="text-[11px] text-center mt-2" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                    Optional. Enter your username first, then confirm with this device.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

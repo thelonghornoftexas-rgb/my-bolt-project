@@ -7,3 +7,6 @@ verify_jwt = false
 [functions.nandi-voice]
 verify_jwt = false
 
+[functions.passkey]
+verify_jwt = false
+

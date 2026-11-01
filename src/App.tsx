@@ -339,6 +339,7 @@ export default function App() {
 
       // Cast the ZKP ballot with receipt
       await castZkpBallot({
+        candidate_id: safeCandidateId,
         encrypted_vote_payload: serializedPayload,
         receipt_hash: receipt.receiptHash,
         nullifier: voterSecrets.nullifier,

@@ -39,20 +39,8 @@ export async function fetchLiveTally(): Promise<TallyRow[]> {
   return (data ?? []) as TallyRow[];
 }
 
-export async function castBallot(candidateId: string): Promise<void> {
-  const { error } = await supabase
-    .from('anonymous_ballot_box')
-    .insert({
-      precinct_id: 'P-014',
-      contest_name: 'Presidential Election',
-      candidate_id: candidateId,
-    });
-  if (error) throw error;
-}
-
 export interface ZkpBallotInsert {
-  poll_id?: string;
-  candidate_id?: string;
+  candidate_id: string;
   encrypted_vote_payload: string;
   receipt_hash: string;
   nullifier?: string;
@@ -62,12 +50,25 @@ export interface ZkpBallotInsert {
   receipt_code?: string;
 }
 
+async function fetchActivePollId(): Promise<string> {
+  const { data, error } = await supabase
+    .from('polls')
+    .select('id')
+    .eq('status', 'active')
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('No active poll is open for voting');
+  return data.id;
+}
+
 export async function castZkpBallot(ballot: ZkpBallotInsert): Promise<void> {
+  const pollId = await fetchActivePollId();
   const { error } = await supabase
     .from('anonymous_ballot_box')
     .insert({
-      precinct_id: 'P-014',
-      contest_name: 'Presidential Election',
+      poll_id: pollId,
+      candidate_id: ballot.candidate_id,
       encrypted_vote_payload: ballot.encrypted_vote_payload,
       receipt_hash: ballot.receipt_hash,
       nullifier: ballot.nullifier,

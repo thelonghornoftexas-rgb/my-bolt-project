@@ -548,38 +548,6 @@ export async function fetchMeasureOptions(measureId: string): Promise<MeasureOpt
   return (data ?? []) as MeasureOption[];
 }
 
-// ── Vote Receipts ──────────────────────────────────────────────────────────────
-
-export interface VoteReceipt {
-  id: string;
-  election_id: string;
-  receipt_hash: string;
-  created_at: string;
-}
-
-export async function generateVoteReceipt(electionId: string): Promise<string | null> {
-  const { data: authData } = await supabase.auth.getUser();
-  if (!authData.user) return null;
-  const { data, error } = await supabase.rpc('generate_vote_receipt', {
-    p_user_id: authData.user.id,
-    p_election_id: electionId,
-  });
-  if (error) return null;
-  return data as string;
-}
-
-export async function fetchMyReceipts(): Promise<VoteReceipt[]> {
-  const { data: authData } = await supabase.auth.getUser();
-  if (!authData.user) return [];
-  const { data, error } = await supabase
-    .from('vote_receipts')
-    .select('id, election_id, receipt_hash, created_at')
-    .eq('user_id', authData.user.id)
-    .order('created_at', { ascending: false });
-  if (error) return [];
-  return (data ?? []) as VoteReceipt[];
-}
-
 // ── Vote Verification (public) ─────────────────────────────────────────────────
 
 export interface VoteVerification {

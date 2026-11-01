@@ -11,6 +11,7 @@ export interface CandidateRow {
   party: string;
   contest_name: string;
   precinct_scope: string;
+  description: string | null;
 }
 
 export interface TallyRow {
@@ -24,7 +25,7 @@ export interface TallyRow {
 export async function fetchCandidates(): Promise<CandidateRow[]> {
   const { data, error } = await supabase
     .from('ballot_candidates')
-    .select('candidate_id, candidate_name, party, contest_name, precinct_scope')
+    .select('candidate_id, candidate_name, party, contest_name, precinct_scope, description')
     .eq('contest_name', 'Presidential Election')
     .order('candidate_name');
 

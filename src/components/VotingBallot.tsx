@@ -9,6 +9,7 @@ export interface Candidate {
   party: string;
   partyColor: string;
   avatar: string;
+  description: string | null;
 }
 
 interface WatermarkUserInfo {
@@ -191,6 +192,11 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                     <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
                       {c.party}
                     </p>
+                    {c.description && (
+                      <p className="text-[11px] sm:text-xs mt-1 leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                        {c.description}
+                      </p>
+                    )}
                   </div>
                 </button>
               );

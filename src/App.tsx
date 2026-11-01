@@ -64,6 +64,10 @@ const PARTY_COLORS: Record<string, string> = {
   Libertarian: '#c9a84c',
   Green: '#2e7a4a',
   Independent: '#6a4e18',
+  Progressivists: '#1f6f8b',
+  Inclusivists: '#9a6b1f',
+  Pragmatists: '#4a5568',
+  Innovators: '#b4551f',
 };
 
 function mapCandidates(rows: CandidateRow[]): Candidate[] {
@@ -72,6 +76,7 @@ function mapCandidates(rows: CandidateRow[]): Candidate[] {
     name: r.candidate_name,
     party: r.party,
     partyColor: PARTY_COLORS[r.party] ?? '#6a4e18',
+    description: r.description,
     avatar: '',
   }));
 }

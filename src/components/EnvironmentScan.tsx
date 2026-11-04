@@ -210,10 +210,8 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
         updateItem('camera', 'scanning', 'Position your face in the camera...');
 
         let stableCount = 0;
-        let unstableCount = 0;
         let totalAttempts = 0;
         const REQUIRED_STABLE = 2;
-        const FAIL_THRESHOLD = 5;
         const MAX_ATTEMPTS = 40;
         // Face size ratio threshold — face should be visible but we
         // don't need it to fill the frame. Just needs to be detectable.
@@ -240,11 +238,9 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               const ratio = getLargestFaceRatio(result.predictions, videoRef.current.videoWidth, videoRef.current.videoHeight);
               if (ratio < FACE_RATIO_THRESHOLD) {
                 stableCount = 0;
-                unstableCount = 0;
                 updateItem('camera', 'scanning', 'Move closer so your face is clearly visible.');
                 return;
               }
-              unstableCount = 0;
               stableCount++;
               if (stableCount >= REQUIRED_STABLE) {
                 updateItem('camera', 'pass', 'Single voter confirmed — face verified.');
@@ -256,20 +252,15 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               }
             } else if (result.faceCount === 0) {
               stableCount = 0;
-              unstableCount = 0;
               updateItem('camera', 'scanning', 'No face detected — look into the camera.');
             } else {
-              stableCount = 0;
-              unstableCount++;
-              if (unstableCount >= FAIL_THRESHOLD) {
-                setPersonFailReason(`${result.faceCount} faces detected. Only one voter is allowed in the room.`);
-                updateItem('camera', 'fail', `${result.faceCount} faces detected. Only one voter allowed.`);
-                if (faceInterval) { clearInterval(faceInterval); faceInterval = null; }
-                stopContinuousMonitor();
-                runRemainingChecks();
-              } else {
-                updateItem('camera', 'scanning', `${result.faceCount} faces seen — rechecking (${unstableCount}/${FAIL_THRESHOLD})...`);
-              }
+              // Any second face is an immediate failure — no one
+              // else is allowed in frame at any point.
+              setPersonFailReason(`${result.faceCount} faces detected. Only one voter is allowed in the room.`);
+              updateItem('camera', 'fail', `${result.faceCount} faces detected. Only one voter allowed.`);
+              if (faceInterval) { clearInterval(faceInterval); faceInterval = null; }
+              stopContinuousMonitor();
+              runRemainingChecks();
             }
           } catch {
             // Model not ready or frame error — keep trying
@@ -279,7 +270,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
         function startContinuousMonitor() {
           let monitorFailCount = 0;
           let absentCount = 0;
-          const MONITOR_FAIL_THRESHOLD = 4;
+          const MONITOR_FAIL_THRESHOLD = 1;
           const ABSENT_THRESHOLD = 8;
           continuousMonitorRef.current = setInterval(async () => {
             if (cancelledRef.current || !videoRef.current || videoRef.current.readyState < 2) return;

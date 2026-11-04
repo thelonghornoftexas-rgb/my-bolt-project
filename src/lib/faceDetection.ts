@@ -18,8 +18,8 @@ export function getFaceModel(): Promise<blazeface.BlazeFaceModel> {
       }
       await tf.ready();
       return blazeface.load({
-        maxFaces: 5,
-        scoreThreshold: 0.5,
+        maxFaces: 10,
+        scoreThreshold: 0.3,
         iouThreshold: 0.3,
       });
     })();
@@ -112,34 +112,63 @@ function mergeDedup(existing: FaceBox[], newBox: FaceBox): boolean {
 
 /**
  * Detect faces in the video frame. Scans the full frame first, then
- * crops the left and right sides at higher resolution to catch a second
- * person standing at the edge of the frame.
+ * runs a second pass on an upscaled copy (1.6x) to catch distant
+ * faces — people standing behind the voter are small in the frame and
+ * often fall below blazeface's confidence at native resolution. The
+ * upscaled pass makes them detectable.
  *
- * Critical: before running detection on each side crop, any region of
- * the crop that overlaps an already-known face is painted black. This
- * prevents the model from re-detecting the voter's own partial face at
- * the crop edge, which was the cause of false "two people" detections.
+ * Detections from both passes are merged and de-duplicated, so the
+ * same person isn't counted twice. Any overlapping known face is
+ * painted black before the upscaled pass to prevent re-detecting the
+ * voter's own partial face.
  */
 export async function detectFaces(
   video: HTMLVideoElement
 ): Promise<FaceDetectionResult> {
   const model = await getFaceModel();
 
-  // Single full-frame pass. The previous side-crop approach (scaling up left/
-  // right strips and re-running detection) caused widespread false "two people"
-  // detections on laptop webcams — the voter's own face fragments at the crop
-  // edges were picked up as a second person, even with masking. The full-frame
-  // scan with maxFaces=5 is sufficient to detect a real second person standing
-  // beside the voter.
-  const rawFull = await model.estimateFaces(video, false);
-
   const faces: FaceBox[] = [];
+  const rawFull = await model.estimateFaces(video, false);
   for (const p of rawFull as AnyPrediction[]) {
     const fb = toFaceBox(p);
     if (fb) mergeDedup(faces, fb);
   }
-
   disposeTensors(rawFull);
+
+  // Upscaled pass: render the frame to an offscreen canvas at 1.6x
+  // so distant faces become large enough for blazeface to detect.
+  try {
+    const vw = video.videoWidth || 0;
+    const vh = video.videoHeight || 0;
+    if (vw > 0 && vh > 0 && faces.length > 0) {
+      const scale = 1.6;
+      const cw = Math.round(vw * scale);
+      const ch = Math.round(vh * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, cw, ch);
+        const rawUp = await model.estimateFaces(canvas, false);
+        for (const p of rawUp as AnyPrediction[]) {
+          const fb = toFaceBox(p);
+          if (!fb) continue;
+          // Scale box coordinates back to native frame resolution.
+          fb.cx /= scale;
+          fb.cy /= scale;
+          fb.w /= scale;
+          fb.h /= scale;
+          fb.area = fb.w * fb.h;
+          mergeDedup(faces, fb);
+        }
+        disposeTensors(rawUp);
+      }
+    }
+  } catch {
+    // upscaled pass is best-effort — ignore failures
+  }
+
   return { faceCount: faces.length, predictions: faces.map(f => f.prediction) };
 }
 

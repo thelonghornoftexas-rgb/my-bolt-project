@@ -315,8 +315,8 @@ export default function App() {
       const safeCandidateId = (sanitized as { candidateId: string }).candidateId;
 
       const electionId = 'student-council-2026';
-      const voterSecretToken = session?.user.id ?? (voterId || 'anonymous');
-      const voterSalt = (session?.user.id ?? voterId || 'salt').slice(0, 32);
+      const voterSecretToken = (session?.user.id) ?? (voterId || 'anonymous');
+      const voterSalt = ((session?.user.id) ?? voterId ?? 'salt').slice(0, 32);
 
       // Check if already voted via nullifier
       const nullifier = await computeNullifier(voterSecretToken, electionId);

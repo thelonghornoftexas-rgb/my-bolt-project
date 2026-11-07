@@ -190,7 +190,7 @@ export interface ZkpBallotInsert {
   receipt_code?: string;
 }
 
-async function fetchActivePollId(): Promise<string> {
+export async function fetchActivePollId(): Promise<string> {
   const { data, error } = await supabase
     .from('polls')
     .select('id')
@@ -311,20 +311,20 @@ export async function fetchVoterTurnout(): Promise<{
   const { count: voted, error: voteErr } = await supabase
     .from('encrypted_ballots')
     .select('*', { count: 'exact', head: true });
+  const regCount = registered ?? 0;
   if (voteErr) {
     // Fall back to legacy table
     const { count: legacyVoted } = await supabase
       .from('anonymous_ballot_box')
       .select('*', { count: 'exact', head: true });
-    return { totalRegistered: totalReg, totalVoted: legacyVoted ?? 0, turnoutPercent: totalReg > 0 ? ((legacyVoted ?? 0) / totalReg) * 100 : 0 };
+    return { totalRegistered: regCount, totalVoted: legacyVoted ?? 0, turnoutPercent: regCount > 0 ? ((legacyVoted ?? 0) / regCount) * 100 : 0 };
   }
 
-  const totalReg = registered ?? 0;
   const totalVot = voted ?? 0;
   return {
-    totalRegistered: totalReg,
+    totalRegistered: regCount,
     totalVoted: totalVot,
-    turnoutPercent: totalReg > 0 ? (totalVot / totalReg) * 100 : 0,
+    turnoutPercent: regCount > 0 ? (totalVot / regCount) * 100 : 0,
   };
 }
 

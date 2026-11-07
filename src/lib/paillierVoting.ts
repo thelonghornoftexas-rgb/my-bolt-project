@@ -24,7 +24,7 @@
  */
 
 import * as paillierBigint from 'paillier-bigint';
-import { sha256 as nobleSha256 } from '@noble/hashes/sha256';
+import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 
 const encoder = new TextEncoder();
 
@@ -113,6 +113,19 @@ export interface EncryptedVoteVector {
  * Returns the array of ciphertexts plus the per-position randomness,
  * which is needed to generate the ZK validity proof.
  */
+function generateRandomBelow(n: bigint): bigint {
+  const nBitLen = n.toString(2).length;
+  const byteLen = Math.ceil(nBitLen / 8);
+  let r: bigint;
+  do {
+    const bytes = crypto.getRandomValues(new Uint8Array(byteLen));
+    r = 0n;
+    for (const b of bytes) r = (r << 8n) | BigInt(b);
+    r = r % n;
+  } while (r < 2n);
+  return r;
+}
+
 export async function encryptVoteVector(
   pub: ElectionPublicKey,
   candidateCount: number,
@@ -127,7 +140,8 @@ export async function encryptVoteVector(
 
   for (let i = 0; i < candidateCount; i++) {
     const value = i === selectedIndex ? 1n : 0n;
-    const { c, r } = pk.encryptReturnR(value);
+    const r = generateRandomBelow(pk.n);
+    const c = pk.encrypt(value, r);
     ciphertexts.push(c.toString());
     randoms.push(r.toString());
   }
@@ -216,7 +230,7 @@ export async function generateValidityProof(
 
   for (let i = 0; i < candidateCount; i++) {
     // Random nonce w_i
-    const w = pk.generateRandomness();
+    const w = generateRandomBelow(n);
     nonces.push(w);
 
     const c = BigInt(ciphertexts[i]);

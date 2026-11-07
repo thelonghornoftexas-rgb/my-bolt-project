@@ -16,6 +16,10 @@
     "passkey": {
       "hasChanged": false,
       "hash": "c3bdaf14cee5ff5900f9a8596034b5134a0de0f47a78187862c40727578e19c7"
+    },
+    "vote-tally": {
+      "hasChanged": false,
+      "hash": "83281fe57cc65bbdda1b97f8ae64d16d0fcded7c45d7e5b34c4485ba94e2b415"
     }
   }
 }

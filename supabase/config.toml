@@ -10,3 +10,6 @@ verify_jwt = false
 [functions.passkey]
 verify_jwt = false
 
+[functions.vote-tally]
+verify_jwt = false
+

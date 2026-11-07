@@ -1,9 +1,149 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+  createBallotPackage,
+  type ElectionPublicKey,
+  type BallotPackage,
+} from '@/lib/paillierVoting';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+const VOTE_TALLY_URL = `${supabaseUrl}/functions/v1/vote-tally`;
+
+// ── Paillier Homomorphic Voting ─────────────────────────────────────────────
+
+export async function fetchElectionPublicKey(electionId: string): Promise<ElectionPublicKey> {
+  const { data, error } = await supabase
+    .from('election_public_keys')
+    .select('n, g, bits')
+    .eq('election_id', electionId)
+    .maybeSingle();
+  if (error || !data) throw new Error('Election public key not found');
+  return { n: data.n, g: data.g, bits: data.bits };
+}
+
+export async function checkHasVoted(electionId: string, nullifier: string): Promise<boolean> {
+  const { data } = await supabase
+    .from('cast_nullifiers')
+    .select('nullifier')
+    .eq('election_id', electionId)
+    .eq('nullifier', nullifier)
+    .maybeSingle();
+  return !!data;
+}
+
+export interface SubmitBallotParams {
+  electionId: string;
+  pollId: string;
+  candidates: { candidate_id: string }[];
+  selectedCandidateId: string;
+  voterSecretToken: string;
+  voterSalt: string;
+  onProgress?: (step: string, percent: number) => void;
+}
+
+export async function submitEncryptedBallot(params: SubmitBallotParams): Promise<{
+  success: boolean;
+  receiptHash: string;
+  trackerCode: string;
+  verified: boolean;
+  ballotPackage: BallotPackage;
+}> {
+  const { electionId, pollId, candidates, selectedCandidateId,
+    voterSecretToken, voterSalt, onProgress } = params;
+
+  onProgress?.('Fetching election public key', 5);
+  const publicKey = await fetchElectionPublicKey(electionId);
+
+  onProgress?.('Encrypting vote with Paillier', 15);
+  const ballotPackage = await createBallotPackage({
+    publicKey,
+    electionId,
+    candidates,
+    selectedCandidateId,
+    voterSecretToken,
+    voterSalt,
+    onProgress,
+  });
+
+  onProgress?.('Submitting to secure server', 90);
+  const response = await fetch(`${VOTE_TALLY_URL}/submit`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${supabaseAnonKey}`,
+    },
+    body: JSON.stringify({
+      electionId,
+      pollId,
+      ciphertexts: ballotPackage.ciphertexts,
+      zkProof: ballotPackage.zkProof,
+      nullifier: ballotPackage.nullifier,
+      commitment: ballotPackage.commitment,
+      receiptHash: ballotPackage.receiptHash,
+      trackerCode: ballotPackage.trackerCode,
+      candidateCount: candidates.length,
+      candidateIds: candidates.map(c => c.candidate_id),
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ error: 'Submission failed' }));
+    throw new Error(err.error || `Server rejected ballot (${response.status})`);
+  }
+
+  const result = await response.json();
+  if (!result.success) {
+    throw new Error(result.error || 'Ballot submission failed');
+  }
+
+  onProgress?.('Vote confirmed', 100);
+  return {
+    success: true,
+    receiptHash: result.receiptHash,
+    trackerCode: result.trackerCode,
+    verified: result.verified,
+    ballotPackage,
+  };
+}
+
+export async function fetchDecryptedTally(electionId: string): Promise<{
+  candidate_name: string;
+  party: string | null;
+  vote_count: number;
+  total_ballots: number;
+}[]> {
+  const { data, error } = await supabase
+    .from('decrypted_tallies')
+    .select('candidate_name, party, vote_count, total_ballots')
+    .eq('election_id', electionId)
+    .order('vote_count', { ascending: false });
+  if (error) return [];
+  return data ?? [];
+}
+
+export async function triggerTallyDecryption(
+  electionId: string,
+  pollId: string,
+  candidateNames: { candidate_id: string; candidate_name: string; party: string | null }[],
+): Promise<{ totals: number[]; totalBallots: number }> {
+  const response = await fetch(`${VOTE_TALLY_URL}/tally`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${supabaseAnonKey}`,
+    },
+    body: JSON.stringify({ electionId, pollId, candidateNames }),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ error: 'Tally failed' }));
+    throw new Error(err.error || `Tally decryption failed (${response.status})`);
+  }
+  const result = await response.json();
+  return { totals: result.totals ?? [], totalBallots: result.totalBallots ?? 0 };
+}
 
 export interface CandidateRow {
   candidate_id: string;
@@ -85,14 +225,34 @@ export async function fetchBallotByReceipt(receiptHash: string): Promise<{
   encrypted_vote_payload: string | null;
   cast_at: string;
   receipt_code: string | null;
+  verified: boolean | null;
 } | null> {
-  const { data, error } = await supabase
-    .from('anonymous_ballot_box')
-    .select('receipt_hash, encrypted_vote_payload, cast_at, receipt_code')
+  // Check the new Paillier encrypted_ballots table first
+  const { data: encData, error: encErr } = await supabase
+    .from('encrypted_ballots')
+    .select('receipt_hash, ciphertexts, cast_at, tracker_code, verified')
     .eq('receipt_hash', receiptHash)
     .maybeSingle();
-  if (error) return null;
-  return data as { receipt_hash: string; encrypted_vote_payload: string | null; cast_at: string; receipt_code: string | null } | null;
+  if (encData) {
+    return {
+      receipt_hash: encData.receipt_hash,
+      encrypted_vote_payload: JSON.stringify(encData.ciphertexts),
+      cast_at: encData.cast_at,
+      receipt_code: encData.tracker_code,
+      verified: encData.verified,
+    };
+  }
+  if (!encErr) {
+    // Fall back to legacy table
+    const { data, error } = await supabase
+      .from('anonymous_ballot_box')
+      .select('receipt_hash, encrypted_vote_payload, cast_at, receipt_code')
+      .eq('receipt_hash', receiptHash)
+      .maybeSingle();
+    if (error) return null;
+    return data as { receipt_hash: string; encrypted_vote_payload: string | null; cast_at: string; receipt_code: string | null; verified: null } | null;
+  }
+  return null;
 }
 
 export async function fetchBallotByReceiptCode(code: string): Promise<{
@@ -100,14 +260,32 @@ export async function fetchBallotByReceiptCode(code: string): Promise<{
   encrypted_vote_payload: string | null;
   cast_at: string;
   receipt_code: string | null;
+  verified: boolean | null;
 } | null> {
+  const upperCode = code.toUpperCase();
+  // Check the new Paillier encrypted_ballots table first
+  const { data: encData } = await supabase
+    .from('encrypted_ballots')
+    .select('receipt_hash, ciphertexts, cast_at, tracker_code, verified')
+    .eq('tracker_code', upperCode)
+    .maybeSingle();
+  if (encData) {
+    return {
+      receipt_hash: encData.receipt_hash,
+      encrypted_vote_payload: JSON.stringify(encData.ciphertexts),
+      cast_at: encData.cast_at,
+      receipt_code: encData.tracker_code,
+      verified: encData.verified,
+    };
+  }
+  // Fall back to legacy table
   const { data, error } = await supabase
     .from('anonymous_ballot_box')
     .select('receipt_hash, encrypted_vote_payload, cast_at, receipt_code')
-    .eq('receipt_code', code.toUpperCase())
+    .eq('receipt_code', upperCode)
     .maybeSingle();
   if (error) return null;
-  return data as { receipt_hash: string; encrypted_vote_payload: string | null; cast_at: string; receipt_code: string | null } | null;
+  return data as { receipt_hash: string; encrypted_vote_payload: string | null; cast_at: string; receipt_code: string | null; verified: null } | null;
 }
 
 export async function fetchAuditLog(limit = 100): Promise<unknown[]> {
@@ -131,9 +309,15 @@ export async function fetchVoterTurnout(): Promise<{
   if (regErr) return { totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 };
 
   const { count: voted, error: voteErr } = await supabase
-    .from('anonymous_ballot_box')
+    .from('encrypted_ballots')
     .select('*', { count: 'exact', head: true });
-  if (voteErr) return { totalRegistered: registered ?? 0, totalVoted: 0, turnoutPercent: 0 };
+  if (voteErr) {
+    // Fall back to legacy table
+    const { count: legacyVoted } = await supabase
+      .from('anonymous_ballot_box')
+      .select('*', { count: 'exact', head: true });
+    return { totalRegistered: totalReg, totalVoted: legacyVoted ?? 0, turnoutPercent: totalReg > 0 ? ((legacyVoted ?? 0) / totalReg) * 100 : 0 };
+  }
 
   const totalReg = registered ?? 0;
   const totalVot = voted ?? 0;

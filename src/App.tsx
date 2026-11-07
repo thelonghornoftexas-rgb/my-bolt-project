@@ -28,15 +28,12 @@ import { getFaceModel } from '@/lib/faceDetection';
 import { loadDeviceModel } from '@/lib/deviceModel';
 import type { Candidate } from '@/components/VotingBallot';
 import {
-  fetchCandidates, castZkpBallot, type CandidateRow,
+  fetchCandidates, submitEncryptedBallot, fetchActivePollId,
+  type CandidateRow,
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
-import {
-  generateVoterSecrets, createAnonymousBallot, serializeBallot,
-  type VoterSecrets, type EncryptedBallot,
-} from '@/lib/zkpVoting';
-import { generateBallotReceipt } from '@/lib/ballotReceipt';
+import { computeNullifier } from '@/lib/paillierVoting';
 import { saveReceipt } from '@/lib/receiptHistory';
 import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
 import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
@@ -317,38 +314,38 @@ export default function App() {
       }
       const safeCandidateId = (sanitized as { candidateId: string }).candidateId;
 
-      // ZKP: generate voter secrets and create anonymous ballot
-      const identityHash = session?.user.id ?? (voterId || 'anonymous');
       const electionId = 'student-council-2026';
-      const voterSecrets: VoterSecrets = await generateVoterSecrets(identityHash, electionId);
-      const encryptedBallot: EncryptedBallot = await createAnonymousBallot({
-        candidateId: safeCandidateId,
-        identityHash,
+      const voterSecretToken = session?.user.id ?? (voterId || 'anonymous');
+      const voterSalt = (session?.user.id ?? voterId || 'salt').slice(0, 32);
+
+      // Check if already voted via nullifier
+      const nullifier = await computeNullifier(voterSecretToken, electionId);
+      const { data: existing } = await supabase
+        .from('cast_nullifiers')
+        .select('nullifier')
+        .eq('election_id', electionId)
+        .eq('nullifier', nullifier)
+        .maybeSingle();
+      if (existing) {
+        setSecurityFailureKey('identity');
+        setScreen('security-failure');
+        return;
+      }
+
+      // Fetch the active poll ID
+      const pollId = await fetchActivePollId();
+
+      // Submit the encrypted Paillier ballot with ZK proof
+      const result = await submitEncryptedBallot({
         electionId,
-        voterSecrets,
-        registeredCommitments: [voterSecrets.commitment],
-      });
-      const serializedPayload = serializeBallot(encryptedBallot);
-
-      // Receipt: generate cryptographic receipt for the voter
-      const receipt = await generateBallotReceipt({
-        encryptedPayload: serializedPayload,
-        nullifier: voterSecrets.nullifier,
-        timestamp: Date.now(),
+        pollId,
+        candidates: candidates.map(c => ({ candidate_id: c.id })),
+        selectedCandidateId: safeCandidateId,
+        voterSecretToken,
+        voterSalt,
       });
 
-      // Cast the ZKP ballot with receipt
-      await castZkpBallot({
-        candidate_id: safeCandidateId,
-        encrypted_vote_payload: serializedPayload,
-        receipt_hash: receipt.receiptHash,
-        nullifier: voterSecrets.nullifier,
-        zk_commitment: encryptedBallot.publicInputs.commitment,
-        zk_proof: encryptedBallot.proof as unknown as Record<string, unknown>,
-        merkle_root: encryptedBallot.publicInputs.merkleRoot,
-        receipt_code: receipt.trackerCode,
-      });
-      saveReceipt(receipt.trackerCode);
+      saveReceipt(result.trackerCode);
 
       if (session) await markHasVoted();
       if (session) {
@@ -362,10 +359,10 @@ export default function App() {
 
       // Audit log: record the ballot cast event
       await logAuditEvent('ballot_cast', session?.user.id ?? 'anonymous',
-        `Ballot cast with receipt ${receipt.trackerCode}`,
-        { receiptHash: receipt.receiptHash, nullifier: voterSecrets.nullifier });
+        `Ballot cast with receipt ${result.trackerCode}`,
+        { receiptHash: result.receiptHash, nullifier, verified: result.verified });
 
-      setConfirmationCode(receipt.trackerCode);
+      setConfirmationCode(result.trackerCode);
     } catch {
       // Ballot cast failed — we still proceed so the flow isn't blocked.
     }

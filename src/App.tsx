@@ -294,7 +294,7 @@ export default function App() {
 
   function handleOtpDone() { navigate('ballot'); }
 
-  async function handleBallotSubmit(candidateId: string) {
+  async function handleBallotSubmit(candidateId: string, onProgress?: (step: string, percent: number) => void) {
     if (!session) {
       navigate('login');
       return;
@@ -343,6 +343,7 @@ export default function App() {
         selectedCandidateId: safeCandidateId,
         voterSecretToken,
         voterSalt,
+        onProgress,
       });
 
       saveReceipt(result.trackerCode);

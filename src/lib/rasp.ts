@@ -70,6 +70,9 @@ class RaspEngine {
   private active = false;
   private requestTimestamps: number[] = [];
   private blockedPatterns = new Set<string>();
+  private seenRequestHashes = new Map<string, number>();
+  private readonly REPLAY_WINDOW_MS = 30000;
+  private readonly MAX_REPLAY_CACHE = 200;
 
   start() {
     if (this.active) return;
@@ -298,6 +301,29 @@ class RaspEngine {
               });
             }
           }
+
+          // Replay attack detection: hash the request URL + body and
+          // check if an identical request was seen recently. Ballot
+          // submissions are unique — a duplicate payload within the
+          // replay window is a strong signal of a replay attack.
+          const urlStr = typeof input === 'string' ? input : (input as Request).url;
+          const reqHash = `${urlStr}||${bodyStr.slice(0, 500)}`;
+          const lastSeen = rasp.seenRequestHashes.get(reqHash);
+          if (lastSeen !== undefined && now - lastSeen < rasp.REPLAY_WINDOW_MS) {
+            rasp.emit({
+              severity: 'critical',
+              category: 'replay_attack',
+              detail: `Duplicate request detected within replay window — possible replay attack`,
+              timestamp: now,
+            });
+          }
+          rasp.seenRequestHashes.set(reqHash, now);
+          // Prune old entries to prevent unbounded growth
+          if (rasp.seenRequestHashes.size > rasp.MAX_REPLAY_CACHE) {
+            for (const [key, ts] of rasp.seenRequestHashes) {
+              if (now - ts > rasp.REPLAY_WINDOW_MS) rasp.seenRequestHashes.delete(key);
+            }
+          }
         }
       }
 
@@ -413,9 +439,23 @@ export const BallotSubmissionSchema: PayloadSchema = {
     candidateId: { type: 'uuid', required: true },
     electionId: { type: 'string', required: false, maxLength: 64 },
     precinctId: { type: 'string', required: false, maxLength: 20 },
-    encryptedVotePayload: { type: 'string', required: false, maxLength: 4096 },
+    encryptedVotePayload: { type: 'string', required: false, maxLength: 65536 },
     receiptHash: { type: 'string', required: false, maxLength: 128 },
     nullifier: { type: 'string', required: false, maxLength: 128 },
+  },
+};
+
+export const PaillierBallotSchema: PayloadSchema = {
+  type: 'object',
+  required: true,
+  fields: {
+    electionId: { type: 'string', required: true, maxLength: 100 },
+    pollId: { type: 'uuid', required: true },
+    nullifier: { type: 'string', required: true, maxLength: 64 },
+    commitment: { type: 'string', required: true, maxLength: 64 },
+    receiptHash: { type: 'string', required: true, maxLength: 64 },
+    trackerCode: { type: 'string', required: true, maxLength: 20 },
+    candidateCount: { type: 'number', required: true },
   },
 };
 

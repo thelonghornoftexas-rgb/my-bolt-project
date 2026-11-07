@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { fetchLiveTally, fetchVoterTurnout, fetchAuditLog, type TallyRow } from '@/lib/supabase';
+import { Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll, CheckCircle2, AlertTriangle, Lock, Unlock } from 'lucide-react';
+import {
+  fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,
+  fetchDecryptedTally, triggerTallyDecryption, fetchActivePollId,
+  type TallyRow, type CandidateRow,
+} from '@/lib/supabase';
 import { verifyAuditChain, getAuditEntries, type AuditEntry } from '@/lib/auditLog';
 
 interface Props {
@@ -14,6 +18,10 @@ export default function AdminDashboard({ onBack }: Props) {
   const [chainValid, setChainValid] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [decryptedResults, setDecryptedResults] = useState<{ candidate_name: string; party: string | null; vote_count: number; total_ballots: number }[]>([]);
+  const [decrypting, setDecrypting] = useState(false);
+  const [decryptError, setDecryptError] = useState<string | null>(null);
+  const [decrypted, setDecrypted] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -44,9 +52,37 @@ export default function AdminDashboard({ onBack }: Props) {
 
   useEffect(() => {
     refresh();
+    fetchDecryptedTally('student-council-2026').then(results => {
+      if (results.length > 0) {
+        setDecryptedResults(results);
+        setDecrypted(true);
+      }
+    }).catch(() => {});
     const interval = setInterval(refresh, 5000);
     return () => clearInterval(interval);
   }, [refresh]);
+
+  async function handleDecryptTally() {
+    setDecrypting(true);
+    setDecryptError(null);
+    try {
+      const candidates = await fetchCandidates();
+      const pollId = await fetchActivePollId();
+      const candidateNames = candidates.map(c => ({
+        candidate_id: c.candidate_id,
+        candidate_name: c.candidate_name,
+        party: c.party,
+      }));
+      await triggerTallyDecryption('student-council-2026', pollId, candidateNames);
+      const results = await fetchDecryptedTally('student-council-2026');
+      setDecryptedResults(results);
+      setDecrypted(true);
+    } catch (err) {
+      setDecryptError(err instanceof Error ? err.message : 'Tally decryption failed');
+    } finally {
+      setDecrypting(false);
+    }
+  }
 
   const totalVotes = tally.reduce((sum, t) => sum + t.vote_count, 0);
   const maxVotes = Math.max(...tally.map(t => t.vote_count), 1);
@@ -189,6 +225,75 @@ export default function AdminDashboard({ onBack }: Props) {
                       </div>
                     );
                   })
+                )}
+              </div>
+            </div>
+
+            {/* Homomorphic Tally Decryption (Admin Only) */}
+            <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
+              <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+                <div className="flex items-center gap-2">
+                  <Lock size={14} style={{ color: 'rgba(201,168,76,0.85)' }} />
+                  <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+                    HOMOMORPHIC TALLY DECRYPTION
+                  </p>
+                </div>
+                {decrypted && (
+                  <div className="flex items-center gap-1.5">
+                    <Unlock size={12} style={{ color: '#2ecc71' }} />
+                    <span className="text-[10px]" style={{ color: '#2ecc71' }}>DECRYPTED</span>
+                  </div>
+                )}
+              </div>
+              <div className="p-3 sm:p-4">
+                <p className="text-[11px] sm:text-xs mb-3 leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                  Decrypts ONLY the homomorphic aggregate of all encrypted ballots. Individual votes are never decrypted — only the final combined tally.
+                </p>
+
+                {decryptError && (
+                  <div className="rounded p-2.5 mb-3" style={{ background: 'rgba(224,85,85,0.08)', border: '1px solid rgba(224,85,85,0.3)' }}>
+                    <p className="text-[11px]" style={{ color: '#e05555' }}>{decryptError}</p>
+                  </div>
+                )}
+
+                {decrypted && decryptedResults.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {decryptedResults.map((r, i) => {
+                      const total = decryptedResults[0]?.total_ballots || 1;
+                      const pct = total > 0 ? (r.vote_count / total) * 100 : 0;
+                      return (
+                        <div key={i}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs sm:text-sm font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>
+                              {r.candidate_name}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs sm:text-sm" style={{ color: '#2ecc71' }}>
+                                {r.vote_count.toLocaleString()}
+                              </span>
+                              <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                                {pct.toFixed(1)}%
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #2ecc71, #27ae60)' }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <p className="text-[10px] mt-3" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                      Total ballots: {decryptedResults[0]?.total_ballots ?? 0}
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleDecryptTally}
+                    disabled={decrypting || turnout.totalVoted === 0}
+                    className="btn-primary flex items-center justify-center gap-2 text-xs sm:text-sm w-full"
+                    style={{ opacity: !decrypting && turnout.totalVoted > 0 ? 1 : 0.4 }}>
+                    {decrypting ? <><Activity size={14} className="animate-spin" /> DECRYPTING AGGREGATE...</> : <><Unlock size={14} /> DECRYPT FINAL TALLY</>}
+                  </button>
                 )}
               </div>
             </div>

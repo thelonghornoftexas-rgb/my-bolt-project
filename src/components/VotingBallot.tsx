@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Lock, ShieldCheck, KeyRound, FileCheck2 } from 'lucide-react';
 import { PatrioticBackdrop, TricolorStripe, EagleSeal, WavingFlag } from '@/components/Patriotic';
 import { SecureVotingViewport, SecureViewportHandle } from '@/components/SecureVotingViewport';
 
@@ -23,7 +23,7 @@ interface WatermarkUserInfo {
 
 interface Props {
   candidates: Candidate[];
-  onSubmit: (candidateId: string) => void;
+  onSubmit: (candidateId: string, onProgress?: (step: string, percent: number) => void) => void;
   onLogout: () => void;
   voterInfo: WatermarkUserInfo;
 }
@@ -31,6 +31,8 @@ interface Props {
 export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [cryptoStep, setCryptoStep] = useState('');
+  const [cryptoProgress, setCryptoProgress] = useState(0);
   const viewportRef = useRef<SecureViewportHandle>(null);
 
   // Anti-video blink: alternates a translucent overlay every second so that
@@ -63,7 +65,12 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
   function handleSubmit() {
     if (!selected || submitting) return;
     setSubmitting(true);
-    onSubmit(selected);
+    setCryptoProgress(0);
+    setCryptoStep('Initializing cryptographic engine...');
+    onSubmit(selected, (step, percent) => {
+      setCryptoStep(step);
+      setCryptoProgress(percent);
+    });
   }
 
   return (
@@ -222,6 +229,68 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           Once sealed, your ballot is cryptographically signed and cannot be modified. No one — not even system administrators — can link your identity to your vote.
         </p>
       </main>
+
+      {/* Crypto progress overlay — shown during ballot encryption */}
+      {submitting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(3,7,18,0.92)', backdropFilter: 'blur(12px)' }}>
+          <div className="w-full max-w-sm mx-4 rounded-xl p-6 sm:p-8 us-panel">
+            <TricolorStripe />
+
+            {/* Step icons */}
+            <div className="flex items-center justify-center gap-3 mb-6 mt-4">
+              <div className="flex flex-col items-center gap-1.5"
+                style={{ opacity: cryptoProgress >= 5 ? 1 : 0.3, transition: 'opacity 0.3s' }}>
+                <KeyRound size={20} style={{ color: cryptoProgress >= 5 ? '#c9a84c' : 'rgba(255,255,255,0.2)' }} />
+                <span className="font-cinzel text-[8px] tracking-wider" style={{ color: 'rgba(255,255,255,0.4)' }}>KEY</span>
+              </div>
+              <div className="w-8 h-px" style={{ background: cryptoProgress >= 15 ? 'rgba(201,168,76,0.4)' : 'rgba(255,255,255,0.1)' }} />
+              <div className="flex flex-col items-center gap-1.5"
+                style={{ opacity: cryptoProgress >= 15 ? 1 : 0.3, transition: 'opacity 0.3s' }}>
+                <Lock size={20} style={{ color: cryptoProgress >= 15 ? '#c9a84c' : 'rgba(255,255,255,0.2)' }} />
+                <span className="font-cinzel text-[8px] tracking-wider" style={{ color: 'rgba(255,255,255,0.4)' }}>ENCRYPT</span>
+              </div>
+              <div className="w-8 h-px" style={{ background: cryptoProgress >= 40 ? 'rgba(201,168,76,0.4)' : 'rgba(255,255,255,0.1)' }} />
+              <div className="flex flex-col items-center gap-1.5"
+                style={{ opacity: cryptoProgress >= 40 ? 1 : 0.3, transition: 'opacity 0.3s' }}>
+                <ShieldCheck size={20} style={{ color: cryptoProgress >= 40 ? '#c9a84c' : 'rgba(255,255,255,0.2)' }} />
+                <span className="font-cinzel text-[8px] tracking-wider" style={{ color: 'rgba(255,255,255,0.4)' }}>PROOF</span>
+              </div>
+              <div className="w-8 h-px" style={{ background: cryptoProgress >= 85 ? 'rgba(201,168,76,0.4)' : 'rgba(255,255,255,0.1)' }} />
+              <div className="flex flex-col items-center gap-1.5"
+                style={{ opacity: cryptoProgress >= 85 ? 1 : 0.3, transition: 'opacity 0.3s' }}>
+                <FileCheck2 size={20} style={{ color: cryptoProgress >= 85 ? '#c9a84c' : 'rgba(255,255,255,0.2)' }} />
+                <span className="font-cinzel text-[8px] tracking-wider" style={{ color: 'rgba(255,255,255,0.4)' }}>SEAL</span>
+              </div>
+            </div>
+
+            {/* Spinner + step text */}
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 size={28} className="animate-spin" style={{ color: '#c9a84c' }} />
+              <p className="font-cinzel text-[11px] tracking-wider text-center" style={{ color: 'rgba(201,168,76,0.9)' }}>
+                {cryptoStep.toUpperCase()}
+              </p>
+            </div>
+
+            {/* Progress bar */}
+            <div className="w-full h-1.5 rounded-full overflow-hidden mt-5"
+              style={{ background: 'rgba(255,255,255,0.06)' }}>
+              <div className="h-full rounded-full transition-all duration-500 ease-out"
+                style={{
+                  width: `${cryptoProgress}%`,
+                  background: 'linear-gradient(90deg, #c9a84c, #b8941f)',
+                }} />
+            </div>
+            <p className="text-center font-mono text-[10px] mt-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
+              {cryptoProgress}% · Paillier 2048-bit Homomorphic Encryption
+            </p>
+
+            <p className="text-center text-[10px] mt-4 leading-relaxed" style={{ color: 'rgba(255,255,255,0.35)' }}>
+              Your vote is being encrypted on your device. Neither the server nor anyone else can see your choice.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

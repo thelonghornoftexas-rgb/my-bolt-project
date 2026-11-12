@@ -6,6 +6,7 @@ import {
   type TallyRow, type CandidateRow,
 } from '@/lib/supabase';
 import { verifyAuditChain, getAuditEntries, type AuditEntry } from '@/lib/auditLog';
+import CandidateManager from '@/components/CandidateManager';
 
 interface Props {
   onBack: () => void;
@@ -297,6 +298,9 @@ export default function AdminDashboard({ onBack }: Props) {
                 )}
               </div>
             </div>
+
+            {/* Candidate Management */}
+            <CandidateManager />
 
             {/* Audit chain log */}
             <div className="rounded-lg overflow-hidden" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>

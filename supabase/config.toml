@@ -13,3 +13,6 @@ verify_jwt = false
 [functions.vote-tally]
 verify_jwt = false
 
+[functions.candidate-admin]
+verify_jwt = false
+

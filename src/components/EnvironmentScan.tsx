@@ -370,9 +370,9 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
         } else if (t.includes('insecure-context')) {
           updateItem('audio', 'fail', 'Insecure connection. HTTPS is required.');
         } else {
-          updateItem('audio', 'fail', 'Environment is too noisy. Find a quiet area.');
+          updateItem('audio', 'fail', 'Environment is too noisy. Find a quiet area and stay silent for 4 seconds.');
         }
-      }, 6000);
+      }, 10000);
 
       const origStop = analyzer.stop.bind(analyzer);
       analyzer.stop = () => { clearTimeout(failTimer); origStop(); };
@@ -548,10 +548,20 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
       runCaptureGuard();
     }
 
+    // Safety net: if the camera check hangs without resolving (e.g.
+    // permission prompt never answered), start the remaining checks
+    // after 8 seconds so the scan doesn't stall forever.
+    const fallbackTimer = setTimeout(() => {
+      if (!remainingStartedRef.current && !cancelledRef.current) {
+        runRemainingChecks();
+      }
+    }, 8000);
+
     runCamera();
 
     return () => {
       cancelledRef.current = true;
+      clearTimeout(fallbackTimer);
       captureGuard.stop();
       cleanup();
     };

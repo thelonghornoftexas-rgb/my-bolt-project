@@ -49,15 +49,15 @@ export class AudioAnalyzer {
 
   // Configuration — tuned to pass a normal quiet room while still catching
   // actual speech, music, or loud noises.
-  private readonly silenceThreshold = 12;        // % RMS — below this = quiet
-  private readonly speechBandThreshold = 30;      // % energy in 80-300 Hz
-  private readonly harmonicBandThreshold = 25;     // % energy in 300-3400 Hz — catches whispered speech
-  private readonly spectralEntropyThreshold = 0.6; // entropy above this = speech-like frequency variation
-  private readonly zcrSpeechThreshold = 0.18;      // zero-crossing rate above this with energy = speech-like
-  private readonly noiseFloorDriftThreshold = 4.0;  // noise floor must not rise by more than this after profiling
-  private readonly peakThreshold = 50;            // % instantaneous spike vs last frame
-  private readonly requiredSustainedSeconds = 2.0;  // consecutive quiet seconds
-  private readonly graceBufferSize = 12;           // brief noise spikes tolerated before reset
+  private readonly silenceThreshold = 8;         // % RMS — below this = quiet (stricter)
+  private readonly speechBandThreshold = 18;      // % energy in 80-300 Hz (stricter — catches softer speech)
+  private readonly harmonicBandThreshold = 15;     // % energy in 300-3400 Hz — catches whispered speech (stricter)
+  private readonly spectralEntropyThreshold = 0.5; // entropy above this = speech-like (stricter)
+  private readonly zcrSpeechThreshold = 0.12;      // zero-crossing rate — stricter threshold
+  private readonly noiseFloorDriftThreshold = 2.5;  // noise floor must not rise by more than this (stricter)
+  private readonly peakThreshold = 35;            // % instantaneous spike vs last frame (stricter)
+  private readonly requiredSustainedSeconds = 4.0;  // consecutive quiet seconds (was 2 — now requires 4s of silence)
+  private readonly graceBufferSize = 5;           // fewer tolerated blips before reset (was 12)
 
   // State tracking
   private sustainedStart: number | null = null;
@@ -240,7 +240,7 @@ export class AudioAnalyzer {
     if (this.knownVirtual) persistentThreats.push('virtual-device');
     if (floorDropped || tracksEnded) persistentThreats.push('device-disconnect');
     if (floorDrifted) persistentThreats.push('noise-floor-drift');
-    if (this.speechEntropyHits >= 5) persistentThreats.push('spectral-entropy');
+    if (this.speechEntropyHits >= 3) persistentThreats.push('spectral-entropy');
 
     const transientThreats: AudioThreat[] = [];
     if (level >= this.silenceThreshold) transientThreats.push('too-loud');
@@ -249,7 +249,7 @@ export class AudioAnalyzer {
       transientThreats.push('speech-detected');
     }
     // Whispered speech: low RMS but elevated harmonics + entropy
-    if (harmonicBandLevel >= this.harmonicBandThreshold && this.speechEntropyHits >= 3) {
+    if (harmonicBandLevel >= this.harmonicBandThreshold && this.speechEntropyHits >= 2) {
       transientThreats.push('speech-detected');
     }
     if (peakSpike) transientThreats.push('sudden-noise');

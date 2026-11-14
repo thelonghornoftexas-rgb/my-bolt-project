@@ -16,7 +16,6 @@ import ConnectPeople from '@/components/ConnectPeople';
 import ChatScreen from '@/components/ChatScreen';
 import ProfilePage from '@/components/ProfilePage';
 import SettingsPage from '@/components/SettingsPage';
-import SqlEditor from '@/components/SqlEditor';
 import { Eye, X } from 'lucide-react';
 import SecurityMonitor from '@/components/SecurityMonitor';
 import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
@@ -55,7 +54,6 @@ type Screen =
   | 'settings'
   | 'verify'
   | 'admin'
-  | 'sql-editor'
   | 'security-failure';
 
 const PARTY_COLORS: Record<string, string> = {
@@ -128,12 +126,12 @@ export default function App() {
 
   const VALID_NAV_SCREENS: Set<string> = new Set([
     'home', 'scan', 'login', 'otp', 'ballot', 'sealed',
-    'results', 'connect', 'settings', 'profile', 'verify', 'admin', 'sql-editor',
+    'results', 'connect', 'settings', 'profile', 'verify', 'admin',
   ]);
 
   // Voting protocol order — steps must be completed in sequence.
   const PROTOCOL_ORDER: Screen[] = ['home', 'login', 'scan', 'otp', 'ballot', 'sealed'];
-  const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin', 'sql-editor']);
+  const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin']);
 
   // Returns true if the voter is allowed to navigate from their current
   // screen to the target screen under the voting protocol.
@@ -207,7 +205,7 @@ export default function App() {
     if (screen === 'ballot' && !checkingAuth && !session) navigate('login');
   }, [screen, session, checkingAuth]);
 
-  const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin', 'sql-editor']);
+  const FORWARD_SCREENS: Set<Screen> = new Set(['scan', 'login', 'otp', 'ballot', 'sealed', 'connect', 'chat', 'profile', 'settings', 'results', 'verify', 'admin']);
 
   function navigate(next: Screen) {
     setNavDirection(FORWARD_SCREENS.has(next) ? 'forward' : 'back');
@@ -395,7 +393,6 @@ export default function App() {
   function handleViewResults() { navigate('results'); }
   function handleOpenVerify() { setPrevScreen('home'); navigate('verify'); }
   function handleOpenAdmin() { setPrevScreen('home'); navigate('admin'); }
-  function handleOpenSqlEditor() { setPrevScreen('home'); navigate('sql-editor'); }
 
   function handleLogout() {
     setScreen('login');
@@ -483,7 +480,6 @@ export default function App() {
             onOpenSettings={handleOpenSettings}
             onOpenVerify={handleOpenVerify}
             onOpenAdmin={handleOpenAdmin}
-            onOpenSqlEditor={handleOpenSqlEditor}
             profile={profile}
           />
           <CreateAccountModal
@@ -569,8 +565,6 @@ export default function App() {
       return <VoteReceipt onBack={() => navigate(prevScreen)} />;
     case 'admin':
       return <AdminDashboard onBack={() => navigate(prevScreen)} />;
-    case 'sql-editor':
-      return <SqlEditor onBack={() => navigate(prevScreen)} />;
     case 'connect':
       return (
         <>

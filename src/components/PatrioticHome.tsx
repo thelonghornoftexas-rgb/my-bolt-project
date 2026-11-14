@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { ChevronRight, TrendingUp, Vote, Landmark, Users, Star, Quote, UserCircle, LogOut, UsersRound, Camera, Loader2, BookOpen, UserPlus, ShieldCheck, MessageSquare, BarChart3, Lock, HelpCircle, Fingerprint, Settings as SettingsIcon, Database } from 'lucide-react';
+import { ChevronRight, TrendingUp, Vote, Landmark, Users, Star, Quote, UserCircle, LogOut, UsersRound, Camera, Loader2, BookOpen, UserPlus, ShieldCheck, MessageSquare, BarChart3, Lock, HelpCircle, Fingerprint, Settings as SettingsIcon } from 'lucide-react';
 import { PatrioticBackdrop, TricolorStripe, EagleSeal, WavingFlag } from '@/components/Patriotic';
 import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
 
@@ -13,7 +13,6 @@ interface Props {
   onOpenSettings: () => void;
   onOpenVerify: () => void;
   onOpenAdmin: () => void;
-  onOpenSqlEditor: () => void;
   profile: Profile | null;
 }
 
@@ -96,7 +95,7 @@ const PARTIES = [
   },
 ];
 
-export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAccount, onOpenConnect, onSignOut, onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenSqlEditor, onOpenProfile, profile }: Props & { onOpenProfile: (p: Profile) => void }) {
+export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAccount, onOpenConnect, onSignOut, onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenProfile, profile }: Props & { onOpenProfile: (p: Profile) => void }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [tally, setTally] = useState<TallyRow[]>([]);
   const [totalVotes, setTotalVotes] = useState(0);
@@ -456,9 +455,6 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               </button>
               <button onClick={onOpenAdmin} className="btn-secondary flex items-center justify-center gap-2" style={{ fontSize: '11px' }}>
                 <BarChart3 size={12} /> ADMIN DASHBOARD
-              </button>
-              <button onClick={onOpenSqlEditor} className="btn-secondary flex items-center justify-center gap-2" style={{ fontSize: '11px' }}>
-                <Database size={12} /> SQL EDITOR
               </button>
             </div>
           </div>

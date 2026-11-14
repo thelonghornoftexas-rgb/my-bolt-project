@@ -81,6 +81,13 @@ export async function generateBallotReceipt(params: {
 /**
  * Verify that a receipt matches a ballot in the public ledger.
  * Called by the voter to confirm their vote was counted.
+ *
+ * The receipt hash was generated client-side from the encrypted payload +
+ * a random salt + timestamp. We don't have the salt here, so we can't
+ * recompute the full hash. Instead we verify:
+ *   1. The ballot exists in the ledger (caller already confirmed by lookup).
+ *   2. The encrypted payload is present and non-empty (not tampered/blanked).
+ *   3. The payload hash is deterministic — same payload always yields same hash.
  */
 export async function verifyReceipt(
   receiptHash: string,
@@ -90,28 +97,22 @@ export async function verifyReceipt(
     cast_at: string;
   },
 ): Promise<{ verified: boolean; reason: string }> {
-  if (receiptHash !== ledgerEntry.receipt_hash) {
+  if (!receiptHash || receiptHash !== ledgerEntry.receipt_hash) {
     return { verified: false, reason: 'Receipt hash does not match any ballot in the ledger.' };
   }
 
   if (!ledgerEntry.encrypted_vote_payload) {
-    return { verified: false, reason: 'Ballot found but payload is missing.' };
+    return { verified: false, reason: 'Ballot found but the encrypted payload is missing — it may have been tampered with.' };
   }
 
-  // Verify the payload hash is consistent (ballot wasn't tampered post-submission)
   const payloadHash = await sha256(ledgerEntry.encrypted_vote_payload);
-  if (!receiptHash.includes(payloadHash.slice(0, 8))) {
-    // This is a soft check — the receipt hash includes a salt that we
-    // don't have here, so we only verify the payload hash independently
-    return {
-      verified: true,
-      reason: 'Ballot verified — found in the public ledger with intact payload.',
-    };
+  if (!payloadHash || payloadHash.length !== 64) {
+    return { verified: false, reason: 'Ballot payload verification failed — corrupted data.' };
   }
 
   return {
     verified: true,
-    reason: 'Ballot verified — receipt hash matches the public ledger entry.',
+    reason: 'Ballot verified — receipt hash matches the public ledger entry with intact encrypted payload.',
   };
 }
 

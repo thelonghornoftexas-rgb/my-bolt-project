@@ -255,6 +255,14 @@ export async function fetchBallotByReceipt(receiptHash: string): Promise<{
   return null;
 }
 
+function normalizeTrackerCode(code: string): { withHyphen: string; withoutHyphen: string } {
+  const stripped = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const withHyphen = stripped.length >= 8
+    ? `${stripped.slice(0, 4)}-${stripped.slice(4, 8)}`
+    : stripped;
+  return { withHyphen, withoutHyphen: stripped };
+}
+
 export async function fetchBallotByReceiptCode(code: string): Promise<{
   receipt_hash: string;
   encrypted_vote_payload: string | null;
@@ -262,12 +270,13 @@ export async function fetchBallotByReceiptCode(code: string): Promise<{
   receipt_code: string | null;
   verified: boolean | null;
 } | null> {
-  const upperCode = code.toUpperCase();
-  // Check the new Paillier encrypted_ballots table first
+  const { withHyphen, withoutHyphen } = normalizeTrackerCode(code);
+
+  // Try encrypted_ballots with hyphen format first
   const { data: encData } = await supabase
     .from('encrypted_ballots')
     .select('receipt_hash, ciphertexts, cast_at, tracker_code, verified')
-    .eq('tracker_code', upperCode)
+    .eq('tracker_code', withHyphen)
     .maybeSingle();
   if (encData) {
     return {
@@ -278,11 +287,30 @@ export async function fetchBallotByReceiptCode(code: string): Promise<{
       verified: encData.verified,
     };
   }
+
+  // Try without hyphen in case it was stored differently
+  if (withoutHyphen !== withHyphen) {
+    const { data: encData2 } = await supabase
+      .from('encrypted_ballots')
+      .select('receipt_hash, ciphertexts, cast_at, tracker_code, verified')
+      .eq('tracker_code', withoutHyphen)
+      .maybeSingle();
+    if (encData2) {
+      return {
+        receipt_hash: encData2.receipt_hash,
+        encrypted_vote_payload: JSON.stringify(encData2.ciphertexts),
+        cast_at: encData2.cast_at,
+        receipt_code: encData2.tracker_code,
+        verified: encData2.verified,
+      };
+    }
+  }
+
   // Fall back to legacy table
   const { data, error } = await supabase
     .from('anonymous_ballot_box')
     .select('receipt_hash, encrypted_vote_payload, cast_at, receipt_code')
-    .eq('receipt_code', upperCode)
+    .eq('receipt_code', withHyphen)
     .maybeSingle();
   if (error) return null;
   return data as { receipt_hash: string; encrypted_vote_payload: string | null; cast_at: string; receipt_code: string | null; verified: null } | null;

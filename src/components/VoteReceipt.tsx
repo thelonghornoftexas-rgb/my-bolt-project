@@ -52,7 +52,9 @@ export default function VoteReceipt({ onBack }: Props) {
       if (result.verified) {
         setState('verified');
         const castDate = new Date(entry.cast_at).toLocaleString();
-        setDetail(`Ballot verified in the public ledger. Cast at ${castDate}. Your vote was counted.`);
+        const dbVerified = entry.verified === true;
+        const verifiedLabel = dbVerified ? ' and marked as counted' : '';
+        setDetail(`Ballot verified in the public ledger${verifiedLabel}. Cast at ${castDate}. Your vote was recorded.`);
       } else {
         setState('not_found');
         setDetail(result.reason);

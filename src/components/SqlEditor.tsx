@@ -1,13 +1,11 @@
 import { useState, useRef } from 'react';
 import { ArrowLeft, Play, Loader2, AlertCircle, Table2, Database, Trash2, Copy, Check } from 'lucide-react';
 import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
+import { supabase } from '@/lib/supabase';
 
 interface Props {
   onBack: () => void;
 }
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const US = {
   red: '#b31942',
@@ -61,22 +59,14 @@ export default function SqlEditor({ onBack }: Props) {
     setResult(null);
 
     try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/sql-editor`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ sql }),
-      });
+      const { data, error: rpcError } = await supabase.rpc('exec_sql', { query_text: sql });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || `Query failed (${response.status})`);
+      if (rpcError) {
+        throw new Error(rpcError.message || 'Query failed');
       }
 
-      setResult(data as QueryResult);
+      const rows = Array.isArray(data) ? data : [];
+      setResult({ rows, rowCount: rows.length, affectedRows: 0 });
       setHistory(h => [{ sql, success: true, ts: Date.now() }, ...h].slice(0, 15));
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

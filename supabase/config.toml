@@ -16,6 +16,3 @@ verify_jwt = false
 [functions.candidate-admin]
 verify_jwt = false
 
-[functions.sql-editor]
-verify_jwt = false
-

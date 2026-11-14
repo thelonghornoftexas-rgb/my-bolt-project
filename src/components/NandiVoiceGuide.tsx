@@ -386,7 +386,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
               className="font-cinzel text-[11px] tracking-[0.18em] font-bold leading-none"
               style={{ color: CYAN }}
             >
-              {convMode ? 'IJAY' : 'IJAY'}
+              {convMode ? 'CIVICPULSE' : 'CIVICPULSE'}
             </span>
             <span
               className="font-mono text-[7px] tracking-[0.12em] mt-1 leading-none"
@@ -544,7 +544,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
                   className="font-cinzel text-[9px] tracking-wider font-semibold"
                   style={{ color: `${CYAN}cc` }}
                 >
-                  IJAY AI ASSISTANT
+                  CIVICPULSE AI ASSISTANT
                 </span>
               </div>
               <button
@@ -562,7 +562,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
             <div ref={scrollRef} className="px-3 py-3 overflow-y-auto" style={{ minHeight: 100, maxHeight: 220 }}>
               {chatHistory.length === 0 && convState === 'idle' && (
                 <p className="font-mono text-[10px] leading-relaxed text-center mt-3" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                  Hi, I'm Ijay. Ask me anything about voting, or tap the mic to talk.
+                  Hi, I'm CivicPulse. Ask me anything about voting, or tap the mic to talk.
                 </p>
               )}
 

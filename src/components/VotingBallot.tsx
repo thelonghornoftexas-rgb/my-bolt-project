@@ -26,14 +26,19 @@ interface Props {
   onSubmit: (candidateId: string, onProgress?: (step: string, percent: number) => void) => void;
   onLogout: () => void;
   voterInfo: WatermarkUserInfo;
+  votingMode?: 'standard' | 'ranked_choice';
+  onRankedSubmit?: (rankings: string[], onProgress?: (step: string, percent: number) => void) => void;
 }
 
-export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo }: Props) {
+export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo, votingMode = 'standard', onRankedSubmit }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [ranking, setRanking] = useState<string[]>([]); // candidate ids in preference order
   const [submitting, setSubmitting] = useState(false);
   const [cryptoStep, setCryptoStep] = useState('');
   const [cryptoProgress, setCryptoProgress] = useState(0);
   const viewportRef = useRef<SecureViewportHandle>(null);
+
+  const isRanked = votingMode === 'ranked_choice' && !!onRankedSubmit;
 
   // Anti-video blink: alternates a translucent overlay every second so that
   // the ballot is clearly readable to a live voter but a camera recording
@@ -62,8 +67,44 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
     setSelected(candidateId);
   }
 
+  function moveUp(id: string) {
+    setRanking(r => {
+      const idx = r.indexOf(id);
+      if (idx <= 0) return r;
+      const next = [...r];
+      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+      return next;
+    });
+  }
+
+  function moveDown(id: string) {
+    setRanking(r => {
+      const idx = r.indexOf(id);
+      if (idx === -1 || idx >= r.length - 1) return r;
+      const next = [...r];
+      [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+      return next;
+    });
+  }
+
+  function toggleRank(id: string) {
+    setRanking(r => (r.includes(id) ? r.filter(x => x !== id) : [...r, id]));
+  }
+
   function handleSubmit() {
-    if (!selected || submitting) return;
+    if (submitting) return;
+    if (isRanked) {
+      if (ranking.length === 0) return;
+      setSubmitting(true);
+      setCryptoProgress(0);
+      setCryptoStep('Initializing cryptographic engine...');
+      onRankedSubmit!(ranking, (step, percent) => {
+        setCryptoStep(step);
+        setCryptoProgress(percent);
+      });
+      return;
+    }
+    if (!selected) return;
     setSubmitting(true);
     setCryptoProgress(0);
     setCryptoStep('Initializing cryptographic engine...');
@@ -72,6 +113,8 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
       setCryptoProgress(percent);
     });
   }
+
+  const canSubmit = isRanked ? ranking.length > 0 : !!selected;
 
   return (
     <div className="fixed inset-0 overflow-y-auto pb-14">

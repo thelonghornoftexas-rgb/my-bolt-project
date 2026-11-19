@@ -356,6 +356,126 @@ export async function fetchVoterTurnout(): Promise<{
   };
 }
 
+// ── Election Settings (RCV / eligibility / tiers) ───────────────────────────
+
+export async function fetchElectionSettings(electionId: string): Promise<{
+  voting_mode: 'standard' | 'ranked_choice';
+  eligibility_mode: 'open' | 'domain' | 'roster';
+  allowed_domain: string | null;
+  tier: 'free' | 'pro' | 'campus';
+  max_voters: number | null;
+  roster_wiped: boolean;
+} | null> {
+  const { data, error } = await supabase
+    .from('election_settings')
+    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped')
+    .eq('election_id', electionId)
+    .maybeSingle();
+  if (error) return null;
+  return data as {
+    voting_mode: 'standard' | 'ranked_choice';
+    eligibility_mode: 'open' | 'domain' | 'roster';
+    allowed_domain: string | null;
+    tier: 'free' | 'pro' | 'campus';
+    max_voters: number | null;
+    roster_wiped: boolean;
+  } | null;
+}
+
+export async function saveElectionSettings(settings: {
+  election_id: string;
+  voting_mode: 'standard' | 'ranked_choice';
+  eligibility_mode: 'open' | 'domain' | 'roster';
+  allowed_domain: string | null;
+  tier: 'free' | 'pro' | 'campus';
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('election_settings')
+    .upsert({ ...settings, updated_at: new Date().toISOString() }, { onConflict: 'election_id' });
+  return { error: error?.message ?? null };
+}
+
+export async function fetchRankedBallots(electionId: string): Promise<{ receipt_hash: string; rankings: string[]; cast_at: string }[]> {
+  const { data, error } = await supabase
+    .from('ranked_ballots')
+    .select('receipt_hash, rankings, cast_at')
+    .eq('election_id', electionId)
+    .order('cast_at', { ascending: true });
+  if (error) return [];
+  return (data ?? []) as { receipt_hash: string; rankings: string[]; cast_at: string }[];
+}
+
+export async function submitRankedBallot(params: {
+  electionId: string;
+  receiptHash: string;
+  rankings: string[];
+}): Promise<{ error: string | null }> {
+  const { error } = await supabase.from('ranked_ballots').insert({
+    election_id: params.electionId,
+    receipt_hash: params.receiptHash,
+    rankings: params.rankings,
+  });
+  return { error: error?.message ?? null };
+}
+
+export async function fetchRankedTurnout(electionId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('ranked_ballots')
+    .select('*', { count: 'exact', head: true })
+    .eq('election_id', electionId);
+  if (error) return 0;
+  return count ?? 0;
+}
+
+export async function fetchRosterCount(electionId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('voter_roster')
+    .select('*', { count: 'exact', head: true })
+    .eq('election_id', electionId);
+  if (error) return 0; // roster is service-role only — the anon client reads the count via the admin proxy
+  return count ?? 0;
+}
+
+export async function triggerDataWipe(electionId: string): Promise<{ error: string | null }> {
+  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/wipe-roster`;
+  const headers = {
+    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json',
+  };
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ electionId }),
+    });
+    if (!res.ok) return { error: `Data wipe failed (${res.status})` };
+    const body = await res.json();
+    return { error: body.error ?? null };
+  } catch {
+    return { error: 'Data wipe failed — could not reach the server.' };
+  }
+}
+
+export async function triggerReminders(electionId: string): Promise<{ reminded: number; error: string | null }> {
+  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/send-reminders`;
+  const headers = {
+    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+    'Content-Type': 'application/json',
+  };
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ electionId }),
+    });
+    if (!res.ok) return { reminded: 0, error: `Reminder trigger failed (${res.status})` };
+    const body = await res.json();
+    return { reminded: body.reminded ?? 0, error: body.error ?? null };
+  } catch {
+    return { reminded: 0, error: 'Reminder trigger failed — could not reach the server.' };
+  }
+}
+
 // ── Auth + Profiles + Connections ──────────────────────────────────────────
 
 export interface Profile {

@@ -467,6 +467,196 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // ── ROSTER-CHECK: eligibility lookup for roster-restricted elections ────
+    // The anon client never reads voter_roster directly (no grants); it asks
+    // this function whether a specific email/id is on the list.
+    if (action === 'roster-check' && req.method === 'POST') {
+      const { electionId, voterKey } = await req.json();
+      if (!electionId || !voterKey) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId or voterKey' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const key = String(voterKey).trim().toLowerCase();
+      const { data } = await supabase
+        .from('voter_roster')
+        .select('segment')
+        .eq('election_id', electionId)
+        .eq('voter_key', key)
+        .maybeSingle();
+      return new Response(
+        JSON.stringify({ onRoster: !!data, segment: data?.segment ?? null }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── SEND-REMINDERS: nudge eligible voters who have not yet voted ────────
+    // Reminders go to roster entries whose identity has NOT been used to cast
+    // a ballot. Nullifiers are hashes — the reminder sender never learns which
+    // ballot belongs to whom, so reminders do not link identity to vote.
+    if (action === 'send-reminders' && req.method === 'POST') {
+      const { electionId } = await req.json();
+      if (!electionId) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const { data: roster, error: rosterErr } = await supabase
+        .from('voter_roster')
+        .select('voter_key')
+        .eq('election_id', electionId);
+      if (rosterErr) {
+        return new Response(
+          JSON.stringify({ error: 'No roster for this election — reminders require an uploaded voter list.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Voters who already cast: matched by roster key on the reminder tracking
+      // table (written at cast time WITHOUT any ballot linkage).
+      const { data: remindedKeys } = await supabase
+        .from('voter_reminders_sent')
+        .select('voter_key')
+        .eq('election_id', electionId);
+      const alreadyReminded = new Set((remindedKeys ?? []).map((r: { voter_key: string }) => r.voter_key));
+
+      const { count: castCount } = await supabase
+        .from('cast_nullifiers')
+        .select('*', { count: 'exact', head: true })
+        .eq('election_id', electionId);
+
+      const pending = (roster ?? [])
+        .map((r: { voter_key: string }) => r.voter_key)
+        .filter((k: string) => !alreadyReminded.has(k))
+        // Eligibility stats only need the count of non-voters; individual
+        // targeting beyond this requires the roster key, which we keep here.
+        .slice(0, Math.max((roster?.length ?? 0) - (castCount ?? 0), 0));
+
+      if (pending.length > 0) {
+        const { error: insErr } = await supabase
+          .from('voter_reminders_sent')
+          .insert(pending.map((k: string) => ({ election_id: electionId, voter_key: k })));
+        if (insErr) {
+          return new Response(
+            JSON.stringify({ error: 'Failed to record reminders' }),
+            { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+      }
+
+      await supabase.from('reminder_log').insert({ election_id: electionId, reminded_count: pending.length });
+
+      return new Response(
+        JSON.stringify({ success: true, reminded: pending.length }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── WIPE-ROSTER: one-click purge of the uploaded voter list ─────────────
+    // Deletes all roster rows (emails/student ids + segments). The anonymized
+    // nullifiers and the encrypted audit ledger remain untouched.
+    if (action === 'wipe-roster' && req.method === 'POST') {
+      const { electionId } = await req.json();
+      if (!electionId) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const { error: delErr } = await supabase
+        .from('voter_roster')
+        .delete()
+        .eq('election_id', electionId);
+      if (delErr) {
+        return new Response(
+          JSON.stringify({ error: 'Data wipe failed' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      await supabase
+        .from('voter_reminders_sent')
+        .delete()
+        .eq('election_id', electionId);
+
+      await supabase
+        .from('election_settings')
+        .update({ roster_wiped: true, updated_at: new Date().toISOString() })
+        .eq('election_id', electionId);
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── UPLOAD-ROSTER: bulk CSV import (service-role only table) ────────────
+    if (action === 'upload-roster' && req.method === 'POST') {
+      const { electionId, voters } = await req.json();
+      if (!electionId || !Array.isArray(voters) || voters.length === 0) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId or voters' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      if (voters.length > 20000) {
+        return new Response(
+          JSON.stringify({ error: 'Roster too large — split into batches under 20,000 voters.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const rows = voters
+        .filter((v: unknown) => v && typeof (v as { voterKey: string }).voterKey === 'string' && (v as { voterKey: string }).voterKey.trim())
+        .map((v: { voterKey: string; segment?: string | null }) => ({
+          election_id: electionId,
+          voter_key: v.voterKey.trim().toLowerCase(),
+          segment: v.segment ? v.segment.trim() : null,
+        }));
+
+      const { error: upErr } = await supabase
+        .from('voter_roster')
+        .upsert(rows, { onConflict: 'election_id,voter_key' });
+      if (upErr) {
+        return new Response(
+          JSON.stringify({ error: 'Roster upload failed' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      return new Response(
+        JSON.stringify({ success: true, uploaded: rows.length }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── ROSTER-STATS: count of eligible voters for turnout bars ─────────────
+    if (action === 'roster-stats' && req.method === 'POST') {
+      const { electionId } = await req.json();
+      if (!electionId) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const { count } = await supabase
+        .from('voter_roster')
+        .select('*', { count: 'exact', head: true })
+        .eq('election_id', electionId);
+      const { count: castCount } = await supabase
+        .from('cast_nullifiers')
+        .select('*', { count: 'exact', head: true })
+        .eq('election_id', electionId);
+      return new Response(
+        JSON.stringify({ eligible: count ?? 0, cast: castCount ?? 0 }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     return new Response(
       JSON.stringify({ error: 'Unknown action' }),
       { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },

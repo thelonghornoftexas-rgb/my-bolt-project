@@ -242,7 +242,7 @@ export default function AdminDashboard({ onBack }: Props) {
                           </div>
                         </div>
                       ))}
-                    </div>
+                    </>
                   )}
                 </div>
               </div>

@@ -33,7 +33,8 @@ import {
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
-import { computeNullifier, generateBallotReceipt } from '@/lib/paillierVoting';
+import { computeNullifier } from '@/lib/paillierVoting';
+import { generateBallotReceipt } from '@/lib/ballotReceipt';
 import { validateRanking } from '@/lib/rcv';
 import { fetchElectionSettings, submitRankedBallot } from '@/lib/supabase';
 import { saveReceipt } from '@/lib/receiptHistory';
@@ -605,7 +606,7 @@ export default function App() {
           onSubmit={handleBallotSubmit}
           onRankedSubmit={handleRankedBallotSubmit}
           votingMode={votingMode}
-          onLogout={handleLogout}}
+          onLogout={handleLogout}
           voterInfo={{
             username: profile?.username ?? 'Voter',
             userId: session?.user.id ?? (voterId || 'session'),

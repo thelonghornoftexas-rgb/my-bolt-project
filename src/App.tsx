@@ -33,7 +33,9 @@ import {
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
-import { computeNullifier } from '@/lib/paillierVoting';
+import { computeNullifier, generateBallotReceipt } from '@/lib/paillierVoting';
+import { validateRanking } from '@/lib/rcv';
+import { fetchElectionSettings, submitRankedBallot } from '@/lib/supabase';
 import { saveReceipt } from '@/lib/receiptHistory';
 import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
 import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
@@ -79,6 +81,8 @@ function mapCandidates(rows: CandidateRow[]): Candidate[] {
   }));
 }
 
+const ELECTION_ID = 'student-council-2026';
+
 function generateCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
@@ -98,6 +102,7 @@ export default function App() {
   const [confirmationCode, setConfirmationCode] = useState('');
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidatesLoaded, setCandidatesLoaded] = useState(false);
+  const [votingMode, setVotingMode] = useState<'standard' | 'ranked_choice'>('standard');
 
   // Auth state
   const [session, setSession] = useState<Session | null>(null);
@@ -241,6 +246,10 @@ export default function App() {
       })
       .catch(() => setCandidatesLoaded(true));
 
+    fetchElectionSettings(ELECTION_ID)
+      .then(s => { if (s) setVotingMode(s.voting_mode); })
+      .catch(() => {});
+
     // Auth: restore session + listen for changes
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -304,7 +313,7 @@ export default function App() {
       // RASP: validate the ballot payload before submission
       rasp.start();
       const { valid, sanitized } = rasp.validatePayload(
-        { candidateId, electionId: 'student-council-2026', precinctId: 'HALL-1' },
+        { candidateId, electionId: ELECTION_ID, precinctId: 'HALL-1' },
         BallotSubmissionSchema,
       );
       if (!valid) {
@@ -314,16 +323,15 @@ export default function App() {
       }
       const safeCandidateId = (sanitized as { candidateId: string }).candidateId;
 
-      const electionId = 'student-council-2026';
       const voterSecretToken = (session?.user.id) ?? (voterId || 'anonymous');
       const voterSalt = ((session?.user.id) ?? voterId ?? 'salt').slice(0, 32);
 
       // Check if already voted via nullifier
-      const nullifier = await computeNullifier(voterSecretToken, electionId);
+      const nullifier = await computeNullifier(voterSecretToken, ELECTION_ID);
       const { data: existing } = await supabase
         .from('cast_nullifiers')
         .select('nullifier')
-        .eq('election_id', electionId)
+        .eq('election_id', ELECTION_ID)
         .eq('nullifier', nullifier)
         .maybeSingle();
       if (existing) {
@@ -337,7 +345,7 @@ export default function App() {
 
       // Submit the encrypted Paillier ballot with ZK proof
       const result = await submitEncryptedBallot({
-        electionId,
+        electionId: ELECTION_ID,
         pollId,
         candidates: candidates.map(c => ({ candidate_id: c.id })),
         selectedCandidateId: safeCandidateId,
@@ -364,6 +372,69 @@ export default function App() {
         { receiptHash: result.receiptHash, nullifier, verified: result.verified });
 
       setConfirmationCode(result.trackerCode);
+    } catch {
+      // Ballot cast failed — we still proceed so the flow isn't blocked.
+    }
+    navigate('sealed');
+    if (session) refreshProfile();
+  }
+
+  // Ranked-choice (RCV) submission: an anonymous ranking stored under the
+  // receipt hash only. Double-vote prevention reuses the existing nullifier
+  // registry exactly like standard ballots — no identity is linked to rankings.
+  async function handleRankedBallotSubmit(rankings: string[], onProgress?: (step: string, percent: number) => void) {
+    if (!session) {
+      navigate('login');
+      return;
+    }
+    try {
+      onProgress?.('Validating ranking', 10);
+      if (!validateRanking(rankings, candidates.map(c => c.id))) {
+        return;
+      }
+
+      onProgress?.('Computing anonymous receipt', 30);
+      const voterSecretToken = (session?.user.id) ?? (voterId || 'anonymous');
+      const nullifier = await computeNullifier(voterSecretToken, ELECTION_ID);
+
+      // Double-vote check via the existing nullifier registry
+      const { data: existing } = await supabase
+        .from('cast_nullifiers')
+        .select('nullifier')
+        .eq('election_id', ELECTION_ID)
+        .eq('nullifier', nullifier)
+        .maybeSingle();
+      if (existing) {
+        setSecurityFailureKey('identity');
+        setScreen('security-failure');
+        return;
+      }
+
+      onProgress?.('Sealing ranked ballot', 60);
+      const receipt = await generateBallotReceipt({
+        encryptedPayload: JSON.stringify(rankings),
+        nullifier,
+        timestamp: Date.now(),
+      });
+
+      onProgress?.('Recording anonymous ballot', 85);
+      const { error } = await submitRankedBallot({
+        electionId: ELECTION_ID,
+        receiptHash: receipt.receiptHash,
+        rankings,
+      });
+      if (error) throw new Error(error);
+
+      // Nullifier insert — same table and format as standard ballots
+      await supabase.from('cast_nullifiers').insert({ election_id: ELECTION_ID, nullifier });
+
+      saveReceipt(receipt.trackerCode);
+      await logAuditEvent('ballot_cast', session.user.id,
+        `Ranked ballot cast with receipt ${receipt.trackerCode}`,
+        { receiptHash: receipt.receiptHash, rankedChoice: true });
+
+      onProgress?.('Ballot sealed', 100);
+      setConfirmationCode(receipt.trackerCode);
     } catch {
       // Ballot cast failed — we still proceed so the flow isn't blocked.
     }
@@ -532,7 +603,9 @@ export default function App() {
         <VotingBallot
           candidates={candidatesLoaded ? candidates : []}
           onSubmit={handleBallotSubmit}
-          onLogout={handleLogout}
+          onRankedSubmit={handleRankedBallotSubmit}
+          votingMode={votingMode}
+          onLogout={handleLogout}}
           voterInfo={{
             username: profile?.username ?? 'Voter',
             userId: session?.user.id ?? (voterId || 'session'),

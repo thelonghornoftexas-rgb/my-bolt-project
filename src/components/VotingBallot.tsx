@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Loader2, Lock, ShieldCheck, KeyRound, FileCheck2 } from 'lucide-react';
+import { Loader2, Lock, ShieldCheck, KeyRound, FileCheck2, ChevronUp, ChevronDown } from 'lucide-react';
 import { PatrioticBackdrop, TricolorStripe, EagleSeal, WavingFlag } from '@/components/Patriotic';
 import { SecureVotingViewport, SecureViewportHandle } from '@/components/SecureVotingViewport';
 
@@ -162,7 +162,9 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             Cast Your Vote
           </h1>
           <p className="text-xs sm:text-sm max-w-md mx-auto" style={{ color: 'rgba(255,255,255,0.55)' }}>
-            Select one candidate below. Your selection is encrypted the moment it is made. You may review before sealing the ballot.
+            {isRanked
+              ? 'Rank the candidates in your order of preference: 1st choice at the top, then 2nd, 3rd, and so on. You can rank as many or as few as you like.'
+              : 'Select one candidate below. Your selection is encrypted the moment it is made. You may review before sealing the ballot.'}
           </p>
           <p className="font-cinzel text-[10px] sm:text-[11px] tracking-[0.2em] sm:tracking-[0.25em] mt-3" style={{ color: 'rgba(179,25,66,0.85)' }}>
             ONE SCHOOL · ONE VOTE · ONE VOICE
@@ -211,7 +213,88 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 backgroundImage: 'repeating-linear-gradient(90deg, transparent 0px, transparent 2px, rgba(255,255,255,0.12) 2px, rgba(255,255,255,0.12) 3px)',
               }}
             />
-            {candidates.map(c => {
+            {isRanked
+              ? candidates.slice().sort((a, b) => {
+                  const ia = ranking.indexOf(a.id);
+                  const ib = ranking.indexOf(b.id);
+                  if (ia === -1 && ib === -1) return 0;
+                  if (ia === -1) return 1;
+                  if (ib === -1) return -1;
+                  return ia - ib;
+                }).map((c, idx) => {
+                  const rankIdx = ranking.indexOf(c.id);
+                  const rank = rankIdx === -1 ? null : rankIdx + 1;
+                  return (
+                    <div
+                      key={c.id}
+                      className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center gap-3 sm:gap-4"
+                      style={{ background: rank !== null ? 'rgba(201,168,76,0.06)' : 'transparent', borderColor: 'rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+                    >
+                      {/* Rank badge or click-to-add */}
+                      <button
+                        onClick={() => toggleRank(c.id)}
+                        className="w-10 h-10 rounded-lg flex items-center justify-center font-cinzel font-bold flex-shrink-0 transition-all"
+                        style={{
+                          border: rank !== null ? '2px solid #c9a84c' : '2px dashed rgba(201,168,76,0.3)',
+                          background: rank !== null ? 'rgba(201,168,76,0.15)' : 'transparent',
+                          color: rank !== null ? '#c9a84c' : 'rgba(255,255,255,0.35)',
+                        }}
+                        aria-label={rank !== null ? `Remove ${c.name} from ranking` : `Add ${c.name} to ranking`}
+                      >
+                        {rank ?? '+'}
+                      </button>
+
+                      {/* Avatar */}
+                      <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center font-cinzel font-bold text-sm sm:text-lg"
+                        style={{
+                          border: '2px solid rgba(255,255,255,0.12)',
+                          background: c.partyColor,
+                          color: 'white',
+                        }}>
+                        {c.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                      </div>
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-cinzel font-semibold text-sm sm:text-base truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                          {c.name}
+                        </p>
+                        <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                          {c.party}
+                        </p>
+                      </div>
+
+                      {/* Up / down arrows */}
+                      <div className="flex flex-col gap-1 flex-shrink-0">
+                        <button
+                          onClick={() => moveUp(c.id)}
+                          disabled={rank === null || rank === 1}
+                          className="p-1.5 rounded transition-colors"
+                          style={{
+                            color: rank !== null && rank > 1 ? '#c9a84c' : 'rgba(255,255,255,0.15)',
+                            cursor: rank !== null && rank > 1 ? 'pointer' : 'default',
+                          }}
+                          aria-label={`Move ${c.name} up one preference`}
+                        >
+                          <ChevronUp size={18} />
+                        </button>
+                        <button
+                          onClick={() => moveDown(c.id)}
+                          disabled={rank === null || rankIdx === ranking.length - 1}
+                          className="p-1.5 rounded transition-colors"
+                          style={{
+                            color: rank !== null && rankIdx !== -1 && rankIdx < ranking.length - 1 ? '#c9a84c' : 'rgba(255,255,255,0.15)',
+                            cursor: rank !== null && rankIdx !== -1 && rankIdx < ranking.length - 1 ? 'pointer' : 'default',
+                          }}
+                          aria-label={`Move ${c.name} down one preference`}
+                        >
+                          <ChevronDown size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              : candidates.map(c => {
               const isSelected = selected === c.id;
               return (
                 <button
@@ -259,9 +342,9 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             style={{ borderTop: '1px solid rgba(201,168,76,0.15)' }}>
             <button
               onClick={handleSubmit}
-              disabled={!selected || submitting}
+              disabled={!canSubmit || submitting}
               className="btn-primary flex-1 flex items-center justify-center gap-2 text-sm sm:text-base"
-              style={{ opacity: selected && !submitting ? 1 : 0.4, cursor: selected && !submitting ? 'pointer' : 'not-allowed' }}>
+              style={{ opacity: canSubmit && !submitting ? 1 : 0.4, cursor: canSubmit && !submitting ? 'pointer' : 'not-allowed' }}>
               {submitting ? <><Loader2 size={15} className="animate-spin" /> SEALING BALLOT...</> : 'SEAL & SUBMIT BALLOT'}
             </button>
           </div>

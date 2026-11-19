@@ -1,10 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll, CheckCircle2, AlertTriangle, Lock, Unlock } from 'lucide-react';
 import {
   fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,
   fetchDecryptedTally, triggerTallyDecryption, fetchActivePollId,
+  fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout,
   type TallyRow, type CandidateRow,
 } from '@/lib/supabase';
+import { tabulateIRV } from '@/lib/rcv';
+import ElectionSetupPanel from '@/components/ElectionSetupPanel';
 import { verifyAuditChain, getAuditEntries, type AuditEntry } from '@/lib/auditLog';
 
 interface Props {
@@ -22,19 +25,35 @@ export default function AdminDashboard({ onBack }: Props) {
   const [decrypting, setDecrypting] = useState(false);
   const [decryptError, setDecryptError] = useState<string | null>(null);
   const [decrypted, setDecrypted] = useState(false);
+  const [rosterCount, setRosterCount] = useState(0);
+  const [rcvMode, setRcvMode] = useState(false);
+  const [rcv, setRcv] = useState<{ rounds: { round: number; counts: Record<string, number>; eliminated: string | null }[]; winner: string | null; totalBallots: number } | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [t, to, auditData] = await Promise.all([
+      const [t, to, auditData, settings, rankedCount] = await Promise.all([
         fetchLiveTally().catch(() => [] as TallyRow[]),
         fetchVoterTurnout().catch(() => ({ totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 })),
         fetchAuditLog(50).catch(() => [] as unknown[]),
+        fetchElectionSettings('student-council-2026').catch(() => null),
+        fetchRankedTurnout('student-council-2026').catch(() => 0),
       ]);
       setTally(t);
       setTurnout(to);
       setAuditEntries(auditData as unknown as AuditEntry[]);
+      setRcvMode(settings?.voting_mode === 'ranked_choice');
+      if (settings?.voting_mode === 'ranked_choice') {
+        // RCV: tabulate IRV over the public anonymous ledger for the live view
+        const ranked = await fetchRankedBallots('student-council-2026').catch(() => [] as { rankings: string[] }[]);
+        const candidateIds = candidatesRef.current.map(c => c.candidate_id);
+        const result = tabulateIRV(ranked.map((b: { rankings: string[] }) => b.rankings), candidateIds);
+        setRcv({ rounds: result.rounds, winner: result.winner, totalBallots: result.totalBallots });
+      } else {
+        setRcv(null);
+      }
+      setRosterCount(rankedCount > 0 ? rankedCount : to.totalVoted);
 
       // Verify audit chain integrity
       try {
@@ -48,6 +67,14 @@ export default function AdminDashboard({ onBack }: Props) {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const candidatesRef = useRef<CandidateRow[]>([]);
+
+  useEffect(() => {
+    fetchCandidates().then(rows => {
+      candidatesRef.current = rows;
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -121,6 +148,8 @@ export default function AdminDashboard({ onBack }: Props) {
           </div>
         ) : (
           <>
+            <ElectionSetupPanel rosterCount={rosterCount} onRefresh={refresh} />
+
             {/* Stats grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 mb-4 sm:mb-6">
               <StatCard
@@ -168,7 +197,56 @@ export default function AdminDashboard({ onBack }: Props) {
               </p>
             </div>
 
-            {/* Live tally */}
+            {/* Live tally / RCV rounds */}
+            {rcvMode && rcv ? (
+              <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
+                <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+                  <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+                    RANKED-CHOICE TABULATION (IRV)
+                  </p>
+                  <p className="text-[10px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                    {rcv.totalBallots.toLocaleString()} ranked ballots
+                  </p>
+                </div>
+                <div className="p-3 sm:p-4 space-y-4">
+                  {rcv.totalBallots === 0 ? (
+                    <p className="text-sm text-center py-4" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                      No ranked ballots yet
+                    </p>
+                  ) : (
+                    <>
+                      {rcv.winner && (
+                        <p className="text-xs font-cinzel tracking-wider" style={{ color: '#2ecc71' }}>
+                          MAJORITY WINNER: ROUND {rcv.rounds[rcv.rounds.length - 1]?.round}
+                        </p>
+                      )}
+                      {rcv.rounds.map(round => (
+                        <div key={round.round}>
+                          <p className="text-[10px] font-mono uppercase tracking-widest mb-1.5" style={{ color: 'rgba(201,168,76,0.7)' }}>
+                            Round {round.round}{round.eliminated ? ' — eliminated lowest, votes transfer' : ''}
+                          </p>
+                          <div className="space-y-1.5">
+                            {Object.entries(round.counts).sort((a, b) => b[1] - a[1]).map(([cid, count]) => {
+                              const name = candidatesRef.current.find(c => c.candidate_id === cid)?.candidate_name ?? cid.slice(0, 8);
+                              const pct = rcv.totalBallots > 0 ? (count / rcv.totalBallots) * 100 : 0;
+                              return (
+                                <div key={cid} className="flex items-center gap-2">
+                                  <span className="text-[11px] flex-1 truncate" style={{ color: cid === round.eliminated ? '#e05555' : 'rgba(255,255,255,0.7)' }}>
+                                    {name}{cid === round.eliminated ? ' (eliminated)' : ''}
+                                  </span>
+                                  <span className="font-mono text-[11px]" style={{ color: 'rgba(255,255,255,0.6)' }}>{count}</span>
+                                  <span className="text-[10px] w-10 text-right" style={{ color: 'rgba(255,255,255,0.35)' }}>{pct.toFixed(0)}%</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
             <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
               <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
                 <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
@@ -228,6 +306,7 @@ export default function AdminDashboard({ onBack }: Props) {
                 )}
               </div>
             </div>
+            )}
 
             {/* Homomorphic Tally Decryption (Admin Only) */}
             <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>

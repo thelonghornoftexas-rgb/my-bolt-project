@@ -21,6 +21,9 @@
 - `@/` path alias maps to `src/` for module imports.
 - Candidate Management section and its component file were removed; no remaining references, build passes cleanly.
 - Admin dashboard flow now goes directly from tally/decrypt to audit chain log.
+- Supabase is connected as the backend; all tables have row-level security enabled.
+- Database tables: election_settings, voter_roster, voter_reminders_sent, ballot_races, ranked_ballots, reminder_log.
+- A `vote-tally` function is deployed to Supabase.
 
 ## Open questions & assumptions
 
@@ -28,3 +31,4 @@
 - Open: exact election/voting domain (e.g., secure ballots, election administration) and end-user roles.
 - Open: source/format of provided 3D bull assets and how they integrate (e.g., Three.js, model loader).
 - Open: whether additional admin dashboard sections are planned beyond tally/decrypt and audit chain log.
+- Open: Supabase connection details (project URL, keys, client setup location) and whether a local env config is needed.

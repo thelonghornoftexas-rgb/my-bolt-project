@@ -3,7 +3,7 @@ import {
   ChevronRight, Vote, TrendingUp, ShieldCheck, BarChart3, Lock,
   Users, CheckCircle2, Clock, UserCircle, LogOut, Camera, Loader2,
   Settings as SettingsIcon, UsersRound, BookOpen, ArrowRight,
-  GraduationCap, Building2, Briefcase, Sparkles, FileCheck2,
+  GraduationCap, Building2, Briefcase, Landmark, Sparkles, FileCheck2,
   Fingerprint, KeyRound, Zap,
 } from 'lucide-react';
 import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
@@ -22,7 +22,7 @@ interface Props {
   onOpenProfile: (p: Profile) => void;
 }
 
-type OrgType = 'high-school' | 'college' | 'corporate';
+type OrgType = 'high-school' | 'college' | 'corporate' | 'national';
 
 const TEMPLATES: { id: OrgType; name: string; icon: React.ReactNode; examples: string[]; defaultMode: string; desc: string }[] = [
   {
@@ -48,6 +48,14 @@ const TEMPLATES: { id: OrgType; name: string; icon: React.ReactNode; examples: s
     examples: ['Board of Directors', 'HOA / Union Votes', 'Team Governance'],
     defaultMode: 'Single-choice',
     desc: 'Secure governance voting for boards, unions, and organizations.',
+  },
+  {
+    id: 'national',
+    name: 'National Election',
+    icon: <Landmark size={28} />,
+    examples: ['Presidential Race', 'Parliamentary / Congressional', 'Ballot Measures'],
+    defaultMode: 'Single-choice',
+    desc: 'Verified, tamper-evident elections for nationwide and federal races.',
   },
 ];
 
@@ -258,7 +266,7 @@ export default function CivicPulseHome({
               <span className="text-accent-500">Built for your community.</span>
             </h1>
             <p className="text-lg text-slate-600 max-w-xl mx-auto mb-8 leading-relaxed">
-              Run secure, anonymous, verifiable elections for high schools, colleges, and organizations — with end-to-end encryption and a public audit ledger.
+              Run secure, anonymous, verifiable elections for high schools, colleges, organizations, and national races — with end-to-end encryption and a public audit ledger.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button onClick={onBeginVoting}
@@ -297,7 +305,7 @@ export default function CivicPulseHome({
               <p className="text-slate-500">Sensible defaults are applied automatically — you can customize everything later.</p>
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {TEMPLATES.map(tpl => {
                 const isSelected = selectedTemplate === tpl.id;
                 return (

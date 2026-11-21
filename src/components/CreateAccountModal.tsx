@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { UserPlus, X, Lock, User, Smile, Flag, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint } from 'lucide-react';
-import { TricolorStripe, EagleSeal } from '@/components/Patriotic';
+import { UserPlus, X, Lock, User, Smile, Flag, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote } from 'lucide-react';
 import { signUp, signIn, lookupUserIdByUsername, type PartyOption } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
 import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
@@ -112,21 +111,20 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center px-4" style={{ animation: 'fade-in 0.2s ease' }}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={handleClose} />
+      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={handleClose} />
 
       <div
-        className="relative z-10 w-full max-w-md rounded-sm overflow-hidden us-panel"
+        className="relative z-10 w-full max-w-md rounded-2xl overflow-hidden bg-white shadow-2xl"
         style={{ animation: 'fade-in-up 0.35s cubic-bezier(0.175,0.885,0.32,1.275) both' }}
       >
-        <TricolorStripe />
+        {/* Top accent */}
+        <div className="h-1.5 w-full" style={{ background: 'linear-gradient(90deg, #0a3161 0%, #0066ff 100%)' }} />
 
         {/* Close button */}
         <button
           onClick={handleClose}
-          className="absolute top-3 right-3 z-20 w-8 h-8 rounded flex items-center justify-center transition-colors"
-          style={{ color: 'rgba(255,255,255,0.5)' }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#c9a84c'; e.currentTarget.style.background = 'rgba(201,168,76,0.1)'; }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.5)'; e.currentTarget.style.background = 'none'; }}
+          className="absolute top-4 right-4 z-20 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          aria-label="Close"
         >
           <X size={18} />
         </button>
@@ -134,81 +132,73 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
         <div className="p-7">
           {/* Header */}
           <div className="flex justify-center mb-4">
-            <EagleSeal size={56} />
+            <div className="w-14 h-14 rounded-2xl bg-primary-900 flex items-center justify-center shadow-lg shadow-primary-900/20">
+              <Vote size={26} className="text-white" />
+            </div>
           </div>
-          <p className="font-cinzel text-[10px] tracking-[0.3em] text-center mb-1" style={{ color: 'rgba(201,168,76,0.85)' }}>
-            STUDENT COUNCIL ELECTION AUTHORITY
+          <p className="text-[11px] uppercase tracking-[0.2em] text-center mb-1 font-semibold text-accent-600">
+            CivicPulse
           </p>
-          <h2 className="font-playfair font-bold text-center mb-1" style={{ fontSize: '1.6rem', color: 'white' }}>
+          <h2 className="font-bold text-center text-2xl text-primary-900 leading-tight">
             {mode === 'create' ? 'Create Your Account' : 'Welcome Back'}
           </h2>
-          <p className="text-xs text-center mb-6" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            {mode === 'create' ? 'Join your fellow students on CivicPulse.' : 'Sign in to your CivicPulse account.'}
+          <p className="text-sm text-center mb-6 mt-1.5 text-slate-500 leading-relaxed">
+            {mode === 'create' ? 'Join your fellow students and make your voice heard.' : 'Sign in to your CivicPulse account.'}
           </p>
 
           {/* Mode tabs */}
-          <div className="flex mb-6 rounded overflow-hidden" style={{ border: '1px solid rgba(201,168,76,0.25)' }}>
+          <div className="flex mb-6 rounded-xl bg-slate-100 p-1">
             <button
               onClick={() => { setMode('create'); setError(''); }}
-              className="flex-1 py-2.5 font-cinzel text-[11px] tracking-widest font-semibold transition-all"
-              style={{
-                background: mode === 'create' ? 'rgba(201,168,76,0.18)' : 'transparent',
-                color: mode === 'create' ? '#c9a84c' : 'rgba(255,255,255,0.5)',
-              }}
+              className={`flex-1 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
+                mode === 'create' ? 'bg-white text-primary-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              }`}
             >
-              <UserPlus size={13} className="inline mr-1.5 -mt-0.5" /> CREATE
+              <UserPlus size={13} className="inline mr-1.5 -mt-0.5" /> Create
             </button>
             <button
               onClick={() => { setMode('login'); setError(''); }}
-              className="flex-1 py-2.5 font-cinzel text-[11px] tracking-widest font-semibold transition-all"
-              style={{
-                background: mode === 'login' ? 'rgba(201,168,76,0.18)' : 'transparent',
-                color: mode === 'login' ? '#c9a84c' : 'rgba(255,255,255,0.5)',
-              }}
+              className={`flex-1 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
+                mode === 'login' ? 'bg-white text-primary-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+              }`}
             >
-              <LogIn size={13} className="inline mr-1.5 -mt-0.5" /> SIGN IN
+              <LogIn size={13} className="inline mr-1.5 -mt-0.5" /> Sign In
             </button>
           </div>
 
           {success ? (
             <div className="text-center py-8" style={{ animation: 'fade-in-up 0.3s ease' }}>
-              <CheckCircle2 size={48} className="mx-auto mb-4" style={{ color: '#2ecc71' }} />
-              <p className="font-cinzel text-sm font-semibold" style={{ color: 'white' }}>Account Created!</p>
-              <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>Welcome to CivicPulse, student.</p>
+              <CheckCircle2 size={48} className="mx-auto mb-4 text-success-500" />
+              <p className="text-base font-bold text-primary-900">Account Created!</p>
+              <p className="text-sm mt-2 text-slate-500">Welcome to CivicPulse, student.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Username */}
               <div>
-                <label className="font-cinzel text-[10px] tracking-widest block mb-1.5" style={{ color: 'rgba(201,168,76,0.8)' }}>
-                  <User size={10} className="inline mr-1 -mt-0.5" /> USERNAME
+                <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                  <User size={12} /> Username
                 </label>
                 <input
                   type="text"
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                   placeholder="Choose any username"
-                  className="w-full px-4 py-3 rounded text-sm outline-none transition-all"
-                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', color: 'white', fontFamily: 'Inter, sans-serif' }}
-                  onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.5)')}
-                  onBlur={e => (e.target.style.borderColor = 'rgba(255,255,255,0.12)')}
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                 />
               </div>
 
               {/* Password */}
               <div>
-                <label className="font-cinzel text-[10px] tracking-widest block mb-1.5" style={{ color: 'rgba(201,168,76,0.8)' }}>
-                  <Lock size={10} className="inline mr-1 -mt-0.5" /> PASSWORD
+                <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                  <Lock size={12} /> Password
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Choose any password (6+ chars)"
-                  className="w-full px-4 py-3 rounded text-sm outline-none transition-all"
-                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', color: 'white', fontFamily: 'Inter, sans-serif' }}
-                  onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.5)')}
-                  onBlur={e => (e.target.style.borderColor = 'rgba(255,255,255,0.12)')}
+                  placeholder="6+ characters"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                   onKeyDown={e => e.key === 'Enter' && handleSubmit()}
                 />
               </div>
@@ -216,18 +206,15 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
               {/* Nickname (create mode only) */}
               {mode === 'create' && (
                 <div style={{ animation: 'fade-in-up 0.25s ease' }}>
-                  <label className="font-cinzel text-[10px] tracking-widest block mb-1.5" style={{ color: 'rgba(201,168,76,0.8)' }}>
-                    <Smile size={10} className="inline mr-1 -mt-0.5" /> NICKNAME
+                  <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                    <Smile size={12} /> Nickname
                   </label>
                   <input
                     type="text"
                     value={nickname}
                     onChange={e => setNickname(e.target.value)}
                     placeholder="How others will see you"
-                    className="w-full px-4 py-3 rounded text-sm outline-none transition-all"
-                    style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', color: 'white', fontFamily: 'Inter, sans-serif' }}
-                    onFocus={e => (e.target.style.borderColor = 'rgba(201,168,76,0.5)')}
-                    onBlur={e => (e.target.style.borderColor = 'rgba(255,255,255,0.12)')}
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                   />
                 </div>
               )}
@@ -235,30 +222,33 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
               {/* Party affiliation (create mode only, optional) */}
               {mode === 'create' && (
                 <div style={{ animation: 'fade-in-up 0.3s ease' }}>
-                  <label className="font-cinzel text-[10px] tracking-widest block mb-2" style={{ color: 'rgba(201,168,76,0.8)' }}>
-                    <Flag size={10} className="inline mr-1 -mt-0.5" /> PARTY AFFILIATION <span style={{ color: 'rgba(255,255,255,0.35)' }}>(OPTIONAL)</span>
+                  <label className="text-xs font-semibold text-slate-600 block mb-2 flex items-center gap-1.5">
+                    <Flag size={12} /> Party Affiliation <span className="text-slate-400 font-normal">(optional)</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {PARTY_LIST.map(p => (
-                      <button
-                        key={p.value}
-                        onClick={() => setParty(party === p.value ? null : p.value)}
-                        className="py-2.5 rounded text-[11px] font-cinzel font-semibold tracking-wide transition-all"
-                        style={{
-                          background: party === p.value ? `${p.color}33` : 'rgba(255,255,255,0.04)',
-                          border: party === p.value ? `1.5px solid ${p.color}` : '1px solid rgba(255,255,255,0.1)',
-                          color: party === p.value ? p.color : 'rgba(255,255,255,0.6)',
-                        }}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
+                    {PARTY_LIST.map(p => {
+                      const active = party === p.value;
+                      return (
+                        <button
+                          key={p.value}
+                          onClick={() => setParty(active ? null : p.value)}
+                          className="py-2.5 rounded-xl text-[11px] font-semibold tracking-wide transition-all"
+                          style={{
+                            background: active ? `${p.color}14` : 'white',
+                            border: active ? `1.5px solid ${p.color}` : '1px solid #e2e8f0',
+                            color: active ? p.color : '#64748b',
+                            boxShadow: active ? 'none' : undefined,
+                          }}
+                        >
+                          {p.label}
+                        </button>
+                      );
+                    })}
                   </div>
                   {party && (
                     <button
                       onClick={() => setParty(null)}
-                      className="mt-2 text-[10px] font-mono uppercase tracking-wider transition-colors"
-                      style={{ color: 'rgba(255,255,255,0.4)' }}
+                      className="mt-2 text-[11px] font-medium text-slate-400 hover:text-slate-600 transition-colors"
                     >
                       Clear selection
                     </button>
@@ -267,39 +257,38 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
               )}
 
               {error && (
-                <p className="text-xs" style={{ color: '#e05555' }}>{error}</p>
+                <p className="text-xs text-error-600">{error}</p>
               )}
 
               <button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60"
+                className="cp-btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {loading ? (
-                  <><Loader2 size={14} className="animate-spin" /> PLEASE WAIT…</>
+                  <><Loader2 size={14} className="animate-spin" /> Please wait…</>
                 ) : mode === 'create' ? (
-                  <>CREATE ACCOUNT <ChevronRight size={14} /></>
+                  <>Create Account <ChevronRight size={14} /></>
                 ) : (
-                  <>SIGN IN <ChevronRight size={14} /></>
+                  <>Sign In <ChevronRight size={14} /></>
                 )}
               </button>
 
               {mode === 'login' && fingerprintAvailable && (
                 <div style={{ animation: 'fade-in-up 0.25s ease' }}>
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="flex-1 h-px" style={{ background: 'rgba(201,168,76,0.2)' }} />
-                    <span className="font-cinzel text-[10px] tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>OR</span>
-                    <span className="flex-1 h-px" style={{ background: 'rgba(201,168,76,0.2)' }} />
+                    <span className="flex-1 h-px bg-slate-200" />
+                    <span className="text-[10px] font-semibold tracking-widest text-slate-400">OR</span>
+                    <span className="flex-1 h-px bg-slate-200" />
                   </div>
                   <button
                     onClick={handleFingerprintSignIn}
                     disabled={loading}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded font-cinzel text-[11px] tracking-widest font-semibold transition-all disabled:opacity-60"
-                    style={{ border: '1px solid rgba(201,168,76,0.4)', color: '#c9a84c', background: 'rgba(201,168,76,0.08)' }}
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all disabled:opacity-60 border border-slate-200 text-primary-900 hover:border-accent-300 hover:bg-slate-50"
                   >
-                    <Fingerprint size={14} /> SIGN IN WITH FINGERPRINT
+                    <Fingerprint size={16} /> Sign in with Fingerprint
                   </button>
-                  <p className="text-[11px] text-center mt-2" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                  <p className="text-[11px] text-center mt-2 text-slate-400">
                     Optional. Enter your username first, then confirm with this device.
                   </p>
                 </div>

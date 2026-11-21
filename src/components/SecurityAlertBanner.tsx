@@ -152,7 +152,7 @@ export default function SecurityAlertBanner() {
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 onClick={handleSecureAccount}
-                className="rounded-md border border-error-500 bg-error-500 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-error-600"
+                className="rounded-md border border-error-500 bg-error-500 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-primary-900 hover:bg-error-600"
               >
                 Secure My Account Now
               </button>

@@ -107,7 +107,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
           </p>
           <h1
             className="font-playfair font-bold mb-3"
-            style={{ fontSize: '1.7rem', color: 'white' }}
+            style={{ fontSize: '1.7rem', color: '#102a43' }}
           >
             Voting Halted
           </h1>
@@ -130,7 +130,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
           </div>
 
           {/* Reason */}
-          <p className="text-sm mb-6 leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
+          <p className="text-sm mb-6 leading-relaxed" style={{ color: '#627d98' }}>
             {displayReason}
           </p>
 
@@ -164,7 +164,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
             style={{
               background: 'linear-gradient(135deg, #8a1233 0%, #b31942 50%, #8a1233 100%)',
               border: '2px solid rgba(255,255,255,0.15)',
-              color: 'white',
+              color: '#102a43',
               boxShadow: '0 8px 32px rgba(179,25,66,0.4), inset 0 1px 0 rgba(255,255,255,0.15)',
               cursor: 'pointer',
               position: 'relative',

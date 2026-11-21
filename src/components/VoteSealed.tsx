@@ -48,7 +48,7 @@ export default function VoteSealed({ candidateName, receiptCode, onProceed }: Pr
               opacity: phase === 'sealing' ? 0.5 : 1,
             }}
           >
-            <CheckCircle2 size={40} className={phase === 'sealed' ? 'text-white' : 'text-slate-300'} />
+            <CheckCircle2 size={40} className={phase === 'sealed' ? 'text-primary-900' : 'text-slate-300'} />
           </div>
 
           <p className="text-xs font-semibold text-accent-600 uppercase tracking-wider mb-2"

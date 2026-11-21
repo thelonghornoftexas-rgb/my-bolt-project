@@ -24,16 +24,16 @@ interface Props {
 /* ── Capitol Dispatch palette ──────────────────────────── */
 const CD_BG = '#f8fafc';
 const CD_BG_GRAD = 'linear-gradient(180deg, #ffffff 0%, #f0f4f8 50%, #e6f0ff 100%)';
-const CD_PANEL = '#101a2e';
-const CD_PANEL_LIGHT = '#15213a';
-const CD_BORDER = 'rgba(15,23,42,0.06)';
+const CD_PANEL = '#ffffff';
+const CD_PANEL_LIGHT = '#f1f5f9';
+const CD_BORDER = 'rgba(15,23,42,0.08)';
 const CD_BORDER_GLOW = 'rgba(0,102,255,0.25)';
-const CD_TEXT = '#f0f4ff';
-const CD_TEXT_DIM = 'rgba(255,255,255,0.5)';
+const CD_TEXT = '#102a43';
+const CD_TEXT_DIM = '#627d98';
 const CD_GOLD = '#0066ff';
-const CD_GOLD_LIGHT = '#e8c97a';
+const CD_GOLD_LIGHT = '#0052cc';
 const CD_RED = '#b31942';
-const CD_BLUE = '#0a0a0e';
+const CD_BLUE = '#102a43';
 const CD_BLUE_LIGHT = '#e6f0ff';
 const CD_CYAN = '#38bdf8';
 const CD_GREEN = '#34d399';
@@ -55,7 +55,7 @@ const CLEARANCE_COLORS: Record<string, string> = {
   'Public Trust': CD_GREEN,
   'Confidential': CD_CYAN,
   'Secret': CD_GOLD,
-  'Top Secret': '#f87171',
+  'Top Secret': '#cc3300',
 };
 
 type Tab = 'directory' | 'requests' | 'comms';
@@ -250,7 +250,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
       {/* Tricolor accent line */}
       <div className="flex h-1">
         <div className="flex-1" style={{ background: CD_RED }} />
-        <div className="flex-1" style={{ background: '#f5f0df' }} />
+        <div className="flex-1" style={{ background: '#102a43' }} />
         <div className="flex-1" style={{ background: CD_BLUE }} />
       </div>
 
@@ -274,7 +274,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
           </div>
           {unreadCount > 0 && (
             <span className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
-              style={{ background: 'rgba(179,25,66,0.18)', color: '#ffb2c4', fontFamily: MONO, border: '1px solid rgba(179,25,66,0.3)' }}>
+              style={{ background: 'rgba(179,25,66,0.18)', color: '#cc3300', fontFamily: MONO, border: '1px solid rgba(179,25,66,0.3)' }}>
               <Bell size={10} /> {unreadCount}
             </span>
           )}
@@ -283,7 +283,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
 
       {/* Title block */}
       <div className="relative px-4 sm:px-5 py-6 overflow-hidden flex items-center gap-4"
-        style={{ background: 'linear-gradient(135deg, #0c0c12 0%, #060608 60%, #0a0610 100%)', borderBottom: `1px solid ${CD_BORDER}` }}>
+        style={{ background: 'linear-gradient(135deg, #e6f0ff 0%, #f8fafc 60%, #f0f4f8 100%)', borderBottom: `1px solid ${CD_BORDER}` }}>
         {/* Eagle crest */}
         <div className="flex-shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center relative"
           style={{ background: 'rgba(0,102,255,0.06)', border: `1px solid ${CD_BORDER_GLOW}` }}>
@@ -339,7 +339,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
       {actionError && (
         <div className="fixed top-0 left-0 right-0 z-[70] flex justify-center px-4 pt-3 pointer-events-auto">
           <div className="w-full max-w-sm flex items-center gap-3 px-4 py-3 rounded-2xl" style={{ background: CD_PANEL, border: '1px solid rgba(179,25,66,0.4)', boxShadow: '0 8px 24px rgba(0,0,0,0.3)' }}>
-            <AlertCircle size={16} style={{ color: '#f87171', flexShrink: 0 }} />
+            <AlertCircle size={16} style={{ color: '#cc3300', flexShrink: 0 }} />
             <p className="flex-1 text-xs font-medium" style={{ color: CD_TEXT }}>{actionError}</p>
             <button onClick={() => setActionError(null)} className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center" style={{ color: CD_TEXT_DIM }}>
               <X size={14} />
@@ -474,7 +474,7 @@ function CDTab({ active, onClick, label, badge, alert }: {
         <span className="min-w-[18px] h-[18px] px-1.5 text-[9px] font-bold flex items-center justify-center rounded-full"
           style={{
             background: alert ? 'rgba(179,25,66,0.25)' : active ? 'rgba(0,102,255,0.18)' : 'rgba(15,23,42,0.10)',
-            color: alert ? '#ffb2c4' : active ? CD_GOLD_LIGHT : CD_TEXT_DIM,
+            color: alert ? '#cc3300' : active ? CD_GOLD_LIGHT : CD_TEXT_DIM,
             fontFamily: MONO,
             border: `1px solid ${alert ? 'rgba(179,25,66,0.4)' : 'transparent'}`,
           }}>
@@ -711,7 +711,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
               )}
               {profile.has_voted && (
                 <span className="flex items-center gap-1 text-[8px] font-medium px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.25)', color: '#ffb2c4', fontFamily: MONO }}>
+                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.25)', color: '#cc3300', fontFamily: MONO }}>
                   <VoteIcon size={8} /> VOTED
                 </span>
               )}
@@ -825,7 +825,7 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
                     </button>
                     <button onClick={() => onRespond(req.id, 'declined')} disabled={actionLoading === req.id}
                       className="w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-50"
-                      style={{ background: 'rgba(179,25,66,0.08)', border: '1px solid rgba(179,25,66,0.25)', color: '#ffb2c4' }}>
+                      style={{ background: 'rgba(179,25,66,0.08)', border: '1px solid rgba(179,25,66,0.25)', color: '#cc3300' }}>
                       <X size={16} />
                     </button>
                   </div>
@@ -864,14 +864,14 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(145deg, #0c0c12 0%, #060608 58%, #0a0610 100%)', border: '1px solid rgba(0,102,255,0.25)', boxShadow: '0 18px 50px rgba(0,0,0,0.5)' }}>
+    <div className="relative overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(145deg, #ffffff 0%, #f0f4f8 58%, #e6f0ff 100%)', border: '1px solid rgba(0,102,255,0.25)', boxShadow: '0 18px 50px rgba(0,0,0,0.5)' }}>
       <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #b31942 0 33%, #f5f0df 33% 66%, #1a1a22 66%)' }} />
       <div className="px-4 sm:px-6 pt-6 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: CD_GOLD, fontFamily: MONO }}>THE CAPITOL DISPATCH</p>
             <h2 className="mt-1 text-2xl font-semibold" style={{ color: '#ffffff', fontFamily: SERIF }}>Messages</h2>
-            <p className="mt-1 text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>Private conversations across the citizen network.</p>
+            <p className="mt-1 text-[11px]" style={{ color: '#627d98' }}>Private conversations across the citizen network.</p>
           </div>
           <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(179,25,66,0.16)', border: '1px solid rgba(0,102,255,0.4)' }}>
             <MessageCircle size={19} style={{ color: CD_GOLD }} />
@@ -885,7 +885,7 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
       </div>
 
       <div className="flex items-center gap-2 px-4 sm:px-6 pb-4">
-        <span className="rounded-full px-3 py-1.5 text-[10px] font-bold" style={{ background: 'rgba(179,25,66,0.2)', color: '#ffb2c4', fontFamily: MONO }}>ALL MESSAGES</span>
+        <span className="rounded-full px-3 py-1.5 text-[10px] font-bold" style={{ background: 'rgba(179,25,66,0.2)', color: '#cc3300', fontFamily: MONO }}>ALL MESSAGES</span>
         <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.45)', fontFamily: MONO }}>{visibleConnections.length} SECURE THREAD{visibleConnections.length === 1 ? '' : 'S'}</span>
       </div>
 

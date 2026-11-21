@@ -23,16 +23,16 @@ interface Props {
 /* ── Capitol Dispatch palette ──────────────────────────── */
 const CD_BG = '#f8fafc';
 const CD_BG_GRAD = 'linear-gradient(180deg, #ffffff 0%, #f0f4f8 50%, #e6f0ff 100%)';
-const CD_PANEL = '#101a2e';
-const CD_PANEL_LIGHT = '#15213a';
-const CD_BORDER = 'rgba(15,23,42,0.06)';
+const CD_PANEL = '#ffffff';
+const CD_PANEL_LIGHT = '#f1f5f9';
+const CD_BORDER = 'rgba(15,23,42,0.08)';
 const CD_BORDER_GLOW = 'rgba(0,102,255,0.25)';
-const CD_TEXT = '#f0f4ff';
-const CD_TEXT_DIM = 'rgba(255,255,255,0.5)';
+const CD_TEXT = '#102a43';
+const CD_TEXT_DIM = '#627d98';
 const CD_GOLD = '#0066ff';
-const CD_GOLD_LIGHT = '#e8c97a';
+const CD_GOLD_LIGHT = '#0052cc';
 const CD_RED = '#b31942';
-const CD_BLUE = '#0a0a0e';
+const CD_BLUE = '#102a43';
 const CD_BLUE_LIGHT = '#e6f0ff';
 const CD_CYAN = '#38bdf8';
 const CD_GREEN = '#34d399';
@@ -45,7 +45,7 @@ const CLEARANCE_COLORS: Record<string, string> = {
   'Public Trust': CD_GREEN,
   'Confidential': CD_CYAN,
   'Secret': CD_GOLD,
-  'Top Secret': '#f87171',
+  'Top Secret': '#cc3300',
 };
 
 function timeFmt(iso: string): string {
@@ -215,7 +215,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
       {/* Tricolor accent line */}
       <div className="relative z-10 flex h-1 flex-shrink-0">
         <div className="flex-1" style={{ background: CD_RED }} />
-        <div className="flex-1" style={{ background: '#f5f0df' }} />
+        <div className="flex-1" style={{ background: '#102a43' }} />
         <div className="flex-1" style={{ background: CD_BLUE }} />
       </div>
 
@@ -427,7 +427,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
         <div className="fixed top-0 left-0 right-0 z-[70] flex justify-center px-4 pt-3">
           <div className="w-full max-w-sm flex items-center gap-3 px-4 py-3 rounded-2xl pointer-events-auto"
             style={{ background: CD_PANEL, border: `1px solid #f8717140`, boxShadow: '0 8px 24px rgba(0,0,0,0.3)' }}>
-            <AlertCircle size={16} style={{ color: '#f87171', flexShrink: 0 }} />
+            <AlertCircle size={16} style={{ color: '#cc3300', flexShrink: 0 }} />
             <p className="flex-1 text-xs font-medium" style={{ color: CD_TEXT }}>{attachError}</p>
             <button onClick={() => setAttachError(null)} className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center" style={{ color: CD_TEXT_DIM }}>
               <X size={14} />

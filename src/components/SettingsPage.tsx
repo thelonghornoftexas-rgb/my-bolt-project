@@ -22,11 +22,11 @@ const US = {
   blueLight: '#134a8f',
   white: '#ffffff',
   gold: '#0066ff',
-  goldLight: '#e8c97a',
+  goldLight: '#0052cc',
   green: '#00aa7a',
   cyan: '#38bdf8',
-  text: 'rgba(255,255,255,0.65)',
-  textDim: 'rgba(255,255,255,0.4)',
+  text: '#334e68',
+  textDim: '#829ab1',
   border: 'rgba(0,102,255,0.2)',
 };
 
@@ -184,14 +184,14 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
         <header
           className="relative flex items-center justify-between px-4 sm:px-5 py-3 sticky top-0 z-30"
           style={{
-            background: 'rgba(0,0,0,0.88)',
+            background: 'rgba(255,255,255,0.9)',
             backdropFilter: 'blur(12px)',
             borderBottom: `1px solid ${US.border}`,
           }}
         >
           <button onClick={onBack}
             className="flex items-center gap-2 rounded-full px-3 py-1.5 transition-colors hover:bg-white/[0.06]"
-            style={{ color: US.white }}>
+            style={{ color: '#102a43' }}>
             <ArrowLeft size={18} style={{ color: US.gold }} />
             <span className="text-xs font-medium" style={{ fontFamily: INTER }}>Back</span>
           </button>
@@ -220,7 +220,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
             <span className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: US.gold, fontFamily: CINZEL }}>
               STUDENT VOTER PROFILE
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: US.white, fontFamily: PLAYFAIR }}>
+            <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>
               Settings
             </h1>
             <p className="text-[10px] mt-1" style={{ color: US.textDim, fontFamily: CINZEL }}>
@@ -255,7 +255,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                       style={{ width: 56, height: 56, border: '2px solid rgba(0,102,255,0.4)', padding: 2 }} />
                   ) : (
                     <div className="flex items-center justify-center font-bold text-lg rounded-full"
-                      style={{ width: 56, height: 56, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.4)', color: US.white, fontFamily: CINZEL }}>
+                      style={{ width: 56, height: 56, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.4)', color: '#ffffff', fontFamily: CINZEL }}>
                       {displayName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
@@ -263,7 +263,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     onClick={() => fileInputRef.current?.click()}
                     disabled={avatarUploading}
                     className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center transition-opacity disabled:opacity-50"
-                    style={{ background: '#0a0a0e', border: '1px solid rgba(0,102,255,0.4)' }}
+                    style={{ background: '#ffffff', border: '1.5px solid #e2e8f0', boxShadow: '0 2px 8px rgba(15,23,42,0.15)' }}
                     title="Upload photo"
                     aria-label="Upload photo">
                     {avatarUploading ? <Loader2 size={13} className="animate-spin" style={{ color: US.gold }} /> : <Camera size={13} style={{ color: US.gold }} />}
@@ -276,9 +276,9 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <input type="text" value={draft.full_legal_name} onChange={e => setDraft({ ...draft, full_legal_name: e.target.value })}
                       placeholder="Full legal name"
                       className="w-full px-3 py-2 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
+                      style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} />
                   ) : (
-                    <p className="text-base font-bold truncate" style={{ color: US.white, fontFamily: PLAYFAIR }}>{displayName}</p>
+                    <p className="text-base font-bold truncate" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>{displayName}</p>
                   )}
                   <p className="text-xs mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>@{profile.username}</p>
                   {!editingAccount && <p className="text-[11px] mt-1.5" style={{ color: US.textDim, fontFamily: INTER }}>Registered {joinDate}</p>}
@@ -311,7 +311,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <label className="block text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: US.textDim, fontFamily: CINZEL }}>Agency / Department</label>
                     <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
+                      style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
                       <option value="">— Select agency —</option>
                       {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
                     </select>
@@ -320,7 +320,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <label className="block text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: US.textDim, fontFamily: CINZEL }}>Clearance Level</label>
                     <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
+                      style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
                       <option value="">— Select level —</option>
                       {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                     </select>
@@ -330,11 +330,11 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={2}
                       placeholder="Short bio (optional, max 280 chars)"
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none resize-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
+                      style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} />
                     <div className="text-right mt-1"><span className="text-[10px]" style={{ color: US.textDim, fontFamily: CINZEL }}>{draft.bio.length}/280</span></div>
                   </div>
 
-                  {accountError && <p className="text-xs" style={{ color: '#f87171' }}>{accountError}</p>}
+                  {accountError && <p className="text-xs" style={{ color: '#cc3300' }}>{accountError}</p>}
 
                   <div className="flex items-center gap-2">
                     <button onClick={handleSaveAccount} disabled={savingAccount}
@@ -414,11 +414,11 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
             <div className="p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs" style={{ color: US.textDim, fontFamily: CINZEL }}>LAST SIGN-IN</span>
-                <span className="text-xs" style={{ color: US.white, fontFamily: INTER }}>{sessionInfo.lastSignIn || '—'}</span>
+                <span className="text-xs" style={{ color: '#102a43', fontFamily: INTER }}>{sessionInfo.lastSignIn || '—'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs" style={{ color: US.textDim, fontFamily: CINZEL }}>SESSION EXPIRES</span>
-                <span className="text-xs" style={{ color: US.white, fontFamily: INTER }}>{sessionInfo.expiresAt || '—'}</span>
+                <span className="text-xs" style={{ color: '#102a43', fontFamily: INTER }}>{sessionInfo.expiresAt || '—'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs" style={{ color: US.textDim, fontFamily: CINZEL }}>RECORD ID</span>
@@ -430,8 +430,8 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
           {/* Sign Out */}
           <div className="rounded-lg mb-5 overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(12,12,16,0.9) 0%, rgba(6,6,8,0.8) 100%)', border: '1px solid rgba(179,25,66,0.3)' }}>
             <div className="px-5 py-3 flex items-center gap-2" style={{ background: 'rgba(179,25,66,0.08)', borderBottom: '1px solid rgba(179,25,66,0.2)' }}>
-              <AlertCircle size={14} style={{ color: '#f87171' }} />
-              <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#f87171', fontFamily: CINZEL }}>
+              <AlertCircle size={14} style={{ color: '#cc3300' }} />
+              <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#cc3300', fontFamily: CINZEL }}>
                 Sign Out
               </span>
             </div>
@@ -439,18 +439,18 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
               {!confirmSignOut ? (
                 <button onClick={() => setConfirmSignOut(true)}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition-opacity w-full sm:w-auto justify-center"
-                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.4)', color: '#ffb2c4', fontFamily: CINZEL }}>
+                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.4)', color: '#cc3300', fontFamily: CINZEL }}>
                   <LogOut size={15} /> Sign Out
                 </button>
               ) : (
                 <div>
-                  <p className="text-sm mb-4" style={{ color: US.white, fontFamily: INTER }}>
+                  <p className="text-sm mb-4" style={{ color: '#102a43', fontFamily: INTER }}>
                     Are you sure you want to sign out? You will need to sign back in to cast or view ballots.
                   </p>
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <button onClick={handleSignOut} disabled={loadingSignOut}
                       className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider transition-opacity disabled:opacity-50"
-                      style={{ background: 'rgba(179,25,66,0.15)', border: '1px solid rgba(179,25,66,0.5)', color: '#ffb2c4', fontFamily: CINZEL }}>
+                      style={{ background: 'rgba(179,25,66,0.15)', border: '1px solid rgba(179,25,66,0.5)', color: '#cc3300', fontFamily: CINZEL }}>
                       {loadingSignOut ? <Loader2 size={15} className="animate-spin" /> : <><Check size={15} /> Yes, Sign Out</>}
                     </button>
                     <button onClick={() => setConfirmSignOut(false)}
@@ -491,7 +491,7 @@ function EditField({ label, value, onChange, placeholder }: {
       </label>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
+        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} />
     </div>
   );
 }
@@ -522,7 +522,7 @@ function MandatoryRow({ icon, label, description }: {
         <span style={{ color: US.green }}>{icon}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold" style={{ color: US.white, fontFamily: INTER }}>{label}</p>
+        <p className="text-sm font-semibold" style={{ color: '#102a43', fontFamily: INTER }}>{label}</p>
         <p className="text-[11px] mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>{description}</p>
       </div>
       <span className="flex-shrink-0 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"
@@ -543,7 +543,7 @@ function ToggleRow({ icon, label, description, checked, onChange, isLast }: {
         <span style={{ color: US.gold }}>{icon}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold" style={{ color: US.white, fontFamily: INTER }}>{label}</p>
+        <p className="text-sm font-semibold" style={{ color: '#102a43', fontFamily: INTER }}>{label}</p>
         <p className="text-[11px] mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>{description}</p>
       </div>
       <Toggle checked={checked} onChange={onChange} />
@@ -594,7 +594,7 @@ function InfoRow({ icon, label, value, status, statusColor, isLast }: {
             <span style={{ color: US.cyan }}>{icon}</span>
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold" style={{ color: US.white, fontFamily: INTER }}>{label}</p>
+            <p className="text-sm font-semibold" style={{ color: '#102a43', fontFamily: INTER }}>{label}</p>
             <p className="text-[11px] mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>{value}</p>
           </div>
         </div>

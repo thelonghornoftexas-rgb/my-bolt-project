@@ -361,7 +361,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
           className="absolute inset-0 z-[60] flex flex-col items-center justify-center"
           style={{
             backdropFilter: 'blur(24px)',
-            background: 'rgba(0,0,0,0.88)',
+            background: 'rgba(255,255,255,0.9)',
           }}
         >
           {faceBlockReason === 'multi' ? (
@@ -371,7 +371,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
                 VOTING BLOCKED
               </p>
               <p className="text-xs mt-3 text-center px-6 leading-relaxed"
-                 style={{ color: 'rgba(255,255,255,0.7)' }}>
+                 style={{ color: '#334e68' }}>
                 Multiple faces detected in camera. Only one voter is allowed.
                 <br />
                 The ballot is locked until you are alone.
@@ -384,7 +384,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
                 VOTING BLOCKED
               </p>
               <p className="text-xs mt-3 text-center px-6 leading-relaxed"
-                 style={{ color: 'rgba(255,255,255,0.7)' }}>
+                 style={{ color: '#334e68' }}>
                 Your face must be visible in the camera to vote.
                 <br />
                 Look at the screen so the camera can see you.
@@ -404,7 +404,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
           }}
         >
           <span className="w-2 h-2 rounded-full animate-pulse bg-white" />
-          <p className="font-cinzel text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest text-white text-center truncate">
+          <p className="font-cinzel text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest text-primary-900 text-center truncate">
             {recordingRisk
               ? 'RECORDING DETECTED — BALLOT WATERMARKED WITH YOUR ID'
               : sensorWarning

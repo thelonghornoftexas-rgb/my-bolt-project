@@ -35,7 +35,7 @@ export function StarField({ count = 60, className = '' }: { count?: number; clas
             top: `${s.y}%`,
             width: s.size,
             height: s.size,
-            background: s.id % 6 === 0 ? US.goldLight : 'white',
+            background: s.id % 6 === 0 ? US.goldLight : '#627d98',
             opacity: 0.45,
             animation: `twinkle ${s.dur}s ease ${s.delay}s infinite`,
           }}
@@ -45,7 +45,7 @@ export function StarField({ count = 60, className = '' }: { count?: number; clas
   );
 }
 
-/* ── Patriotic backdrop (gradient + stars + faint stripes) ── */
+/* ── Patriotic backdrop (light wash + faint stars) ── */
 export function PatrioticBackdrop({ stars = 60 }: { stars?: number }) {
   return (
     <>
@@ -53,7 +53,7 @@ export function PatrioticBackdrop({ stars = 60 }: { stars?: number }) {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 0%, #0a0a0e 0%, #060608 30%, #030305 60%, #000000 100%)',
+            'radial-gradient(ellipse at 50% 0%, #ffffff 0%, #f0f4f8 40%, #e6f0ff 100%)',
         }}
       />
       <StarField count={stars} />
@@ -68,7 +68,7 @@ export function PatrioticBackdrop({ stars = 60 }: { stars?: number }) {
   );
 }
 
-/* ── Flag photo backdrop (real flag photo + dark vignette + stars) ── */
+/* ── Flag photo backdrop (soft light wash, blue tint) ── */
 export function FlagPhotoBackdrop({ stars = 40 }: { stars?: number }) {
   return (
     <>
@@ -76,13 +76,13 @@ export function FlagPhotoBackdrop({ stars = 40 }: { stars?: number }) {
         src="https://images.pexels.com/photos/15084216/pexels-photo-15084216.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
         alt="American flag"
         className="absolute inset-0 w-full h-full object-cover"
-        style={{ opacity: 0.32 }}
+        style={{ opacity: 0.1 }}
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 45%, rgba(10,10,14,0.55) 0%, rgba(6,6,8,0.78) 50%, rgba(0,0,0,0.94) 100%)',
+            'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.94) 0%, rgba(240,244,248,0.96) 50%, rgba(230,240,255,0.98) 100%)',
         }}
       />
       <StarField count={stars} />

@@ -214,7 +214,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2"
                   style={{ background: 'rgba(0,0,0,0.8)' }}>
                   <ShieldAlert size={14} color="#cc3300" />
-                  <span className="text-[8px] text-center" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                  <span className="text-[8px] text-center" style={{ color: '#627d98' }}>
                     {modelError}
                   </span>
                 </div>
@@ -236,7 +236,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
                   <p className="font-cinzel text-[8px] tracking-wider font-bold mb-0.5" style={{ color: '#cc3300' }}>
                     DEVICE DETECTED
                   </p>
-                  <p className="text-[9px]" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                  <p className="text-[9px]" style={{ color: '#334e68' }}>
                     {detectedDevices.join(', ').toUpperCase()} detected in the camera view.
                   </p>
                   <p className="text-[8px] mt-0.5" style={{ color: 'rgba(224,85,85,0.6)' }}>

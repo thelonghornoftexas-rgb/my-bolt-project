@@ -128,7 +128,7 @@ export default function VoteReceipt({ onBack }: Props) {
           <button
             onClick={() => verifyCode(code)}
             disabled={!code.trim() || state === 'checking'}
-            className="px-5 rounded-xl flex items-center justify-center transition-all bg-accent-500 text-white hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-5 rounded-xl flex items-center justify-center transition-all bg-accent-500 text-primary-900 hover:bg-accent-600 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {state === 'checking' ? <Loader2 size={20} className="animate-spin" /> : <Search size={20} />}
           </button>
@@ -157,7 +157,7 @@ export default function VoteReceipt({ onBack }: Props) {
                   {copied ? <><CheckCircle2 size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
                 </button>
               </div>
-              <button className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-success-500 text-white text-sm font-semibold hover:bg-success-600 transition-all">
+              <button className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-success-500 text-primary-900 text-sm font-semibold hover:bg-success-600 transition-all">
                 <ExternalLink size={14} /> Verify on Public Ledger
               </button>
             </div>

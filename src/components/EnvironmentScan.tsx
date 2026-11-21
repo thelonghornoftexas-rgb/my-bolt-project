@@ -673,7 +673,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3"
                 style={{ background: 'rgba(0,0,0,0.7)' }}>
                 <ScanFace size={32} style={{ color: 'rgba(153,194,255,0.7)' }} />
-                <p className="text-xs px-6 text-center" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                <p className="text-xs px-6 text-center" style={{ color: '#627d98' }}>
                   Camera will activate automatically. Allow camera permission when prompted.
                 </p>
               </div>
@@ -730,10 +730,10 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <div className="absolute inset-x-2 bottom-12 p-3 rounded-lg text-xs space-y-1.5"
                 style={{ background: 'rgba(0,0,0,0.9)', border: '1px solid rgba(102,163,255,0.4)', animation: 'fade-in-up 0.2s ease' }}>
                 <p style={{ color: '#66a3ff', fontWeight: 600 }}>Camera Tips</p>
-                <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Look directly into the camera so your face is visible</p>
-                <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Ensure good lighting — avoid backlight from windows</p>
-                <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Make sure no one else is visible in the camera</p>
-                <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Hold still while the AI scans</p>
+                <p style={{ color: '#334e68' }}>• Look directly into the camera so your face is visible</p>
+                <p style={{ color: '#334e68' }}>• Ensure good lighting — avoid backlight from windows</p>
+                <p style={{ color: '#334e68' }}>• Make sure no one else is visible in the camera</p>
+                <p style={{ color: '#334e68' }}>• Hold still while the AI scans</p>
                 <button onClick={() => setShowCameraHelp(false)}
                   className="mt-1 text-[10px]" style={{ color: 'rgba(153,194,255,0.8)' }}>
                   DISMISS

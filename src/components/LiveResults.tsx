@@ -65,7 +65,7 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
           )}
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-primary-900 flex items-center justify-center flex-shrink-0">
-              <Vote size={16} className="text-white" />
+              <Vote size={16} className="text-primary-900" />
             </div>
             <div className="min-w-0">
               <p className="font-bold text-base text-primary-900 leading-none">Live Results</p>

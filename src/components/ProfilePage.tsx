@@ -23,11 +23,11 @@ const US = {
   blueLight: '#134a8f',
   white: '#ffffff',
   gold: '#0066ff',
-  goldLight: '#e8c97a',
+  goldLight: '#0052cc',
   green: '#00aa7a',
   cyan: '#38bdf8',
-  text: 'rgba(255,255,255,0.65)',
-  textDim: 'rgba(255,255,255,0.4)',
+  text: '#334e68',
+  textDim: '#829ab1',
   border: 'rgba(0,102,255,0.2)',
 };
 
@@ -46,7 +46,7 @@ const CLEARANCE_COLORS: Record<string, string> = {
   'Public Trust': US.green,
   'Confidential': US.cyan,
   'Secret': US.gold,
-  'Top Secret': '#f87171',
+  'Top Secret': '#cc3300',
 };
 
 function generateFingerprint(): string {
@@ -195,11 +195,11 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
         {/* ── Header ─────────────────────────────────────── */}
         <header
           className="relative flex items-center justify-between px-4 sm:px-5 py-3 sticky top-0 z-30"
-          style={{ background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${US.border}` }}
+          style={{ background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${US.border}` }}
         >
           <button onClick={onBack}
             className="flex items-center gap-2 rounded-full px-3 py-1.5 transition-colors hover:bg-white/[0.06]"
-            style={{ color: US.white }}>
+            style={{ color: '#102a43' }}>
             <ArrowLeft size={18} style={{ color: US.gold }} />
             <span className="text-xs font-medium" style={{ fontFamily: INTER }}>Back</span>
           </button>
@@ -215,7 +215,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
         <div className="relative overflow-hidden" style={{ borderBottom: `1px solid ${US.border}` }}>
           {/* Gradient backdrop */}
           <div className="absolute inset-0" style={{
-            background: 'linear-gradient(135deg, rgba(20,20,28,0.5) 0%, rgba(10,10,14,0.3) 50%, rgba(138,18,51,0.15) 100%)',
+            background: 'linear-gradient(135deg, rgba(230,240,255,0.6) 0%, rgba(255,255,255,0.4) 50%, rgba(0,102,255,0.06) 100%)',
           }} />
           {/* Eagle seal watermark */}
           <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none" style={{ opacity: 0.07 }}>
@@ -239,7 +239,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                   style={{ width: 88, height: 88, border: `3px solid ${clearanceColor}80`, padding: 3 }} />
               ) : (
                 <div className="flex items-center justify-center font-bold text-3xl rounded-full relative"
-                  style={{ width: 88, height: 88, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `3px solid ${clearanceColor}80`, color: US.white, fontFamily: CINZEL }}>
+                  style={{ width: 88, height: 88, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `3px solid ${clearanceColor}80`, color: '#ffffff', fontFamily: CINZEL }}>
                   {displayName.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -247,7 +247,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 <>
                   <button onClick={() => fileInputRef.current?.click()} disabled={avatarUploading}
                     className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:opacity-50"
-                    style={{ background: '#0a0a0e', border: '1.5px solid rgba(0,102,255,0.5)', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}
+                    style={{ background: '#ffffff', border: '1.5px solid #e2e8f0', boxShadow: '0 2px 8px rgba(15,23,42,0.15)' }}
                     title="Change photo" aria-label="Change photo">
                     {avatarUploading ? <Loader2 size={14} className="animate-spin" style={{ color: US.gold }} /> : <Camera size={14} style={{ color: US.gold }} />}
                   </button>
@@ -262,9 +262,9 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 <input type="text" value={draft.full_legal_name} onChange={e => setDraft({ ...draft, full_legal_name: e.target.value })}
                   placeholder="Full legal name"
                   className="px-3 py-1.5 rounded-lg text-lg font-bold outline-none text-center"
-                  style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.3)', color: US.white, fontFamily: PLAYFAIR }} />
+                  style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.3)', color: '#102a43', fontFamily: PLAYFAIR }} />
               ) : (
-                <h1 className="text-2xl sm:text-3xl font-bold leading-tight truncate" style={{ color: US.white, fontFamily: PLAYFAIR }}>
+                <h1 className="text-2xl sm:text-3xl font-bold leading-tight truncate" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>
                   {displayName}
                 </h1>
               )}
@@ -290,7 +290,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
               )}
               {profile.party_affiliation && (
                 <span className="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full"
-                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.25)', color: '#e8a0b8', fontFamily: CINZEL }}>
+                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.25)', color: '#b31942', fontFamily: CINZEL }}>
                   {profile.party_affiliation}
                 </span>
               )}
@@ -419,12 +419,12 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     {editing ? (
                       <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
                         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
+                        style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
                         <option value="">— Select agency —</option>
                         {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
                     ) : (
-                      <span className="text-sm font-medium" style={{ color: US.white, fontFamily: INTER }}>{profile.agency_id || 'Not assigned'}</span>
+                      <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{profile.agency_id || 'Not assigned'}</span>
                     )}
                   </DataField>
 
@@ -433,7 +433,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     {editing ? (
                       <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
                         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
+                        style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
                         <option value="">— Select level —</option>
                         {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                       </select>
@@ -449,12 +449,12 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
 
                   {/* Party affiliation */}
                   <DataField icon={<BadgeCheck size={14} />} label="Registered Affiliation">
-                    <span className="text-sm font-medium" style={{ color: US.white, fontFamily: INTER }}>{profile.party_affiliation || 'Unaffiliated'}</span>
+                    <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{profile.party_affiliation || 'Unaffiliated'}</span>
                   </DataField>
 
                   {/* Joined date */}
                   <DataField icon={<Calendar size={14} />} label="Record Created">
-                    <span className="text-sm font-medium" style={{ color: US.white, fontFamily: INTER }}>{joinDate}</span>
+                    <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{joinDate}</span>
                   </DataField>
                 </div>
 
@@ -485,7 +485,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 <LedgerRow icon={<VoteIcon size={15} />} label="Voting Eligibility" status={profile.has_voted ? 'ACTIVE' : 'PENDING'} statusColor={profile.has_voted ? US.green : US.gold} detail={profile.has_voted ? 'Ballot submitted and verified' : 'No ballot on record'} />
                 <LedgerRow icon={<Fingerprint size={15} />} label="Public Key Fingerprint" status={profile.key_fingerprint ? 'VERIFIED' : 'NOT SET'} statusColor={profile.key_fingerprint ? US.green : US.textDim} detail={profile.key_fingerprint || 'No key on file'}
                   editing={editing} editValue={draft.key_fingerprint} onEditChange={v => setDraft({ ...draft, key_fingerprint: v })} onGenerate={() => setDraft({ ...draft, key_fingerprint: generateFingerprint() })} />
-                <LedgerRow icon={<Building2 size={15} />} label="Agency Authorization" status={profile.agency_id ? 'AUTHORIZED' : 'UNAUTHORIZED'} statusColor={profile.agency_id ? US.green : '#f87171'} detail={profile.agency_id || 'No agency assignment'} />
+                <LedgerRow icon={<Building2 size={15} />} label="Agency Authorization" status={profile.agency_id ? 'AUTHORIZED' : 'UNAUTHORIZED'} statusColor={profile.agency_id ? US.green : '#cc3300'} detail={profile.agency_id || 'No agency assignment'} />
                 <LedgerRow icon={<ShieldCheck size={15} />} label="Clearance Status" status={profile.clearance_level ? 'ACTIVE' : 'NONE'} statusColor={profile.clearance_level ? clearanceColor : US.textDim} detail={profile.clearance_level || 'No clearance assigned'} isLast />
               </div>
             </div>
@@ -524,13 +524,13 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={3}
                       placeholder="Optional personal statement (max 280 characters)…"
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none resize-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} autoFocus />
+                      style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} autoFocus />
                     <div className="text-right mt-1">
                       <span className="text-[10px]" style={{ color: US.textDim, fontFamily: CINZEL }}>{draft.bio.length}/280</span>
                     </div>
                   </>
                 ) : profile.bio ? (
-                  <p className="text-sm leading-relaxed italic" style={{ color: US.white, fontFamily: PLAYFAIR }}>
+                  <p className="text-sm leading-relaxed italic" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>
                     "{profile.bio}"
                   </p>
                 ) : (
@@ -554,7 +554,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
           {/* Error */}
           {error && (
             <div className="px-4 py-3 flex items-center gap-2 text-sm rounded-lg"
-              style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.4)', color: '#f87171' }}
+              style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.4)', color: '#cc3300' }}
               role="alert">
               <AlertCircle size={15} />
               {error}
@@ -599,7 +599,7 @@ function StatCard({ icon, label, value, sub, color }: {
         style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
         <span style={{ color }}>{icon}</span>
       </div>
-      <p className="text-lg font-bold tabular-nums" style={{ color: US.white, fontFamily: PLAYFAIR }}>{value}</p>
+      <p className="text-lg font-bold tabular-nums" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>{value}</p>
       <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5" style={{ color: US.goldLight, fontFamily: CINZEL }}>{label}</p>
       <p className="text-[9px] mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>{sub}</p>
     </div>
@@ -618,7 +618,7 @@ function CivicCard({ icon, title, body, color }: {
         style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
         <span style={{ color }}>{icon}</span>
       </div>
-      <p className="text-sm font-bold mb-1.5" style={{ color: US.white, fontFamily: CINZEL }}>{title}</p>
+      <p className="text-sm font-bold mb-1.5" style={{ color: '#102a43', fontFamily: CINZEL }}>{title}</p>
       <p className="text-[11px] leading-relaxed" style={{ color: US.textDim, fontFamily: INTER }}>{body}</p>
     </div>
   );
@@ -653,7 +653,7 @@ function EditField({ label, value, onChange, placeholder }: {
       </label>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
+        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} />
     </div>
   );
 }
@@ -672,13 +672,13 @@ function LedgerRow({ icon, label, status, statusColor, detail, editing, editValu
             <span style={{ color: US.gold }}>{icon}</span>
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate" style={{ color: US.white, fontFamily: INTER }}>{label}</p>
+            <p className="text-sm font-semibold truncate" style={{ color: '#102a43', fontFamily: INTER }}>{label}</p>
             {editing && onEditChange ? (
               <div className="flex items-center gap-2 mt-1.5">
                 <input type="text" value={editValue ?? ''} onChange={e => onEditChange(e.target.value)}
                   placeholder="Enter fingerprint…"
                   className="flex-1 px-2.5 py-1.5 rounded-lg text-xs outline-none"
-                  style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: CINZEL }} />
+                  style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: CINZEL }} />
                 {onGenerate && (
                   <button onClick={onGenerate}
                     className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase whitespace-nowrap rounded-lg transition-opacity hover:opacity-80"

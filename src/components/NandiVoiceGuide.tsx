@@ -554,7 +554,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
                 className="transition-opacity hover:opacity-100"
                 style={{ opacity: 0.5 }}
               >
-                <X size={14} style={{ color: 'rgba(255,255,255,0.6)' }} />
+                <X size={14} style={{ color: '#627d98' }} />
               </button>
             </div>
 
@@ -568,7 +568,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
 
               {chatHistory.length === 0 && isListening && (
                 <div>
-                  <p className="font-mono text-[10px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                  <p className="font-mono text-[10px] leading-relaxed" style={{ color: '#627d98' }}>
                     {transcript || 'Listening... speak now'}
                   </p>
                   <div className="flex items-center justify-center gap-1 h-8 mt-3">
@@ -605,7 +605,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
 
               {isListening && chatHistory.length > 0 && (
                 <div className="mb-2">
-                  <p className="font-mono text-[10px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                  <p className="font-mono text-[10px] leading-relaxed" style={{ color: '#627d98' }}>
                     {transcript || 'Listening...'}
                   </p>
                   <div className="flex items-center gap-0.5 h-3 mt-1">
@@ -742,7 +742,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
               border: `1px solid ${CYAN}20`,
             }}
           >
-            <span className="font-mono text-[9px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <span className="font-mono text-[9px]" style={{ color: '#627d98' }}>
               Voice conversation needs Chrome or Edge. CivicPulse can still guide you with the on/off button.
             </span>
           </div>

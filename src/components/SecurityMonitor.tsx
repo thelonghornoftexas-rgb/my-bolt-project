@@ -436,13 +436,13 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
               {(() => {
                 const failed = scans.find(s => s.status === 'fail');
                 if (!failed) return (
-                  <span className="font-cinzel text-[10px] leading-relaxed tracking-wider text-white">
+                  <span className="font-cinzel text-[10px] leading-relaxed tracking-wider text-primary-900">
                     Security breach detected — voting halted.
                   </span>
                 );
                 const Icon = failed.icon;
                 return (
-                  <span className="font-cinzel text-[10px] leading-relaxed tracking-wider text-white flex items-center gap-1.5">
+                  <span className="font-cinzel text-[10px] leading-relaxed tracking-wider text-primary-900 flex items-center gap-1.5">
                     <Icon size={11} color="#fff" className="flex-shrink-0" />
                     {failed.label.toUpperCase()} — {failed.detail}
                   </span>

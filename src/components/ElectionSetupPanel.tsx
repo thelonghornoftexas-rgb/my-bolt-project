@@ -254,7 +254,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
         {settings.eligibility_mode === 'roster' && (
           <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(15,23,42,0.06)' }}>
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
+              <p className="text-[11px]" style={{ color: '#627d98' }}>
                 {settings.roster_wiped
                   ? 'Roster purged — this election\u2019s voter list has been permanently deleted.'
                   : `${rosterCount} eligible voter${rosterCount === 1 ? '' : 's'} on the roster.`}
@@ -280,7 +280,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
             <p className="text-[9px] mt-2 leading-snug" style={{ color: 'rgba(255,255,255,0.35)' }}>
               One voter per line: <span className="font-mono">email-or-id,segment</span> — segments like Freshman or Engineering assign sub-ballots. The list is stored privately and purged with one click after the election.
             </p>
-            {uploadMsg && <p className="text-[10px] mt-2" style={{ color: 'rgba(255,255,255,0.55)' }}>{uploadMsg}</p>}
+            {uploadMsg && <p className="text-[10px] mt-2" style={{ color: '#627d98' }}>{uploadMsg}</p>}
 
             {!settings.roster_wiped && rosterCount > 0 && (
               <div className="mt-3">
@@ -298,7 +298,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                     <button
                       onClick={() => setWipeConfirm(false)}
                       className="px-3 py-2 rounded text-[11px]"
-                      style={{ color: 'rgba(255,255,255,0.5)' }}
+                      style={{ color: '#627d98' }}
                     >
                       Cancel
                     </button>
@@ -335,7 +335,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                 {reminding ? <Loader2 size={12} className="animate-spin" /> : <Bell size={12} />}
                 Remind non-voters
               </button>
-              {remindMsg && <p className="text-[10px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{remindMsg}</p>}
+              {remindMsg && <p className="text-[10px]" style={{ color: '#627d98' }}>{remindMsg}</p>}
             </div>
             <p className="text-[9px] mt-2 leading-snug" style={{ color: 'rgba(255,255,255,0.35)' }}>
               Sends reminders only to eligible voters who have not cast a ballot. No reminder is ever linked to a ballot.

@@ -51,7 +51,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     const next = { ...settings, ...patch };
     setSettings(next);
     setSaving(true);
-    await saveElectionSettings({
+    const { error } = await saveElectionSettings({
       election_id: ELECTION_ID,
       voting_mode: next.voting_mode,
       eligibility_mode: next.eligibility_mode,
@@ -59,7 +59,12 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
       tier: next.tier,
     });
     setSaving(false);
+    if (error) {
+      setUploadMsg(`Could not save: ${error}`);
+      return;
+    }
     setSavedFlash(true);
+    setUploadMsg(null);
     setTimeout(() => setSavedFlash(false), 1500);
     onRefresh();
   }
@@ -120,9 +125,9 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
   if (!settings) {
     return (
-      <div className="rounded-lg p-4 mb-4 sm:mb-6 flex items-center gap-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(0,102,255,0.15)' }}>
-        <Loader2 size={16} className="animate-spin" style={{ color: '#0066ff' }} />
-        <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>Loading election settings…</p>
+      <div className="rounded-2xl bg-white border border-slate-200 p-4 mb-4 shadow-sm flex items-center gap-2">
+        <Loader2 size={16} className="animate-spin text-primary-500" />
+        <p className="text-xs text-slate-400">Loading election settings…</p>
       </div>
     );
   }
@@ -131,25 +136,22 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
   const overCap = tierInfo.voterCap !== null && rosterCount > tierInfo.voterCap;
 
   return (
-    <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(0,102,255,0.15)' }}>
-      <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(0,102,255,0.12)' }}>
-        <div className="flex items-center gap-2">
-          <Settings size={14} style={{ color: 'rgba(0,102,255,0.85)' }} />
-          <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(0,102,255,0.85)' }}>
-            ELECTION SETUP
-          </p>
-        </div>
+    <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden mb-4 shadow-sm">
+      <div className="px-5 py-4 flex items-center justify-between border-b border-slate-100">
+        <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+          <Settings size={16} className="text-primary-600" /> Election Setup
+        </p>
         {saving ? (
-          <Loader2 size={12} className="animate-spin" style={{ color: '#0066ff' }} />
+          <Loader2 size={14} className="animate-spin text-primary-500" />
         ) : savedFlash ? (
-          <span className="flex items-center gap-1 text-[10px]" style={{ color: '#00aa7a' }}><Check size={12} /> SAVED</span>
+          <span className="flex items-center gap-1 text-xs font-semibold text-success-600"><Check size={12} /> Saved</span>
         ) : null}
       </div>
 
-      <div className="p-3 sm:p-4 space-y-4">
+      <div className="p-5 space-y-5">
         {/* Tier / plan */}
         <div>
-          <p className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.4)' }}>Plan</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Plan</p>
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(TIER_INFO) as ElectionTier[]).map(t => {
               const info = TIER_INFO[t];
@@ -158,19 +160,17 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                 <button
                   key={t}
                   onClick={() => update({ tier: t })}
-                  className="rounded-lg p-2.5 text-left transition-all"
-                  style={{
-                    background: active ? 'rgba(0,102,255,0.12)' : 'rgba(255,255,255,0.03)',
-                    border: active ? '1.5px solid #0066ff' : '1px solid rgba(15,23,42,0.06)',
-                  }}
+                  className={`rounded-xl p-3 text-left transition-all border-2 ${
+                    active ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
                 >
                   <div className="flex items-center gap-1.5">
-                    {t !== 'free' && <Crown size={11} style={{ color: '#0066ff' }} />}
-                    <span className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#0066ff' : 'rgba(255,255,255,0.6)' }}>
+                    {t !== 'free' && <Crown size={12} className="text-primary-600" />}
+                    <span className={`text-xs font-bold tracking-wide ${active ? 'text-primary-700' : 'text-slate-600'}`}>
                       {info.label}
                     </span>
                   </div>
-                  <p className="text-[9px] mt-1 leading-snug" style={{ color: 'rgba(255,255,255,0.35)' }}>
+                  <p className="text-[11px] mt-1 text-slate-400 leading-snug">
                     {info.voterCap ? `${info.voterCap} voters` : 'Unlimited voters'}
                   </p>
                 </button>
@@ -178,8 +178,8 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
             })}
           </div>
           {overCap && (
-            <p className="flex items-center gap-1.5 text-[10px] mt-2" style={{ color: '#e0a855' }}>
-              <AlertTriangle size={11} />
+            <p className="flex items-center gap-1.5 text-xs mt-2 text-warning-700">
+              <AlertTriangle size={13} />
               {rosterCount} voters exceeds the Free tier cap of {FREE_TIER_VOTER_CAP}. Upgrade to Pro for unlimited voters.
             </p>
           )}
@@ -187,7 +187,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
         {/* Voting mode */}
         <div>
-          <p className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.4)' }}>Voting mode</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Voting mode</p>
           <div className="grid grid-cols-2 gap-2">
             <ModeButton
               active={settings.voting_mode === 'standard'}
@@ -206,7 +206,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
             />
           </div>
           {settings.tier === 'free' && (
-            <p className="text-[9px] mt-1.5" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="text-xs mt-1.5 text-slate-400">
               RCV and roster controls are Pro features — switch the plan above to unlock.
             </p>
           )}
@@ -214,7 +214,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
         {/* Eligibility */}
         <div>
-          <p className="text-[10px] uppercase tracking-widest mb-2" style={{ color: 'rgba(255,255,255,0.4)' }}>Who can vote</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Who can vote</p>
           <div className="grid grid-cols-3 gap-2">
             <ModeButton
               active={settings.eligibility_mode === 'open'}
@@ -228,7 +228,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
               disabled={false}
               onClick={() => update({ eligibility_mode: 'domain' })}
               title="Email domain"
-              subtitle="e.g. @university.edu"
+              subtitle="e.g. @school.edu"
             />
             <ModeButton
               active={settings.eligibility_mode === 'roster'}
@@ -243,26 +243,24 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
               value={settings.allowed_domain ?? ''}
               onChange={e => setSettings(s => (s ? { ...s, allowed_domain: e.target.value } : s))}
               onBlur={() => update({ allowed_domain: settings.allowed_domain })}
-              placeholder="university.edu"
-              className="w-full mt-2 px-3 py-2 rounded font-mono text-xs outline-none"
-              style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(0,102,255,0.3)', color: '#0066ff' }}
+              placeholder="school.edu"
+              className="w-full mt-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-700 outline-none focus:border-accent-400 transition-colors"
             />
           )}
         </div>
 
         {/* Roster upload + wipe */}
         {settings.eligibility_mode === 'roster' && (
-          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(15,23,42,0.06)' }}>
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className="text-[11px]" style={{ color: '#627d98' }}>
+              <p className="text-sm text-slate-600">
                 {settings.roster_wiped
                   ? 'Roster purged — this election\u2019s voter list has been permanently deleted.'
                   : `${rosterCount} eligible voter${rosterCount === 1 ? '' : 's'} on the roster.`}
               </p>
               {!settings.roster_wiped && (
-                <label className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px] cursor-pointer transition-colors"
-                  style={{ background: 'rgba(0,102,255,0.15)', color: '#0066ff' }}>
-                  {uploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
+                <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors bg-primary-50 text-primary-700 hover:bg-primary-100">
+                  {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                   Upload CSV
                   <input
                     type="file"
@@ -277,10 +275,10 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                 </label>
               )}
             </div>
-            <p className="text-[9px] mt-2 leading-snug" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="text-xs mt-2 leading-relaxed text-slate-400">
               One voter per line: <span className="font-mono">email-or-id,segment</span> — segments like Freshman or Engineering assign sub-ballots. The list is stored privately and purged with one click after the election.
             </p>
-            {uploadMsg && <p className="text-[10px] mt-2" style={{ color: '#627d98' }}>{uploadMsg}</p>}
+            {uploadMsg && <p className="text-xs mt-2 text-slate-500">{uploadMsg}</p>}
 
             {!settings.roster_wiped && rosterCount > 0 && (
               <div className="mt-3">
@@ -289,16 +287,14 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                     <button
                       onClick={handleWipe}
                       disabled={wiping}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px]"
-                      style={{ background: 'rgba(224,85,85,0.15)', color: '#cc3300' }}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-error-50 text-error-600 hover:bg-error-100 transition-colors"
                     >
-                      {wiping ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
+                      {wiping ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                       Yes, permanently delete the voter list
                     </button>
                     <button
                       onClick={() => setWipeConfirm(false)}
-                      className="px-3 py-2 rounded text-[11px]"
-                      style={{ color: '#627d98' }}
+                      className="px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-700"
                     >
                       Cancel
                     </button>
@@ -306,10 +302,9 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                 ) : (
                   <button
                     onClick={() => setWipeConfirm(true)}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px]"
-                    style={{ background: 'rgba(224,85,85,0.08)', color: '#cc3300' }}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-error-50 text-error-600 hover:bg-error-100 transition-colors"
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={14} />
                     Purge voter list
                   </button>
                 )}
@@ -320,24 +315,19 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
         {/* Reminders */}
         {settings.eligibility_mode === 'roster' && !settings.roster_wiped && (
-          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(15,23,42,0.06)' }}>
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleRemind}
                 disabled={reminding || rosterCount === 0}
-                className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px] transition-colors"
-                style={{
-                  background: rosterCount > 0 ? 'rgba(74,144,217,0.15)' : 'rgba(15,23,42,0.03)',
-                  color: rosterCount > 0 ? '#4a90d9' : 'rgba(255,255,255,0.3)',
-                  cursor: reminding || rosterCount === 0 ? 'not-allowed' : 'pointer',
-                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-accent-50 text-accent-600 hover:bg-accent-100"
               >
-                {reminding ? <Loader2 size={12} className="animate-spin" /> : <Bell size={12} />}
+                {reminding ? <Loader2 size={14} className="animate-spin" /> : <Bell size={14} />}
                 Remind non-voters
               </button>
-              {remindMsg && <p className="text-[10px]" style={{ color: '#627d98' }}>{remindMsg}</p>}
+              {remindMsg && <p className="text-xs text-slate-500">{remindMsg}</p>}
             </div>
-            <p className="text-[9px] mt-2 leading-snug" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="text-xs mt-2 leading-relaxed text-slate-400">
               Sends reminders only to eligible voters who have not cast a ballot. No reminder is ever linked to a ballot.
             </p>
           </div>
@@ -359,18 +349,14 @@ function ModeButton({ active, disabled, onClick, title, subtitle, locked }: {
     <button
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
-      className="rounded-lg p-2.5 text-left transition-all"
-      style={{
-        background: active ? 'rgba(0,102,255,0.12)' : 'rgba(255,255,255,0.03)',
-        border: active ? '1.5px solid #0066ff' : '1px solid rgba(15,23,42,0.06)',
-        opacity: disabled ? 0.5 : 1,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-      }}
+      className={`rounded-xl p-3 text-left transition-all border-2 ${
+        active ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300'
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
-      <p className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#0066ff' : 'rgba(255,255,255,0.6)' }}>
+      <p className={`text-xs font-bold tracking-wide ${active ? 'text-primary-700' : 'text-slate-600'}`}>
         {title}{locked ? ' · PRO' : ''}
       </p>
-      <p className="text-[9px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>{subtitle}</p>
+      <p className="text-[11px] mt-0.5 text-slate-400">{subtitle}</p>
     </button>
   );
 }

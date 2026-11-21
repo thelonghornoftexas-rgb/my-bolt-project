@@ -6,7 +6,7 @@ import {
 import {
   fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,
   fetchDecryptedTally, triggerTallyDecryption, fetchActivePollId,
-  fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout,
+  fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout, fetchRosterStats,
   type TallyRow, type CandidateRow,
 } from '@/lib/supabase';
 import { tabulateIRV } from '@/lib/rcv';
@@ -44,16 +44,17 @@ export default function AdminDashboard({ onBack }: Props) {
 
   const candidatesRef = useRef<CandidateRow[]>([]);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const refresh = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
-      const [t, to, auditData, settings, rankedCount] = await Promise.all([
+      const [t, to, auditData, settings, rankedCount, rosterStats] = await Promise.all([
         fetchLiveTally().catch(() => [] as TallyRow[]),
         fetchVoterTurnout().catch(() => ({ totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 })),
         fetchAuditLog(50).catch(() => [] as unknown[]),
         fetchElectionSettings('student-council-2026').catch(() => null),
         fetchRankedTurnout('student-council-2026').catch(() => 0),
+        fetchRosterStats('student-council-2026').catch(() => ({ eligible: 0, cast: 0 })),
       ]);
       setTally(t);
       setTurnout(to);
@@ -67,7 +68,7 @@ export default function AdminDashboard({ onBack }: Props) {
       } else {
         setRcv(null);
       }
-      setRosterCount(rankedCount > 0 ? rankedCount : to.totalVoted);
+      setRosterCount(rosterStats.eligible > 0 ? rosterStats.eligible : Math.max(rankedCount, to.totalVoted));
       try {
         const verification = await verifyAuditChain();
         setChainValid(verification.valid);
@@ -88,7 +89,7 @@ export default function AdminDashboard({ onBack }: Props) {
     fetchDecryptedTally('student-council-2026').then(results => {
       if (results.length > 0) { setDecryptedResults(results); setDecrypted(true); }
     }).catch(() => {});
-    const interval = setInterval(refresh, 5000);
+    const interval = setInterval(() => refresh(true), 15000);
     return () => clearInterval(interval);
   }, [refresh]);
 
@@ -159,7 +160,7 @@ export default function AdminDashboard({ onBack }: Props) {
           </div>
         ) : (
           <>
-            <ElectionSetupPanel rosterCount={rosterCount} onRefresh={refresh} />
+            <ElectionSetupPanel rosterCount={rosterCount} onRefresh={() => refresh(true)} />
 
             {/* KPI cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">

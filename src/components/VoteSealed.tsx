@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ShieldCheck, Lock, Fingerprint, KeyRound, Vote, Copy, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Lock, Fingerprint, KeyRound, Vote, Copy, ArrowRight, ArrowLeft } from 'lucide-react';
 
 interface Props {
   candidateName: string;
   receiptCode?: string;
   onProceed: () => void;
+  onBack: () => void;
 }
 
 const BADGES = [
@@ -14,7 +15,7 @@ const BADGES = [
   { icon: <Lock size={14} />, label: 'One Vote Per Voter' },
 ];
 
-export default function VoteSealed({ candidateName, receiptCode, onProceed }: Props) {
+export default function VoteSealed({ candidateName, receiptCode, onProceed, onBack }: Props) {
   const [phase, setPhase] = useState<'sealing' | 'sealed'>('sealing');
   const [showBadges, setShowBadges] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
@@ -101,11 +102,17 @@ export default function VoteSealed({ candidateName, receiptCode, onProceed }: Pr
 
         {/* Proceed button */}
         {showReceipt && (
-          <button onClick={onProceed}
-            className="cp-btn-primary w-full flex items-center justify-center gap-2"
-            style={{ animation: 'fade-in-up 0.4s ease' }}>
-            Done <ArrowRight size={16} />
-          </button>
+          <div className="flex items-center gap-3" style={{ animation: 'fade-in-up 0.4s ease' }}>
+            <button onClick={onBack}
+              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-slate-500 bg-white border border-slate-200 hover:border-slate-300 transition-colors flex-shrink-0"
+              aria-label="Go back">
+              <ArrowLeft size={16} />
+            </button>
+            <button onClick={onProceed}
+              className="cp-btn-primary w-full flex items-center justify-center gap-2">
+              Done <ArrowRight size={16} />
+            </button>
+          </div>
         )}
 
         {/* Info note */}

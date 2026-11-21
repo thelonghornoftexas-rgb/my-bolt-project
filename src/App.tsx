@@ -582,6 +582,7 @@ export default function App() {
             account={session && profile ? { name: profile.full_legal_name || profile.username, id: session.user.id } : null}
             onNext={handleLogin}
             onOpenAccount={() => setAccountModalOpen(true)}
+            onBack={() => navigate('home')}
           />
           <CreateAccountModal
             open={accountModalOpen}
@@ -623,6 +624,7 @@ export default function App() {
           candidateName={selectedCandidate?.name ?? ''}
           receiptCode={confirmationCode}
           onProceed={handleSealedProceed}
+          onBack={() => navigate('ballot')}
         />
       );
     case 'security-failure':

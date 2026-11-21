@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, UserPlus, Loader2, ShieldCheck, Fingerprint, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, UserPlus, Loader2, ShieldCheck, Fingerprint, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
 import { registerFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
 
@@ -13,9 +13,10 @@ interface Props {
   account: VoterAccount | null;
   onNext: (name: string, id: string) => void;
   onOpenAccount: () => void;
+  onBack: () => void;
 }
 
-export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount }: Props) {
+export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount, onBack }: Props) {
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
   const [enrollState, setEnrollState] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [enrollError, setEnrollError] = useState('');
@@ -43,7 +44,13 @@ export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount 
       <div className="relative z-10 w-full max-w-sm mx-3 sm:mx-4 rounded-2xl overflow-hidden us-panel">
         <TricolorStripe />
 
-        <div className="p-5 sm:p-8">
+        <button onClick={onBack}
+          className="absolute top-3 left-3 z-20 flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+          aria-label="Go back">
+          <ArrowLeft size={16} /> Back
+        </button>
+
+        <div className="p-5 sm:p-8 pt-12">
           <div className="flex justify-center mb-5">
             <EagleSeal size={64} />
           </div>

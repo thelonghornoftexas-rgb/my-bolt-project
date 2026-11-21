@@ -656,7 +656,7 @@ export default function NandiVoiceGuide({ step, stuckThresholdMs = 8000 }: Props
                   placeholder="Type a question..."
                   className="flex-1 px-3 py-2 rounded-lg text-[11px] outline-none"
                   style={{
-                    background: 'rgba(255,255,255,0.05)',
+                    background: 'rgba(15,23,42,0.04)',
                     border: `1px solid ${CYAN}20`,
                     color: 'rgba(240,244,255,0.9)',
                     opacity: (isThinking || isSpeaking) ? 0.5 : 1,

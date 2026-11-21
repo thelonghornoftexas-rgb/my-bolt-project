@@ -367,7 +367,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
           {faceBlockReason === 'multi' ? (
             <>
               <p className="font-cinzel text-sm tracking-widest text-center px-6"
-                 style={{ color: '#e05555' }}>
+                 style={{ color: '#cc3300' }}>
                 VOTING BLOCKED
               </p>
               <p className="text-xs mt-3 text-center px-6 leading-relaxed"
@@ -380,7 +380,7 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
           ) : (
             <>
               <p className="font-cinzel text-sm tracking-widest text-center px-6"
-                 style={{ color: '#c9a84c' }}>
+                 style={{ color: '#0066ff' }}>
                 VOTING BLOCKED
               </p>
               <p className="text-xs mt-3 text-center px-6 leading-relaxed"
@@ -431,8 +431,8 @@ export default function BallotSecrecyGuard({ userId, children }: Props) {
         />
         <div className="absolute bottom-0 inset-x-0 px-1 py-0.5 flex items-center gap-1"
           style={{ background: 'rgba(0,0,0,0.6)' }}>
-          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#2ecc71' }} />
-          <span className="font-mono text-[7px] sm:text-[8px]" style={{ color: '#2ecc71' }}>SECURE</span>
+          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#00aa7a' }} />
+          <span className="font-mono text-[7px] sm:text-[8px]" style={{ color: '#00aa7a' }}>SECURE</span>
         </div>
       </div>
 

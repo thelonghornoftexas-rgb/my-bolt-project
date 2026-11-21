@@ -22,19 +22,19 @@ interface Props {
 }
 
 /* ── Capitol Dispatch palette ──────────────────────────── */
-const CD_BG = '#0a0e1a';
-const CD_BG_GRAD = 'linear-gradient(180deg, #0c1326 0%, #080d1c 40%, #0a0a14 100%)';
+const CD_BG = '#f8fafc';
+const CD_BG_GRAD = 'linear-gradient(180deg, #ffffff 0%, #f0f4f8 50%, #e6f0ff 100%)';
 const CD_PANEL = '#101a2e';
 const CD_PANEL_LIGHT = '#15213a';
-const CD_BORDER = 'rgba(255,255,255,0.08)';
-const CD_BORDER_GLOW = 'rgba(201,168,76,0.25)';
+const CD_BORDER = 'rgba(15,23,42,0.06)';
+const CD_BORDER_GLOW = 'rgba(0,102,255,0.25)';
 const CD_TEXT = '#f0f4ff';
 const CD_TEXT_DIM = 'rgba(255,255,255,0.5)';
-const CD_GOLD = '#c9a84c';
+const CD_GOLD = '#0066ff';
 const CD_GOLD_LIGHT = '#e8c97a';
 const CD_RED = '#b31942';
 const CD_BLUE = '#0a0a0e';
-const CD_BLUE_LIGHT = '#1a1a22';
+const CD_BLUE_LIGHT = '#e6f0ff';
 const CD_CYAN = '#38bdf8';
 const CD_GREEN = '#34d399';
 
@@ -286,7 +286,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
         style={{ background: 'linear-gradient(135deg, #0c0c12 0%, #060608 60%, #0a0610 100%)', borderBottom: `1px solid ${CD_BORDER}` }}>
         {/* Eagle crest */}
         <div className="flex-shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center relative"
-          style={{ background: 'rgba(201,168,76,0.06)', border: `1px solid ${CD_BORDER_GLOW}` }}>
+          style={{ background: 'rgba(0,102,255,0.06)', border: `1px solid ${CD_BORDER_GLOW}` }}>
           <img
             src="/assets/images/eagle.jpeg"
             alt="Federal seal"
@@ -302,7 +302,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
               THE CAPITOL DISPATCH
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: '#fff8e7', fontFamily: SERIF }}>
+          <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: '#ffffff', fontFamily: SERIF }}>
             Find Your Friends
           </h1>
           <p className="text-[10px] mt-1" style={{ color: CD_TEXT_DIM, fontFamily: MONO }}>
@@ -315,7 +315,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
       <div className="flex gap-2 px-3 sm:px-5 py-3 max-w-3xl mx-auto">
         <button onClick={onOpenMyProfile}
           className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all"
-          style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
+          style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
           <UserCircle size={16} /> My Profile
         </button>
         <button onClick={onOpenSettings}
@@ -361,7 +361,7 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
           {loading ? (
             <div className="flex flex-col gap-2.5">
               {[0, 1, 2, 3, 4].map(i => (
-                <div key={i} className="overflow-hidden rounded-2xl" style={{ background: 'rgba(12,12,16,0.7)', border: '1px solid rgba(201,168,76,0.08)' }}>
+                <div key={i} className="overflow-hidden rounded-2xl" style={{ background: 'rgba(12,12,16,0.7)', border: '1px solid rgba(0,102,255,0.08)' }}>
                   <div className="flex items-center gap-3 p-3.5">
                     <div className="skeleton" style={{ width: 46, height: 46, borderRadius: '50%' }} />
                     <div className="flex-1 space-y-2">
@@ -439,7 +439,7 @@ function ToastNotification({ toast, onDismiss, onView }: {
       onClick={onView}
     >
       <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-        style={{ background: toast.type === 'request' ? 'rgba(201,168,76,0.12)' : 'rgba(52,211,153,0.12)' }}>
+        style={{ background: toast.type === 'request' ? 'rgba(0,102,255,0.12)' : 'rgba(52,211,153,0.12)' }}>
         {toast.type === 'request' ? <UserPlus size={15} style={{ color: CD_GOLD }} /> : <Check size={15} style={{ color: CD_GREEN }} />}
       </div>
       <div className="flex-1 min-w-0">
@@ -473,7 +473,7 @@ function CDTab({ active, onClick, label, badge, alert }: {
       {badge !== undefined && badge > 0 && (
         <span className="min-w-[18px] h-[18px] px-1.5 text-[9px] font-bold flex items-center justify-center rounded-full"
           style={{
-            background: alert ? 'rgba(179,25,66,0.25)' : active ? 'rgba(201,168,76,0.18)' : 'rgba(255,255,255,0.1)',
+            background: alert ? 'rgba(179,25,66,0.25)' : active ? 'rgba(0,102,255,0.18)' : 'rgba(15,23,42,0.10)',
             color: alert ? '#ffb2c4' : active ? CD_GOLD_LIGHT : CD_TEXT_DIM,
             fontFamily: MONO,
             border: `1px solid ${alert ? 'rgba(179,25,66,0.4)' : 'transparent'}`,
@@ -517,12 +517,12 @@ function DirectoryTab({
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'rgba(255,255,255,0.4)' }} />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search citizens…"
             className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none"
-            style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: CD_TEXT, fontFamily: SANS }} />
+            style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(15,23,42,0.12)', color: CD_TEXT, fontFamily: SANS }} />
         </div>
         <button onClick={() => setShowFilters(!showFilters)}
           className="flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold transition-all"
           style={{
-            background: showFilters || activeFilterCount > 0 ? 'rgba(201,168,76,0.1)' : 'rgba(255,255,255,0.06)',
+            background: showFilters || activeFilterCount > 0 ? 'rgba(0,102,255,0.1)' : 'rgba(255,255,255,0.06)',
             border: `1px solid ${showFilters || activeFilterCount > 0 ? CD_GOLD : CD_BORDER}`,
             color: showFilters || activeFilterCount > 0 ? CD_GOLD_LIGHT : CD_TEXT_DIM,
             fontFamily: SANS,
@@ -558,7 +558,7 @@ function DirectoryTab({
               </label>
               <select value={filterClearance} onChange={e => setFilterClearance(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(255,255,255,0.1)', color: CD_TEXT, fontFamily: SANS }}>
+                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(15,23,42,0.10)', color: CD_TEXT, fontFamily: SANS }}>
                 <option value="">All levels</option>
                 {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
               </select>
@@ -569,7 +569,7 @@ function DirectoryTab({
               </label>
               <select value={filterAgency} onChange={e => setFilterAgency(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(255,255,255,0.1)', color: CD_TEXT, fontFamily: SANS }}>
+                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(15,23,42,0.10)', color: CD_TEXT, fontFamily: SANS }}>
                 <option value="">All agencies</option>
                 {agencies.map(a => <option key={a} value={a}>{a}</option>)}
               </select>
@@ -580,7 +580,7 @@ function DirectoryTab({
               </label>
               <select value={filterEncryption} onChange={e => setFilterEncryption(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(255,255,255,0.1)', color: CD_TEXT, fontFamily: SANS }}>
+                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(15,23,42,0.10)', color: CD_TEXT, fontFamily: SANS }}>
                 <option value="">All statuses</option>
                 <option value="verified">Verified (key on file)</option>
                 <option value="unverified">Unverified (no key)</option>
@@ -592,7 +592,7 @@ function DirectoryTab({
               </label>
               <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)}
                 className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(255,255,255,0.1)', color: CD_TEXT, fontFamily: SANS }}>
+                style={{ background: CD_PANEL_LIGHT, border: '1px solid rgba(15,23,42,0.10)', color: CD_TEXT, fontFamily: SANS }}>
                 <option value="name">Name (A–Z)</option>
                 <option value="clearance">Clearance (highest first)</option>
                 <option value="agency">Agency / Department</option>
@@ -617,7 +617,7 @@ function DirectoryTab({
       {profiles.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 rounded-2xl" style={{ background: CD_PANEL, border: `1px solid ${CD_BORDER}` }}>
           <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
-            style={{ background: 'rgba(201,168,76,0.08)' }}>
+            style={{ background: 'rgba(0,102,255,0.08)' }}>
             <Search size={24} style={{ color: CD_TEXT_DIM }} />
           </div>
           <p className="text-xs" style={{ color: CD_TEXT_DIM, fontFamily: SANS }}>
@@ -649,7 +649,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
       className="overflow-hidden rounded-2xl transition-all"
       style={{
         background: 'linear-gradient(135deg, rgba(12,12,16,0.9) 0%, rgba(6,6,8,0.8) 100%)',
-        border: '1px solid rgba(201,168,76,0.08)',
+        border: '1px solid rgba(0,102,255,0.08)',
         animation: `cc-fade-in 0.3s ease ${Math.min(index * 0.04, 0.4)}s both`,
         fontFamily: SANS,
       }}
@@ -669,9 +669,9 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
               <div className="rounded-full flex items-center justify-center font-bold text-sm"
                 style={{
                   width: 46, height: 46,
-                  background: 'linear-gradient(135deg, #1a1a22, #7f1836)',
+                  background: 'linear-gradient(135deg, #102a43, #0066ff)',
                   border: `2px solid ${clearanceColor}80`,
-                  color: '#fff8e7',
+                  color: '#ffffff',
                   fontFamily: MONO,
                 }}>
                 {displayName.slice(0, 2).toUpperCase()}
@@ -681,7 +681,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
 
           {/* Identity info */}
           <button onClick={onOpenProfile} className="flex-1 min-w-0 text-left">
-            <p className="font-semibold text-sm truncate" style={{ color: '#fff8e7' }}>{displayName}</p>
+            <p className="font-semibold text-sm truncate" style={{ color: '#ffffff' }}>{displayName}</p>
             <p className="text-[11px]" style={{ color: CD_TEXT_DIM, fontFamily: SANS }}>@{profile.username}</p>
 
             {/* Tags row */}
@@ -694,7 +694,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
               )}
               {profile.agency_id && (
                 <span className="flex items-center gap-1 text-[8px] font-medium px-2 py-0.5 rounded-full truncate max-w-[120px]"
-                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', color: CD_TEXT_DIM, fontFamily: MONO }}>
+                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(15,23,42,0.06)', color: CD_TEXT_DIM, fontFamily: MONO }}>
                   <Building2 size={8} /> {profile.agency_id}
                 </span>
               )}
@@ -705,7 +705,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
                 </span>
               ) : (
                 <span className="flex items-center gap-1 text-[8px] font-medium uppercase px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', color: CD_TEXT_DIM, fontFamily: MONO }}>
+                  style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(255,255,255,0.06)', color: CD_TEXT_DIM, fontFamily: MONO }}>
                   <AlertCircle size={8} /> NO-KEY
                 </span>
               )}
@@ -723,19 +723,19 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
             {status === 'none' && (
               <button onClick={onConnect} disabled={loading}
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all disabled:opacity-50"
-                style={{ background: 'linear-gradient(135deg, #1a1a22, #2a2a35)', border: 'none', color: '#fff8e7', fontFamily: SANS }}>
+                style={{ background: 'linear-gradient(135deg, #102a43, #334e68)', border: 'none', color: '#ffffff', fontFamily: SANS }}>
                 {loading ? <Loader2 size={13} className="animate-spin" /> : <><UserPlus size={13} /> Connect</>}
               </button>
             )}
             {status === 'pending_sent' && (
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium"
-                style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
+                style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
                 <Clock size={12} /> Pending
               </div>
             )}
             {status === 'pending_received' && (
               <div className="px-3 py-2 rounded-full text-xs font-bold"
-                style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
+                style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: CD_GOLD_LIGHT, fontFamily: SANS }}>
                 Review
               </div>
             )}
@@ -743,9 +743,9 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
               <div className="flex items-center gap-1.5">
                 <button onClick={onOpenChat}
                   className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105"
-                  style={{ background: 'linear-gradient(135deg, #1a1a22, #2a2a35)', border: 'none' }}
+                  style={{ background: 'linear-gradient(135deg, #102a43, #334e68)', border: 'none' }}
                   title="Send message">
-                  <MessageCircle size={17} style={{ color: '#fff8e7' }} />
+                  <MessageCircle size={17} style={{ color: '#ffffff' }} />
                 </button>
               </div>
             )}
@@ -772,7 +772,7 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
   if (requests.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 rounded-2xl" style={{ background: CD_PANEL, border: `1px solid ${CD_BORDER}` }}>
-        <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(201,168,76,0.08)' }}>
+        <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(0,102,255,0.08)' }}>
           <Clock size={24} style={{ color: CD_TEXT_DIM }} />
         </div>
         <p className="text-xs" style={{ color: CD_TEXT_DIM, fontFamily: SANS }}>No pending requests</p>
@@ -794,7 +794,7 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
           const displayName = requester.full_legal_name || requester.nickname;
           const clearanceColor = requester.clearance_level ? CLEARANCE_COLORS[requester.clearance_level] ?? CD_CYAN : CD_TEXT_DIM;
           return (
-            <div key={req.id} className="overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(135deg, rgba(12,12,16,0.9) 0%, rgba(6,6,8,0.8) 100%)', border: '1px solid rgba(201,168,76,0.2)', fontFamily: SANS }}>
+            <div key={req.id} className="overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(135deg, rgba(12,12,16,0.9) 0%, rgba(6,6,8,0.8) 100%)', border: '1px solid rgba(0,102,255,0.2)', fontFamily: SANS }}>
               <div className="flex items-stretch">
                 <div style={{ width: 4, background: CD_GOLD, flexShrink: 0, borderRadius: '2px 0 0 2px' }} />
                 <div className="flex-1 p-3.5 flex items-center gap-3">
@@ -802,13 +802,13 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
                     {requester.avatar_url ? (
                       <img src={requester.avatar_url} alt={displayName} className="rounded-full object-cover" style={{ width: 44, height: 44, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
                     ) : (
-                      <div className="rounded-full flex items-center justify-center font-bold text-sm" style={{ width: 44, height: 44, background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: `2px solid ${clearanceColor}80`, color: '#fff8e7', fontFamily: MONO }}>
+                      <div className="rounded-full flex items-center justify-center font-bold text-sm" style={{ width: 44, height: 44, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}80`, color: '#ffffff', fontFamily: MONO }}>
                         {displayName.slice(0, 2).toUpperCase()}
                       </div>
                     )}
                   </button>
                   <button onClick={() => onOpenProfile(requester)} className="flex-1 min-w-0 text-left">
-                    <p className="font-semibold text-sm truncate" style={{ color: '#fff8e7' }}>{displayName}</p>
+                    <p className="font-semibold text-sm truncate" style={{ color: '#ffffff' }}>{displayName}</p>
                     <p className="text-[11px] truncate" style={{ color: CD_TEXT_DIM, fontFamily: SANS }}>@{requester.username}</p>
                     {requester.clearance_level && (
                       <span className="inline-flex items-center gap-1 text-[8px] font-bold uppercase mt-1.5 px-2 py-0.5 rounded-full"
@@ -853,7 +853,7 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
   if (connections.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 rounded-2xl" style={{ background: CD_PANEL, border: `1px solid ${CD_BORDER}` }}>
-        <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(201,168,76,0.08)' }}>
+        <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(0,102,255,0.08)' }}>
           <MessageCircle size={24} style={{ color: CD_TEXT_DIM }} />
         </div>
         <p className="text-xs text-center px-8" style={{ color: CD_TEXT_DIM, fontFamily: SANS }}>
@@ -864,23 +864,23 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(145deg, #0c0c12 0%, #060608 58%, #0a0610 100%)', border: '1px solid rgba(201,168,76,0.25)', boxShadow: '0 18px 50px rgba(0,0,0,0.5)' }}>
+    <div className="relative overflow-hidden rounded-2xl" style={{ background: 'linear-gradient(145deg, #0c0c12 0%, #060608 58%, #0a0610 100%)', border: '1px solid rgba(0,102,255,0.25)', boxShadow: '0 18px 50px rgba(0,0,0,0.5)' }}>
       <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #b31942 0 33%, #f5f0df 33% 66%, #1a1a22 66%)' }} />
       <div className="px-4 sm:px-6 pt-6 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: CD_GOLD, fontFamily: MONO }}>THE CAPITOL DISPATCH</p>
-            <h2 className="mt-1 text-2xl font-semibold" style={{ color: '#fff8e7', fontFamily: SERIF }}>Messages</h2>
+            <h2 className="mt-1 text-2xl font-semibold" style={{ color: '#ffffff', fontFamily: SERIF }}>Messages</h2>
             <p className="mt-1 text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>Private conversations across the citizen network.</p>
           </div>
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(179,25,66,0.16)', border: '1px solid rgba(201,168,76,0.4)' }}>
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(179,25,66,0.16)', border: '1px solid rgba(0,102,255,0.4)' }}>
             <MessageCircle size={19} style={{ color: CD_GOLD }} />
           </div>
         </div>
         <div className="relative mt-5">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'rgba(255,255,255,0.4)' }} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search your conversations"
-            className="w-full rounded-xl py-3 pl-10 pr-4 text-sm outline-none" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#fff8e7', fontFamily: SANS }} />
+            className="w-full rounded-xl py-3 pl-10 pr-4 text-sm outline-none" style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(15,23,42,0.12)', color: '#ffffff', fontFamily: SANS }} />
         </div>
       </div>
 
@@ -896,12 +896,12 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
           return (
             <button key={p.id} onClick={() => onOpenChat(p)} className="group flex w-full items-center gap-3 px-4 sm:px-6 py-4 text-left transition-colors hover:bg-white/[0.06]" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)', animation: `cc-fade-in 0.3s ease ${Math.min(i * 0.04, 0.3)}s both` }}>
               <div className="relative flex-shrink-0">
-                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} className="h-14 w-14 rounded-full object-cover" style={{ border: `2px solid ${clearanceColor}90`, padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: `2px solid ${clearanceColor}90`, color: '#fff8e7', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
+                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} className="h-14 w-14 rounded-full object-cover" style={{ border: `2px solid ${clearanceColor}90`, padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}90`, color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
                 <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full" style={{ background: CD_GREEN, border: '3px solid #0c1728' }} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold" style={{ color: '#fff8e7' }}>{displayName}</p>
+                  <p className="truncate text-sm font-semibold" style={{ color: '#ffffff' }}>{displayName}</p>
                   {p.key_fingerprint && <ShieldCheck size={13} style={{ color: CD_CYAN, flexShrink: 0 }} />}
                 </div>
                 <p className="mt-1 truncate text-xs" style={{ color: 'rgba(255,255,255,0.58)' }}>{p.official_title || `@${p.username}`} · Secure channel ready</p>

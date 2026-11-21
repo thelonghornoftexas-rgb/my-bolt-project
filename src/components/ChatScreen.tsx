@@ -21,19 +21,19 @@ interface Props {
 }
 
 /* ── Capitol Dispatch palette ──────────────────────────── */
-const CD_BG = '#0a0e1a';
-const CD_BG_GRAD = 'linear-gradient(180deg, #0c1326 0%, #080d1c 40%, #0a0a14 100%)';
+const CD_BG = '#f8fafc';
+const CD_BG_GRAD = 'linear-gradient(180deg, #ffffff 0%, #f0f4f8 50%, #e6f0ff 100%)';
 const CD_PANEL = '#101a2e';
 const CD_PANEL_LIGHT = '#15213a';
-const CD_BORDER = 'rgba(255,255,255,0.08)';
-const CD_BORDER_GLOW = 'rgba(201,168,76,0.25)';
+const CD_BORDER = 'rgba(15,23,42,0.06)';
+const CD_BORDER_GLOW = 'rgba(0,102,255,0.25)';
 const CD_TEXT = '#f0f4ff';
 const CD_TEXT_DIM = 'rgba(255,255,255,0.5)';
-const CD_GOLD = '#c9a84c';
+const CD_GOLD = '#0066ff';
 const CD_GOLD_LIGHT = '#e8c97a';
 const CD_RED = '#b31942';
 const CD_BLUE = '#0a0a0e';
-const CD_BLUE_LIGHT = '#1a1a22';
+const CD_BLUE_LIGHT = '#e6f0ff';
 const CD_CYAN = '#38bdf8';
 const CD_GREEN = '#34d399';
 
@@ -239,7 +239,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
               style={{ width: 40, height: 40, border: `2px solid ${clearanceColor}`, padding: 2 }} />
           ) : (
             <div className="rounded-full flex items-center justify-center font-bold text-sm"
-              style={{ width: 40, height: 40, background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: `2px solid ${clearanceColor}`, color: '#fff8e7', fontFamily: MONO }}>
+              style={{ width: 40, height: 40, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}`, color: '#ffffff', fontFamily: MONO }}>
               {displayName.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -276,7 +276,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
       </header>
 
       {/* ── Secure channel badge ── */}
-      <div className="relative z-20 flex items-center justify-center py-2 flex-shrink-0" style={{ background: 'rgba(201,168,76,0.04)', borderBottom: `1px solid ${CD_BORDER}` }}>
+      <div className="relative z-20 flex items-center justify-center py-2 flex-shrink-0" style={{ background: 'rgba(0,102,255,0.04)', borderBottom: `1px solid ${CD_BORDER}` }}>
         <div className="flex items-center gap-2 px-3 py-1 rounded-full" style={{ background: 'rgba(52,211,153,0.08)', border: `1px solid ${CD_GREEN}25` }}>
           <Lock size={11} style={{ color: CD_GREEN }} />
           <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: CD_GREEN, fontFamily: MONO }}>
@@ -290,11 +290,11 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
         <div className="max-w-2xl mx-auto flex flex-col gap-1">
           {/* Encryption notice */}
           <div className="flex flex-col items-center mb-5">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: `2px solid ${CD_GOLD}40` }}>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${CD_GOLD}40` }}>
               {otherUser.avatar_url ? (
                 <img src={otherUser.avatar_url} alt={displayName} className="rounded-full object-cover" style={{ width: 52, height: 52 }} />
               ) : (
-                <span className="text-lg font-bold" style={{ color: '#fff8e7', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</span>
+                <span className="text-lg font-bold" style={{ color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</span>
               )}
             </div>
             <p className="text-sm font-semibold" style={{ color: CD_TEXT }}>{displayName}</p>
@@ -318,7 +318,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
             </div>
           ) : messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(201,168,76,0.08)', border: `1px solid ${CD_GOLD}20` }}>
+              <div className="w-14 h-14 rounded-full flex items-center justify-center mb-4" style={{ background: 'rgba(0,102,255,0.08)', border: `1px solid ${CD_GOLD}20` }}>
                 <Send size={22} style={{ color: CD_GOLD }} />
               </div>
               <p className="text-xs text-center px-8" style={{ color: CD_TEXT }}>Send the first message to {displayName}</p>
@@ -348,13 +348,13 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
                       <div
                         className="px-3.5 py-2.5 rounded-2xl"
                         style={isMine ? {
-                          background: 'linear-gradient(135deg, #1a1a22 0%, #2a2a35 100%)',
+                          background: 'linear-gradient(135deg, #102a43 0%, #334e68 100%)',
                           color: '#f0f4ff',
                           borderBottomRightRadius: 6,
                           boxShadow: '0 2px 12px rgba(0,0,0,0.4)',
                         } : {
-                          background: 'rgba(255,255,255,0.08)',
-                          border: '1px solid rgba(255,255,255,0.08)',
+                          background: 'rgba(15,23,42,0.06)',
+                          border: '1px solid rgba(15,23,42,0.06)',
                           color: '#f0f4ff',
                           borderBottomLeftRadius: 6,
                         }}
@@ -374,7 +374,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
                           return (
                             <a href={att.url} target="_blank" rel="noopener noreferrer" download={att.fileName}
                               className="flex items-center gap-3 min-w-[200px]">
-                              <div className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                              <div className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(15,23,42,0.06)' }}>
                                 <FileIcon size={18} style={{ color: CD_GOLD }} />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -407,7 +407,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
           )}
           {otherTyping && (
             <div className="flex justify-start" style={{ animation: 'cc-msg-in 0.2s ease' }}>
-              <div className="px-4 py-3 rounded-2xl" style={{ background: 'rgba(255,255,255,0.08)', borderBottomLeftRadius: 6 }}>
+              <div className="px-4 py-3 rounded-2xl" style={{ background: 'rgba(15,23,42,0.06)', borderBottomLeftRadius: 6 }}>
                 <div className="flex gap-1.5">
                   {[0, 1, 2].map(i => (
                     <span key={i} className="w-1.5 h-1.5 rounded-full" style={{
@@ -500,7 +500,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
         style={{ background: CD_PANEL, borderTop: `1px solid ${CD_BORDER}` }}
       >
         {signedMode && (
-          <div className="flex items-center gap-2 px-4 py-2" style={{ background: 'rgba(201,168,76,0.08)', borderBottom: `1px solid ${CD_GOLD}20` }}>
+          <div className="flex items-center gap-2 px-4 py-2" style={{ background: 'rgba(0,102,255,0.08)', borderBottom: `1px solid ${CD_GOLD}20` }}>
             <PenTool size={11} style={{ color: CD_GOLD }} />
             <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: CD_GOLD, fontFamily: MONO }}>SIGNED MODE — next message will be cryptographically marked</span>
           </div>
@@ -509,7 +509,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
           {/* Attachment */}
           <button onClick={() => setShowAttachSheet(true)}
             className="w-9 h-9 rounded-full flex items-center justify-center transition-colors flex-shrink-0"
-            style={{ background: showAttachSheet ? 'rgba(201,168,76,0.15)' : 'transparent', color: showAttachSheet ? CD_GOLD : CD_TEXT_DIM }}
+            style={{ background: showAttachSheet ? 'rgba(0,102,255,0.15)' : 'transparent', color: showAttachSheet ? CD_GOLD : CD_TEXT_DIM }}
             title="Attach photo or file">
             <Paperclip size={20} />
           </button>
@@ -524,7 +524,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
 
           {/* Input field */}
           <div className="flex-1 flex items-center px-3.5 py-2.5 rounded-full"
-            style={{ background: 'rgba(255,255,255,0.08)', border: `1px solid rgba(255,255,255,0.1)` }}>
+            style={{ background: 'rgba(15,23,42,0.06)', border: `1px solid rgba(15,23,42,0.10)` }}>
             <input
               ref={inputRef}
               type="text"
@@ -553,11 +553,11 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
             disabled={!input.trim() || sending}
             className="w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-30 flex-shrink-0"
             style={{
-              background: input.trim() ? 'linear-gradient(135deg, #b31942 0%, #1a1a22 100%)' : 'transparent',
-              border: input.trim() ? 'none' : `1px solid rgba(255,255,255,0.1)`,
+              background: input.trim() ? 'linear-gradient(135deg, #0066ff 0%, #102a43 100%)' : 'transparent',
+              border: input.trim() ? 'none' : `1px solid rgba(15,23,42,0.10)`,
             }}
           >
-            {sending ? <Loader2 size={16} className="animate-spin" style={{ color: CD_GOLD }} /> : <Send size={18} style={{ color: input.trim() ? '#fff8e7' : CD_TEXT_DIM }} />}
+            {sending ? <Loader2 size={16} className="animate-spin" style={{ color: CD_GOLD }} /> : <Send size={18} style={{ color: input.trim() ? '#ffffff' : CD_TEXT_DIM }} />}
           </button>
         </div>
       </div>

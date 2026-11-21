@@ -8,7 +8,7 @@ interface Props {
 }
 
 const PARTY_COLORS: Record<string, string> = {
-  Democratic: '#0a3161', Republican: '#b31942', Libertarian: '#c9a84c',
+  Democratic: '#0a3161', Republican: '#b31942', Libertarian: '#0066ff',
   Green: '#2e7a4a', Independent: '#6a4e18',
   Progressivists: '#1f6f8b', Inclusivists: '#9a6b1f', Pragmatists: '#4a5568', Innovators: '#b4551f',
 };

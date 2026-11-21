@@ -21,14 +21,14 @@ const US = {
   blue: '#0a3161',
   blueDeep: '#06203f',
   blueLight: '#134a8f',
-  white: '#fff8e7',
-  gold: '#c9a84c',
+  white: '#ffffff',
+  gold: '#0066ff',
   goldLight: '#e8c97a',
-  green: '#2ecc71',
+  green: '#00aa7a',
   cyan: '#38bdf8',
   text: 'rgba(255,255,255,0.65)',
   textDim: 'rgba(255,255,255,0.4)',
-  border: 'rgba(201,168,76,0.2)',
+  border: 'rgba(0,102,255,0.2)',
 };
 
 const CINZEL = "'Cinzel', serif";
@@ -239,7 +239,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                   style={{ width: 88, height: 88, border: `3px solid ${clearanceColor}80`, padding: 3 }} />
               ) : (
                 <div className="flex items-center justify-center font-bold text-3xl rounded-full relative"
-                  style={{ width: 88, height: 88, background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: `3px solid ${clearanceColor}80`, color: US.white, fontFamily: CINZEL }}>
+                  style={{ width: 88, height: 88, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `3px solid ${clearanceColor}80`, color: US.white, fontFamily: CINZEL }}>
                   {displayName.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -247,7 +247,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 <>
                   <button onClick={() => fileInputRef.current?.click()} disabled={avatarUploading}
                     className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:opacity-50"
-                    style={{ background: '#0a0a0e', border: '1.5px solid rgba(201,168,76,0.5)', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}
+                    style={{ background: '#0a0a0e', border: '1.5px solid rgba(0,102,255,0.5)', boxShadow: '0 2px 8px rgba(0,0,0,0.4)' }}
                     title="Change photo" aria-label="Change photo">
                     {avatarUploading ? <Loader2 size={14} className="animate-spin" style={{ color: US.gold }} /> : <Camera size={14} style={{ color: US.gold }} />}
                   </button>
@@ -262,7 +262,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 <input type="text" value={draft.full_legal_name} onChange={e => setDraft({ ...draft, full_legal_name: e.target.value })}
                   placeholder="Full legal name"
                   className="px-3 py-1.5 rounded-lg text-lg font-bold outline-none text-center"
-                  style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(201,168,76,0.3)', color: US.white, fontFamily: PLAYFAIR }} />
+                  style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.3)', color: US.white, fontFamily: PLAYFAIR }} />
               ) : (
                 <h1 className="text-2xl sm:text-3xl font-bold leading-tight truncate" style={{ color: US.white, fontFamily: PLAYFAIR }}>
                   {displayName}
@@ -315,7 +315,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 px-4 py-1.5 rounded-full"
-                    style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.2)' }}>
+                    style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.2)' }}>
                     <span className="w-2 h-2 rounded-full" style={{ background: US.gold, animation: 'cc-pulse-dot 2s infinite' }} />
                     <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
                       Awaiting First Ballot
@@ -369,7 +369,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                         <div className="relative z-10 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
                           style={step.done
                             ? { background: 'rgba(46,204,113,0.15)', border: `1.5px solid ${US.green}60`, boxShadow: `0 0 12px ${US.green}30` }
-                            : { background: 'rgba(255,255,255,0.04)', border: `1px solid ${US.border}` }}>
+                            : { background: 'rgba(15,23,42,0.03)', border: `1px solid ${US.border}` }}>
                           {step.done
                             ? <CheckCircle2 size={15} style={{ color: US.green }} />
                             : <Circle size={15} style={{ color: US.textDim }} />}
@@ -382,7 +382,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                           <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
                             style={step.done
                               ? { background: 'rgba(46,204,113,0.1)', border: '1px solid rgba(46,204,113,0.25)', color: US.green, fontFamily: CINZEL }
-                              : { background: 'rgba(255,255,255,0.04)', border: `1px solid ${US.border}`, color: US.textDim, fontFamily: CINZEL }}>
+                              : { background: 'rgba(15,23,42,0.03)', border: `1px solid ${US.border}`, color: US.textDim, fontFamily: CINZEL }}>
                             {step.done ? 'DONE' : 'PENDING'}
                           </span>
                         </div>
@@ -407,7 +407,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                 {isOwn && !editing && (
                   <button onClick={startEdit}
                     className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full transition-opacity hover:opacity-80"
-                    style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
+                    style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
                     <Edit2 size={11} /> Edit
                   </button>
                 )}
@@ -419,7 +419,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     {editing ? (
                       <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
                         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }}>
+                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
                         <option value="">— Select agency —</option>
                         {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
                       </select>
@@ -433,7 +433,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     {editing ? (
                       <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
                         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }}>
+                        style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
                         <option value="">— Select level —</option>
                         {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                       </select>
@@ -524,7 +524,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
                     <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={3}
                       placeholder="Optional personal statement (max 280 characters)…"
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none resize-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }} autoFocus />
+                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} autoFocus />
                     <div className="text-right mt-1">
                       <span className="text-[10px]" style={{ color: US.textDim, fontFamily: CINZEL }}>{draft.bio.length}/280</span>
                     </div>
@@ -653,7 +653,7 @@ function EditField({ label, value, onChange, placeholder }: {
       </label>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-        style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }} />
+        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
     </div>
   );
 }
@@ -668,7 +668,7 @@ function LedgerRow({ icon, label, status, statusColor, detail, editing, editValu
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-            style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.12)' }}>
+            style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.12)' }}>
             <span style={{ color: US.gold }}>{icon}</span>
           </div>
           <div className="min-w-0">
@@ -678,11 +678,11 @@ function LedgerRow({ icon, label, status, statusColor, detail, editing, editValu
                 <input type="text" value={editValue ?? ''} onChange={e => onEditChange(e.target.value)}
                   placeholder="Enter fingerprint…"
                   className="flex-1 px-2.5 py-1.5 rounded-lg text-xs outline-none"
-                  style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: CINZEL }} />
+                  style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: CINZEL }} />
                 {onGenerate && (
                   <button onClick={onGenerate}
                     className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase whitespace-nowrap rounded-lg transition-opacity hover:opacity-80"
-                    style={{ background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.3)', color: US.goldLight, fontFamily: CINZEL }}>
+                    style={{ background: 'rgba(0,102,255,0.12)', border: '1px solid rgba(0,102,255,0.3)', color: US.goldLight, fontFamily: CINZEL }}>
                     <KeyRound size={10} /> Gen
                   </button>
                 )}

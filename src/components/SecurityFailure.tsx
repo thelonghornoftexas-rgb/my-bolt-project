@@ -61,7 +61,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
       <div
         className="absolute inset-0 pointer-events-none opacity-[0.03]"
         style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, #e05555 2px, #e05555 3px)',
+          backgroundImage: 'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, #cc3300 2px, #cc3300 3px)',
         }}
       />
 
@@ -90,7 +90,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
                 animation: 'glow-pulse 2s ease-in-out infinite',
               }}
             >
-              <Icon size={40} style={{ color: '#e05555' }} />
+              <Icon size={40} style={{ color: '#cc3300' }} />
             </div>
           </div>
 
@@ -120,10 +120,10 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
               border: '1px solid rgba(224,85,85,0.3)',
             }}
           >
-            <AlertOctagon size={13} style={{ color: '#e05555' }} />
+            <AlertOctagon size={13} style={{ color: '#cc3300' }} />
             <span
               className="font-cinzel text-[10px] tracking-widest font-semibold"
-              style={{ color: '#e05555' }}
+              style={{ color: '#cc3300' }}
             >
               {FAILURE_LABELS[failedScan] ?? failedScan.toUpperCase()} CHECK FAILED
             </span>
@@ -139,7 +139,7 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
             className="flex items-center justify-center gap-2 py-3 px-4 rounded mb-6"
             style={{
               background: 'rgba(0,0,0,0.25)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              border: '1px solid rgba(15,23,42,0.06)',
             }}
           >
             <Lock size={12} style={{ color: 'rgba(224,85,85,0.7)' }} />

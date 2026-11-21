@@ -120,8 +120,8 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
   if (!settings) {
     return (
-      <div className="rounded-lg p-4 mb-4 sm:mb-6 flex items-center gap-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
-        <Loader2 size={16} className="animate-spin" style={{ color: '#c9a84c' }} />
+      <div className="rounded-lg p-4 mb-4 sm:mb-6 flex items-center gap-2" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(0,102,255,0.15)' }}>
+        <Loader2 size={16} className="animate-spin" style={{ color: '#0066ff' }} />
         <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>Loading election settings…</p>
       </div>
     );
@@ -131,18 +131,18 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
   const overCap = tierInfo.voterCap !== null && rosterCount > tierInfo.voterCap;
 
   return (
-    <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(201,168,76,0.15)' }}>
-      <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+    <div className="rounded-lg overflow-hidden mb-4 sm:mb-6" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(0,102,255,0.15)' }}>
+      <div className="px-3 sm:px-5 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(0,102,255,0.12)' }}>
         <div className="flex items-center gap-2">
-          <Settings size={14} style={{ color: 'rgba(201,168,76,0.85)' }} />
-          <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(201,168,76,0.85)' }}>
+          <Settings size={14} style={{ color: 'rgba(0,102,255,0.85)' }} />
+          <p className="font-cinzel text-[10px] sm:text-xs tracking-widest" style={{ color: 'rgba(0,102,255,0.85)' }}>
             ELECTION SETUP
           </p>
         </div>
         {saving ? (
-          <Loader2 size={12} className="animate-spin" style={{ color: '#c9a84c' }} />
+          <Loader2 size={12} className="animate-spin" style={{ color: '#0066ff' }} />
         ) : savedFlash ? (
-          <span className="flex items-center gap-1 text-[10px]" style={{ color: '#2ecc71' }}><Check size={12} /> SAVED</span>
+          <span className="flex items-center gap-1 text-[10px]" style={{ color: '#00aa7a' }}><Check size={12} /> SAVED</span>
         ) : null}
       </div>
 
@@ -160,13 +160,13 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                   onClick={() => update({ tier: t })}
                   className="rounded-lg p-2.5 text-left transition-all"
                   style={{
-                    background: active ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.03)',
-                    border: active ? '1.5px solid #c9a84c' : '1px solid rgba(255,255,255,0.08)',
+                    background: active ? 'rgba(0,102,255,0.12)' : 'rgba(255,255,255,0.03)',
+                    border: active ? '1.5px solid #0066ff' : '1px solid rgba(15,23,42,0.06)',
                   }}
                 >
                   <div className="flex items-center gap-1.5">
-                    {t !== 'free' && <Crown size={11} style={{ color: '#c9a84c' }} />}
-                    <span className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#c9a84c' : 'rgba(255,255,255,0.6)' }}>
+                    {t !== 'free' && <Crown size={11} style={{ color: '#0066ff' }} />}
+                    <span className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#0066ff' : 'rgba(255,255,255,0.6)' }}>
                       {info.label}
                     </span>
                   </div>
@@ -245,14 +245,14 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
               onBlur={() => update({ allowed_domain: settings.allowed_domain })}
               placeholder="university.edu"
               className="w-full mt-2 px-3 py-2 rounded font-mono text-xs outline-none"
-              style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(201,168,76,0.3)', color: '#c9a84c' }}
+              style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(0,102,255,0.3)', color: '#0066ff' }}
             />
           )}
         </div>
 
         {/* Roster upload + wipe */}
         {settings.eligibility_mode === 'roster' && (
-          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(15,23,42,0.06)' }}>
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
                 {settings.roster_wiped
@@ -261,7 +261,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
               </p>
               {!settings.roster_wiped && (
                 <label className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px] cursor-pointer transition-colors"
-                  style={{ background: 'rgba(201,168,76,0.15)', color: '#c9a84c' }}>
+                  style={{ background: 'rgba(0,102,255,0.15)', color: '#0066ff' }}>
                   {uploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
                   Upload CSV
                   <input
@@ -290,7 +290,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                       onClick={handleWipe}
                       disabled={wiping}
                       className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px]"
-                      style={{ background: 'rgba(224,85,85,0.15)', color: '#e05555' }}
+                      style={{ background: 'rgba(224,85,85,0.15)', color: '#cc3300' }}
                     >
                       {wiping ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
                       Yes, permanently delete the voter list
@@ -307,7 +307,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
                   <button
                     onClick={() => setWipeConfirm(true)}
                     className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px]"
-                    style={{ background: 'rgba(224,85,85,0.08)', color: '#e05555' }}
+                    style={{ background: 'rgba(224,85,85,0.08)', color: '#cc3300' }}
                   >
                     <Trash2 size={12} />
                     Purge voter list
@@ -320,14 +320,14 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
         {/* Reminders */}
         {settings.eligibility_mode === 'roster' && !settings.roster_wiped && (
-          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(15,23,42,0.06)' }}>
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleRemind}
                 disabled={reminding || rosterCount === 0}
                 className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px] transition-colors"
                 style={{
-                  background: rosterCount > 0 ? 'rgba(74,144,217,0.15)' : 'rgba(255,255,255,0.04)',
+                  background: rosterCount > 0 ? 'rgba(74,144,217,0.15)' : 'rgba(15,23,42,0.03)',
                   color: rosterCount > 0 ? '#4a90d9' : 'rgba(255,255,255,0.3)',
                   cursor: reminding || rosterCount === 0 ? 'not-allowed' : 'pointer',
                 }}
@@ -361,13 +361,13 @@ function ModeButton({ active, disabled, onClick, title, subtitle, locked }: {
       disabled={disabled}
       className="rounded-lg p-2.5 text-left transition-all"
       style={{
-        background: active ? 'rgba(201,168,76,0.12)' : 'rgba(255,255,255,0.03)',
-        border: active ? '1.5px solid #c9a84c' : '1px solid rgba(255,255,255,0.08)',
+        background: active ? 'rgba(0,102,255,0.12)' : 'rgba(255,255,255,0.03)',
+        border: active ? '1.5px solid #0066ff' : '1px solid rgba(15,23,42,0.06)',
         opacity: disabled ? 0.5 : 1,
         cursor: disabled ? 'not-allowed' : 'pointer',
       }}
     >
-      <p className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#c9a84c' : 'rgba(255,255,255,0.6)' }}>
+      <p className="font-cinzel text-[10px] font-bold tracking-wider" style={{ color: active ? '#0066ff' : 'rgba(255,255,255,0.6)' }}>
         {title}{locked ? ' · PRO' : ''}
       </p>
       <p className="text-[9px] mt-0.5" style={{ color: 'rgba(255,255,255,0.35)' }}>{subtitle}</p>

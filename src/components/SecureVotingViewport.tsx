@@ -151,7 +151,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
         for (let y = -300; y < h + 500; y += lineHeight) {
           for (let x = -300; x < w + 500; x += colWidth) {
             for (let i = 0; i < lines.length; i++) {
-              ctx.fillStyle = `rgba(201, 168, 76, 0.38)`;
+              ctx.fillStyle = `rgba(0,102,255, 0.38)`;
               ctx.fillText(lines[i], x, y + i * (fontSize + 4));
             }
           }
@@ -372,7 +372,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
           >
             <p
               className="font-cinzel text-[10px] sm:text-xs tracking-[0.25em]"
-              style={{ color: 'rgba(201, 168, 76, 0.75)' }}
+              style={{ color: 'rgba(0,102,255, 0.75)' }}
             >
               TAP REVEAL TO VIEW BALLOT
             </p>
@@ -395,7 +395,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
           >
             <span
               className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: gazeReady ? '#2ecc71' : '#c9a84c' }}
+              style={{ background: gazeReady ? '#00aa7a' : '#0066ff' }}
             />
             <span
               className="font-cinzel text-[8px] tracking-[0.2em]"
@@ -422,7 +422,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
           >
             <div
               className="font-mono text-[10px] font-bold"
-              style={{ color: secondsLeft <= 1 ? '#ff4444' : 'rgba(201,168,76,0.9)' }}
+              style={{ color: secondsLeft <= 1 ? '#ff4444' : 'rgba(0,102,255,0.9)' }}
             >
               {secondsLeft}s
             </div>
@@ -431,7 +431,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
                 width: 40,
                 height: 4,
                 borderRadius: 2,
-                background: 'rgba(255,255,255,0.12)',
+                background: 'rgba(15,23,42,0.12)',
                 overflow: 'hidden',
               }}
             >
@@ -439,7 +439,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
                 style={{
                   width: `${(timeLeft / MAX_EXPOSURE_MS) * 100}%`,
                   height: '100%',
-                  background: secondsLeft <= 1 ? '#ff4444' : '#c9a84c',
+                  background: secondsLeft <= 1 ? '#ff4444' : '#0066ff',
                   transition: 'width 0.1s linear, background 0.3s ease',
                 }}
               />
@@ -451,7 +451,7 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
         <div
           style={{
             padding: '12px 16px 16px',
-            borderTop: '1px solid rgba(201,168,76,0.15)',
+            borderTop: '1px solid rgba(0,102,255,0.15)',
             background: 'rgba(0,0,0,0.5)',
           }}
         >
@@ -464,9 +464,9 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
                 borderRadius: 6,
                 background: protectionActive
                   ? 'rgba(46,204,113,0.12)'
-                  : 'rgba(255,255,255,0.05)',
-                border: `1px solid ${protectionActive ? 'rgba(46,204,113,0.4)' : 'rgba(255,255,255,0.12)'}`,
-                color: protectionActive ? '#2ecc71' : 'rgba(255,255,255,0.4)',
+                  : 'rgba(15,23,42,0.04)',
+                border: `1px solid ${protectionActive ? 'rgba(46,204,113,0.4)' : 'rgba(15,23,42,0.12)'}`,
+                color: protectionActive ? '#00aa7a' : 'rgba(255,255,255,0.4)',
                 fontFamily: 'Cinzel, serif',
                 fontSize: 9,
                 letterSpacing: '0.15em',
@@ -494,10 +494,10 @@ export const SecureVotingViewport = forwardRef<SecureViewportHandle, SecureViewP
               padding: '14px 24px',
               borderRadius: 12,
               background: isRevealed
-                ? 'linear-gradient(135deg, rgba(201,168,76,0.25), rgba(201,168,76,0.15))'
-                : 'linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.08))',
-              border: `1.5px solid ${isRevealed ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.25)'}`,
-              color: isRevealed ? '#c9a84c' : 'rgba(255,255,255,0.6)',
+                ? 'linear-gradient(135deg, rgba(0,102,255,0.25), rgba(0,102,255,0.15))'
+                : 'linear-gradient(135deg, rgba(0,102,255,0.15), rgba(0,102,255,0.08))',
+              border: `1.5px solid ${isRevealed ? 'rgba(0,102,255,0.5)' : 'rgba(0,102,255,0.25)'}`,
+              color: isRevealed ? '#0066ff' : 'rgba(255,255,255,0.6)',
               fontFamily: 'Cinzel, serif',
               fontSize: 11,
               letterSpacing: '0.2em',

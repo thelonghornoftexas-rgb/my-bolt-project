@@ -6,7 +6,7 @@ export const US = {
   blue: '#0A3161',
   blueDeep: '#06203f',
   white: '#ffffff',
-  gold: '#c9a84c',
+  gold: '#0066ff',
   goldLight: '#e8c97a',
 };
 
@@ -116,7 +116,7 @@ export function EagleSeal({ size = 80, className = '' }: { size?: number; classN
       viewBox="0 0 100 100"
       fill="none"
       className={className}
-      style={{ filter: 'drop-shadow(0 0 8px rgba(201,168,76,0.3))' }}
+      style={{ filter: 'drop-shadow(0 0 8px rgba(0,102,255,0.3))' }}
     >
       {/* Outer ring */}
       <circle cx="50" cy="50" r="48" fill="none" stroke={US.gold} strokeWidth="1.2" />

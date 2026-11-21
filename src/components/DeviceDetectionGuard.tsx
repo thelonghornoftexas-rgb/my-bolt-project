@@ -141,7 +141,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
           backdropFilter: 'blur(12px)',
           border: hasAlert
             ? '1px solid rgba(224,85,85,0.5)'
-            : '1px solid rgba(201,168,76,0.25)',
+            : '1px solid rgba(0,102,255,0.25)',
           boxShadow: hasAlert
             ? '0 4px 30px rgba(224,85,85,0.3)'
             : '0 4px 24px rgba(0,0,0,0.5)',
@@ -151,23 +151,23 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
         <button
           onClick={() => setExpanded(e => !e)}
           className="w-full flex items-center justify-between px-2.5 py-1.5"
-          style={{ borderBottom: expanded ? '1px solid rgba(201,168,76,0.12)' : 'none' }}
+          style={{ borderBottom: expanded ? '1px solid rgba(0,102,255,0.12)' : 'none' }}
         >
           <div className="flex items-center gap-1.5">
             {hasAlert ? (
-              <ShieldAlert size={11} color="#e05555" />
+              <ShieldAlert size={11} color="#cc3300" />
             ) : (
-              <Video size={11} color="#c9a84c" />
+              <Video size={11} color="#0066ff" />
             )}
             <span className="font-cinzel text-[8px] tracking-[0.15em] font-semibold"
-              style={{ color: hasAlert ? '#e05555' : '#c9a84c' }}>
+              style={{ color: hasAlert ? '#cc3300' : '#0066ff' }}>
               {hasAlert ? 'AI ALERT' : 'AI GUARD'}
             </span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full"
               style={{
-                background: hasAlert ? '#e05555' : modelLoaded ? '#2ecc71' : '#c9a84c',
+                background: hasAlert ? '#cc3300' : modelLoaded ? '#00aa7a' : '#0066ff',
                 animation: 'pulse-ring 1.5s ease infinite',
               }} />
             {expanded ? <ChevronDown size={10} style={{ color: 'rgba(255,255,255,0.3)' }} /> : <ChevronUp size={10} style={{ color: 'rgba(255,255,255,0.3)' }} />}
@@ -193,8 +193,8 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
                 <div className="absolute inset-0 pointer-events-none">
                   <div className="absolute inset-x-0 h-0.5"
                     style={{
-                      background: 'rgba(201,168,76,0.6)',
-                      boxShadow: '0 0 8px rgba(201,168,76,0.4)',
+                      background: 'rgba(0,102,255,0.6)',
+                      boxShadow: '0 0 8px rgba(0,102,255,0.4)',
                       animation: 'scanline 2s ease-in-out infinite',
                     }} />
                 </div>
@@ -203,8 +203,8 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
               {!modelLoaded && !modelError && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5"
                   style={{ background: 'rgba(0,0,0,0.7)' }}>
-                  <Loader2 size={16} className="animate-spin" color="#c9a84c" />
-                  <span className="font-cinzel text-[7px] tracking-widest" style={{ color: '#c9a84c' }}>
+                  <Loader2 size={16} className="animate-spin" color="#0066ff" />
+                  <span className="font-cinzel text-[7px] tracking-widest" style={{ color: '#0066ff' }}>
                     LOADING AI...
                   </span>
                 </div>
@@ -213,7 +213,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
               {modelError && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2"
                   style={{ background: 'rgba(0,0,0,0.8)' }}>
-                  <ShieldAlert size={14} color="#e05555" />
+                  <ShieldAlert size={14} color="#cc3300" />
                   <span className="text-[8px] text-center" style={{ color: 'rgba(255,255,255,0.6)' }}>
                     {modelError}
                   </span>
@@ -222,7 +222,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
               {/* Confidence badge */}
               {scanning && confidence > 0 && (
                 <div className="absolute top-1 right-1 px-1 py-0.5 rounded font-mono text-[7px] font-bold"
-                  style={{ background: 'rgba(0,0,0,0.8)', color: '#e05555' }}>
+                  style={{ background: 'rgba(0,0,0,0.8)', color: '#cc3300' }}>
                   {confidence}%
                 </div>
               )}
@@ -233,7 +233,7 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
               <div className="space-y-1.5">
                 <div className="p-1.5 rounded"
                   style={{ background: 'rgba(224,85,85,0.1)', border: '1px solid rgba(224,85,85,0.3)' }}>
-                  <p className="font-cinzel text-[8px] tracking-wider font-bold mb-0.5" style={{ color: '#e05555' }}>
+                  <p className="font-cinzel text-[8px] tracking-wider font-bold mb-0.5" style={{ color: '#cc3300' }}>
                     DEVICE DETECTED
                   </p>
                   <p className="text-[9px]" style={{ color: 'rgba(255,255,255,0.7)' }}>
@@ -246,9 +246,9 @@ export default function DeviceDetectionGuard({ onDeviceDetected, onClear, active
                 <button onClick={handleDismiss}
                   className="w-full flex items-center justify-center gap-1 py-1 rounded font-cinzel text-[8px] tracking-widest font-bold transition-colors"
                   style={{
-                    background: 'rgba(201,168,76,0.12)',
-                    border: '1px solid rgba(201,168,76,0.3)',
-                    color: '#c9a84c',
+                    background: 'rgba(0,102,255,0.12)',
+                    border: '1px solid rgba(0,102,255,0.3)',
+                    color: '#0066ff',
                   }}>
                   <X size={10} />
                   ACKNOWLEDGE & RESCAN

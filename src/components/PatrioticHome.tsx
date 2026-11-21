@@ -19,7 +19,7 @@ interface Props {
 const PARTY_COLORS: Record<string, string> = {
   Democratic: '#0a3161',
   Republican: '#b31942',
-  Libertarian: '#c9a84c',
+  Libertarian: '#0066ff',
   Green: '#2e7a4a',
   Independent: '#6a4e18',
 };
@@ -80,7 +80,7 @@ const PARTIES = [
   {
     name: 'Libertarian Party',
     founded: 1971,
-    color: '#c9a84c',
+    color: '#0066ff',
     symbol: '🦔',
     ideology: 'Minimal government, civil liberty, free markets',
     description: 'America\'s third-largest party advocates for maximum individual freedom and a non-interventionist foreign policy.',
@@ -188,13 +188,13 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
           style={{
             background: 'rgba(0,0,0,0.92)',
             backdropFilter: 'blur(14px)',
-            borderBottom: '1px solid rgba(201,168,76,0.2)',
+            borderBottom: '1px solid rgba(0,102,255,0.2)',
           }}
         >
           <div className="flex items-center gap-3">
             <EagleSeal size={32} />
             <div>
-              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#c9a84c' }}>CIVICPULSE</p>
+              <p className="font-cinzel font-bold text-sm tracking-wider" style={{ color: '#0066ff' }}>CIVICPULSE</p>
               <p className="text-[9px] tracking-[0.18em]" style={{ color: 'rgba(255,255,255,0.4)' }}>STUDENT ELECTION TERMINAL · HS</p>
             </div>
           </div>
@@ -222,20 +222,20 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                 onClick={() => profile ? setAccountMenuOpen(o => !o) : onOpenAccount()}
                 className="flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200"
                 style={{
-                  color: profile ? '#c9a84c' : 'rgba(255,255,255,0.7)',
-                  border: `1px solid ${profile ? 'rgba(201,168,76,0.35)' : 'rgba(255,255,255,0.12)'}`,
-                  background: profile ? 'rgba(201,168,76,0.08)' : 'rgba(255,255,255,0.03)',
+                  color: profile ? '#0066ff' : 'rgba(255,255,255,0.7)',
+                  border: `1px solid ${profile ? 'rgba(0,102,255,0.35)' : 'rgba(15,23,42,0.12)'}`,
+                  background: profile ? 'rgba(0,102,255,0.08)' : 'rgba(255,255,255,0.03)',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(201,168,76,0.6)'; e.currentTarget.style.boxShadow = '0 0 12px rgba(201,168,76,0.25)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = profile ? 'rgba(201,168,76,0.35)' : 'rgba(255,255,255,0.12)'; e.currentTarget.style.boxShadow = 'none'; }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,102,255,0.6)'; e.currentTarget.style.boxShadow = '0 0 12px rgba(0,102,255,0.25)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = profile ? 'rgba(0,102,255,0.35)' : 'rgba(15,23,42,0.12)'; e.currentTarget.style.boxShadow = 'none'; }}
               >
                 {profile?.avatar_url ? (
                   <img src={profile.avatar_url} alt={profile.nickname}
                     className="w-8 h-8 rounded-full object-cover"
-                    style={{ border: '1.5px solid rgba(201,168,76,0.5)' }} />
+                    style={{ border: '1.5px solid rgba(0,102,255,0.5)' }} />
                 ) : (
                   <span className="w-8 h-8 rounded-full flex items-center justify-center"
-                    style={{ border: '1.5px solid rgba(201,168,76,0.4)', background: 'rgba(201,168,76,0.1)' }}>
+                    style={{ border: '1.5px solid rgba(0,102,255,0.4)', background: 'rgba(0,102,255,0.1)' }}>
                     <UserCircle size={18} />
                   </span>
                 )}
@@ -254,8 +254,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                     style={{
                       background: 'rgba(6,6,8,0.96)',
                       backdropFilter: 'blur(14px)',
-                      border: '1px solid rgba(201,168,76,0.25)',
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.8), 0 0 24px rgba(201,168,76,0.08)',
+                      border: '1px solid rgba(0,102,255,0.25)',
+                      boxShadow: '0 8px 32px rgba(0,0,0,0.8), 0 0 24px rgba(0,102,255,0.08)',
                       animation: 'fade-in-up 0.2s ease',
                       fontFamily: "'Inter', sans-serif",
                     }}
@@ -263,15 +263,15 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                     {/* Tricolor accent line */}
                     <div className="flex h-0.5">
                       <div className="flex-1" style={{ background: '#b31942' }} />
-                      <div className="flex-1" style={{ background: '#fff8e7' }} />
+                      <div className="flex-1" style={{ background: '#ffffff' }} />
                       <div className="flex-1" style={{ background: '#0a3161' }} />
                     </div>
 
                     {/* Identity header */}
-                    <div className="p-4" style={{ borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
+                    <div className="p-4" style={{ borderBottom: '1px solid rgba(0,102,255,0.12)' }}>
                       <div className="flex items-center gap-1.5 mb-3">
-                        <ShieldCheck size={10} style={{ color: '#c9a84c' }} />
-                        <span className="text-[9px] font-bold uppercase tracking-[0.25em]" style={{ color: '#c9a84c', fontFamily: "'Cinzel', serif" }}>
+                        <ShieldCheck size={10} style={{ color: '#0066ff' }} />
+                        <span className="text-[9px] font-bold uppercase tracking-[0.25em]" style={{ color: '#0066ff', fontFamily: "'Cinzel', serif" }}>
                           STUDENT IDENTITY
                         </span>
                       </div>
@@ -284,11 +284,11 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                           {/* Profile picture with upload */}
                           <div className="relative flex-shrink-0">
                             <div className="w-12 h-12 overflow-hidden flex items-center justify-center rounded-full"
-                              style={{ border: '2px solid rgba(201,168,76,0.35)', background: 'rgba(201,168,76,0.08)' }}>
+                              style={{ border: '2px solid rgba(0,102,255,0.35)', background: 'rgba(0,102,255,0.08)' }}>
                               {profile.avatar_url ? (
                                 <img src={profile.avatar_url} alt={profile.nickname} className="w-full h-full object-cover" />
                               ) : (
-                                <span className="font-bold text-sm" style={{ color: '#c9a84c', fontFamily: "'Cinzel', serif" }}>
+                                <span className="font-bold text-sm" style={{ color: '#0066ff', fontFamily: "'Cinzel', serif" }}>
                                   {profile.nickname.slice(0, 2).toUpperCase()}
                                 </span>
                               )}
@@ -297,10 +297,10 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                               onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
                               disabled={avatarUploading}
                               className="absolute -bottom-1 -right-1 w-6 h-6 flex items-center justify-center transition-all disabled:opacity-50 rounded-full"
-                              style={{ background: 'rgba(6,6,8,0.96)', border: '1px solid rgba(201,168,76,0.4)' }}
+                              style={{ background: 'rgba(6,6,8,0.96)', border: '1px solid rgba(0,102,255,0.4)' }}
                               title="Upload profile picture"
                             >
-                              {avatarUploading ? <Loader2 size={11} className="animate-spin" style={{ color: '#c9a84c' }} /> : <Camera size={12} style={{ color: '#c9a84c' }} />}
+                              {avatarUploading ? <Loader2 size={11} className="animate-spin" style={{ color: '#0066ff' }} /> : <Camera size={12} style={{ color: '#0066ff' }} />}
                             </button>
                             <input
                               ref={fileInputRef}
@@ -311,7 +311,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                             />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-sm truncate" style={{ color: '#fff8e7', fontFamily: "'Playfair Display', serif" }}>{profile.nickname}</p>
+                            <p className="font-bold text-sm truncate" style={{ color: '#ffffff', fontFamily: "'Playfair Display', serif" }}>{profile.nickname}</p>
                             <p className="text-[10px] mt-0.5 truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>@{profile.username}</p>
                           </div>
                         </div>
@@ -321,7 +321,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                         <div className="flex items-center gap-1.5 mt-3 flex-wrap">
                           {profile.clearance_level && (
                             <span className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
-                              style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: '#c9a84c' }}>
+                              style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: '#0066ff' }}>
                               <Lock size={8} /> {profile.clearance_level}
                             </span>
                           )}
@@ -333,15 +333,15 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                           )}
                           {profile.key_fingerprint && (
                             <span className="flex items-center gap-1 text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full"
-                              style={{ background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.2)', color: '#2ecc71' }}>
+                              style={{ background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.2)', color: '#00aa7a' }}>
                               <Fingerprint size={8} /> E2EE
                             </span>
                           )}
                         </div>
 
                         {profile.has_voted && (
-                          <p className="mt-2.5 text-[9px] uppercase tracking-wider flex items-center gap-1.5" style={{ color: '#2ecc71' }}>
-                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#2ecc71', animation: 'cc-pulse-dot 2s infinite' }} />
+                          <p className="mt-2.5 text-[9px] uppercase tracking-wider flex items-center gap-1.5" style={{ color: '#00aa7a' }}>
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#00aa7a', animation: 'cc-pulse-dot 2s infinite' }} />
                             <Vote size={10} /> BALLOT CAST
                           </p>
                         )}
@@ -352,35 +352,35 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                     <button
                       onClick={() => { setAccountMenuOpen(false); onOpenConnect(); }}
                       className="w-full px-4 py-3 flex items-center gap-3 text-left transition-all duration-200 group"
-                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(201,168,76,0.08)' }}
-                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,168,76,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
+                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(0,102,255,0.08)' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,102,255,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.paddingLeft = '16px'; }}
                     >
-                      <UsersRound size={15} style={{ color: '#c9a84c' }} />
+                      <UsersRound size={15} style={{ color: '#0066ff' }} />
                       <span className="text-[11px] font-bold uppercase tracking-wider flex-1" style={{ fontFamily: "'Cinzel', serif" }}>CONNECT WITH PEOPLE</span>
-                      <ChevronRight size={13} style={{ color: 'rgba(201,168,76,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
+                      <ChevronRight size={13} style={{ color: 'rgba(0,102,255,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
                     </button>
                     <button
                       onClick={() => { setAccountMenuOpen(false); if (profile) onOpenProfile(profile); }}
                       className="w-full px-4 py-3 flex items-center gap-3 text-left transition-all duration-200 group"
-                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(201,168,76,0.08)' }}
-                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,168,76,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
+                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(0,102,255,0.08)' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,102,255,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.paddingLeft = '16px'; }}
                     >
-                      <UserCircle size={15} style={{ color: '#c9a84c' }} />
+                      <UserCircle size={15} style={{ color: '#0066ff' }} />
                       <span className="text-[11px] font-bold uppercase tracking-wider flex-1" style={{ fontFamily: "'Cinzel', serif" }}>MY PROFILE</span>
-                      <ChevronRight size={13} style={{ color: 'rgba(201,168,76,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
+                      <ChevronRight size={13} style={{ color: 'rgba(0,102,255,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
                     </button>
                     <button
                       onClick={() => { setAccountMenuOpen(false); onOpenSettings(); }}
                       className="w-full px-4 py-3 flex items-center gap-3 text-left transition-all duration-200 group"
-                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(201,168,76,0.08)' }}
-                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(201,168,76,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
+                      style={{ color: 'rgba(255,255,255,0.7)', borderBottom: '1px solid rgba(0,102,255,0.08)' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,102,255,0.06)'; e.currentTarget.style.paddingLeft = '20px'; }}
                       onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.paddingLeft = '16px'; }}
                     >
-                      <SettingsIcon size={15} style={{ color: '#c9a84c' }} />
+                      <SettingsIcon size={15} style={{ color: '#0066ff' }} />
                       <span className="text-[11px] font-bold uppercase tracking-wider flex-1" style={{ fontFamily: "'Cinzel', serif" }}>SETTINGS</span>
-                      <ChevronRight size={13} style={{ color: 'rgba(201,168,76,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
+                      <ChevronRight size={13} style={{ color: 'rgba(0,102,255,0.3)', opacity: 0, transition: 'opacity 0.2s' }} className="group-hover:opacity-100" />
                     </button>
                     <button
                       onClick={() => setConfirmSignOut(true)}
@@ -418,7 +418,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
 
           <div className="relative z-10 flex flex-col items-center text-center px-6 pt-16 pb-16">
             <EagleSeal size={80} className="mb-5" />
-            <p className="font-cinzel text-[11px] tracking-[0.4em] mb-4" style={{ color: 'rgba(201,168,76,0.9)' }}>
+            <p className="font-cinzel text-[11px] tracking-[0.4em] mb-4" style={{ color: 'rgba(0,102,255,0.9)' }}>
               STUDENT COUNCIL ELECTION AUTHORITY
             </p>
             <h1
@@ -435,7 +435,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               <span style={{ color: '#b31942' }}>By the People.</span><br />
               For the People.
             </h1>
-            <p className="font-cinzel text-sm tracking-[0.22em] mb-2" style={{ color: '#e8d9b0' }}>
+            <p className="font-cinzel text-sm tracking-[0.22em] mb-2" style={{ color: '#627d98' }}>
               E Pluribus Unum · Land of the Free · Since 1776
             </p>
             <p className="text-sm max-w-lg mt-3 mb-8" style={{ color: 'rgba(255,255,255,0.55)' }}>
@@ -466,8 +466,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
         <section className="px-5 py-12 reveal">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#2ecc71' }} />
-              <p className="font-cinzel text-[10px] tracking-[0.3em]" style={{ color: 'rgba(201,168,76,0.85)' }}>
+              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#00aa7a' }} />
+              <p className="font-cinzel text-[10px] tracking-[0.3em]" style={{ color: 'rgba(0,102,255,0.85)' }}>
                 LIVE POLLING DATA · REALTIME BALLOT COUNT
               </p>
             </div>
@@ -480,13 +480,13 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
 
             <div className="us-panel overflow-hidden">
               <div className="px-4 sm:px-6 py-4 flex items-center justify-between"
-                style={{ borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
-                <p className="font-cinzel text-xs tracking-widest flex items-center gap-2" style={{ color: 'rgba(201,168,76,0.85)' }}>
+                style={{ borderBottom: '1px solid rgba(0,102,255,0.15)' }}>
+                <p className="font-cinzel text-xs tracking-widest flex items-center gap-2" style={{ color: 'rgba(0,102,255,0.85)' }}>
                   <TrendingUp size={13} /> OFFICIAL TALLY
                 </p>
                 {leading && !loading && (
                   <p className="font-mono text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
-                    LEADING: <span style={{ color: '#c9a84c' }}>{leading.candidate_name}</span>
+                    LEADING: <span style={{ color: '#0066ff' }}>{leading.candidate_name}</span>
                   </p>
                 )}
               </div>
@@ -498,7 +498,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                 ) : tally.map((row, i) => {
                   const pct = totalVotes > 0 ? (row.vote_count / totalVotes) * 100 : 0;
                   const barWidth = (row.vote_count / maxVotes) * 100;
-                  const color = PARTY_COLORS[row.party] ?? '#c9a84c';
+                  const color = PARTY_COLORS[row.party] ?? '#0066ff';
                   const isLeading = i === 0;
                   return (
                     <div key={row.candidate_id}>
@@ -506,7 +506,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           {isLeading && (
                             <span className="font-cinzel text-[8px] font-bold tracking-widest px-1.5 py-0.5 rounded flex-shrink-0"
-                              style={{ background: 'rgba(201,168,76,0.2)', color: '#c9a84c' }}>
+                              style={{ background: 'rgba(0,102,255,0.2)', color: '#0066ff' }}>
                               LEAD
                             </span>
                           )}
@@ -521,7 +521,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                           {row.vote_count.toLocaleString()} · {pct.toFixed(1)}%
                         </span>
                       </div>
-                      <div className="h-8 rounded overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                      <div className="h-8 rounded overflow-hidden" style={{ background: 'rgba(15,23,42,0.04)' }}>
                         <div
                           className="h-full rounded transition-all duration-700 ease-out flex items-center pl-3"
                           style={{
@@ -549,7 +549,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
         <section className="px-5 py-14 reveal" style={{ background: 'rgba(6,6,8,0.6)' }}>
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <p className="font-cinzel text-[10px] tracking-[0.35em] mb-2" style={{ color: 'rgba(201,168,76,0.85)' }}>
+              <p className="font-cinzel text-[10px] tracking-[0.35em] mb-2" style={{ color: 'rgba(0,102,255,0.85)' }}>
                 ON THE SHOULDERS OF GIANTS
               </p>
               <h2 className="font-playfair font-black text-3xl sm:text-4xl" style={{ color: 'white' }}>
@@ -567,9 +567,9 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                   style={{
                     aspectRatio: '3/4',
                     border: activeFigure === i
-                      ? '2px solid #c9a84c'
-                      : '2px solid rgba(201,168,76,0.15)',
-                    boxShadow: activeFigure === i ? '0 0 24px rgba(201,168,76,0.35)' : 'none',
+                      ? '2px solid #0066ff'
+                      : '2px solid rgba(0,102,255,0.15)',
+                    boxShadow: activeFigure === i ? '0 0 24px rgba(0,102,255,0.35)' : 'none',
                     transition: 'all 0.3s ease',
                     cursor: 'pointer',
                     background: 'none',
@@ -592,11 +592,11 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                   {/* Active shimmer ring */}
                   {activeFigure === i && (
                     <div className="absolute inset-0 rounded" style={{
-                      boxShadow: 'inset 0 0 0 2px rgba(201,168,76,0.6)',
+                      boxShadow: 'inset 0 0 0 2px rgba(0,102,255,0.6)',
                     }} />
                   )}
                   <div className="absolute bottom-0 left-0 right-0 p-2 text-left">
-                    <p className="font-cinzel font-bold text-[10px] leading-tight" style={{ color: activeFigure === i ? '#c9a84c' : 'white' }}>
+                    <p className="font-cinzel font-bold text-[10px] leading-tight" style={{ color: activeFigure === i ? '#0066ff' : 'white' }}>
                       {fig.name}
                     </p>
                     <p className="font-mono text-[8px] mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
@@ -609,7 +609,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
 
             {/* Quote spotlight */}
             <div className="us-panel p-7 relative overflow-hidden">
-              <Quote size={50} className="absolute top-4 right-4" style={{ color: 'rgba(201,168,76,0.08)' }} />
+              <Quote size={50} className="absolute top-4 right-4" style={{ color: 'rgba(0,102,255,0.08)' }} />
               <div key={activeFigure} style={{ animation: 'fade-in-up 0.45s ease both' }}>
                 <p className="font-playfair text-lg sm:text-xl italic leading-relaxed mb-5"
                   style={{ color: 'rgba(255,255,255,0.88)' }}>
@@ -617,12 +617,12 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                 </p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0"
-                    style={{ border: '1.5px solid rgba(201,168,76,0.4)' }}>
+                    style={{ border: '1.5px solid rgba(0,102,255,0.4)' }}>
                     <img src={FIGURES[activeFigure].img} alt={FIGURES[activeFigure].name}
                       className="w-full h-full object-cover object-top" />
                   </div>
                   <div>
-                    <p className="font-cinzel font-semibold text-sm" style={{ color: '#c9a84c' }}>
+                    <p className="font-cinzel font-semibold text-sm" style={{ color: '#0066ff' }}>
                       {FIGURES[activeFigure].name}
                     </p>
                     <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>
@@ -649,7 +649,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               <p className="font-cinzel font-black text-xl sm:text-3xl tracking-widest" style={{ color: 'white' }}>
                 ONE NATION UNDER GOD
               </p>
-              <p className="font-cinzel text-[11px] tracking-[0.3em] mt-2" style={{ color: 'rgba(201,168,76,0.85)' }}>
+              <p className="font-cinzel text-[11px] tracking-[0.3em] mt-2" style={{ color: 'rgba(0,102,255,0.85)' }}>
                 UNITED · EVERY VOICE COUNTS · TOGETHER WE DECIDE
               </p>
             </div>
@@ -660,7 +660,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
         <section className="px-5 py-14 reveal">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <p className="font-cinzel text-[10px] tracking-[0.35em] mb-2" style={{ color: 'rgba(201,168,76,0.85)' }}>
+              <p className="font-cinzel text-[10px] tracking-[0.35em] mb-2" style={{ color: 'rgba(0,102,255,0.85)' }}>
                 THE AMERICAN POLITICAL TRADITION
               </p>
               <h2 className="font-playfair font-black text-3xl sm:text-4xl" style={{ color: 'white' }}>
@@ -708,7 +708,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
             ].map(item => (
               <div key={item.title} className="us-panel p-6 text-center">
                 <div className="w-11 h-11 rounded-full mx-auto mb-3 flex items-center justify-center"
-                  style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.3)', color: '#c9a84c' }}>
+                  style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.3)', color: '#0066ff' }}>
                   {item.icon}
                 </div>
                 <p className="font-cinzel font-semibold text-sm mb-2" style={{ color: 'white' }}>{item.title}</p>
@@ -724,8 +724,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
         <section className="px-5 py-14 reveal" style={{ background: 'rgba(6,6,8,0.6)' }}>
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-10">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-3" style={{ background: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.3)' }}>
-                <BookOpen size={22} style={{ color: '#c9a84c' }} />
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-3" style={{ background: 'rgba(0,102,255,0.12)', border: '1px solid rgba(0,102,255,0.3)' }}>
+                <BookOpen size={22} style={{ color: '#0066ff' }} />
               </div>
               <h2 className="font-cinzel text-2xl md:text-3xl font-bold" style={{ color: 'white' }}>How to Use CivicPulse</h2>
               <p className="text-sm mt-2 max-w-xl mx-auto" style={{ color: 'rgba(255,255,255,0.55)' }}>
@@ -747,18 +747,18 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                   className="rounded-lg p-5 transition-all duration-300 hover:translate-y-[-2px]"
                   style={{
                     background: 'linear-gradient(135deg, rgba(12,12,16,0.7) 0%, rgba(6,6,8,0.5) 100%)',
-                    border: '1px solid rgba(201,168,76,0.08)',
+                    border: '1px solid rgba(0,102,255,0.08)',
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(201,168,76,0.25)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(201,168,76,0.08)'; e.currentTarget.style.boxShadow = 'none'; }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,102,255,0.25)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(0,102,255,0.08)'; e.currentTarget.style.boxShadow = 'none'; }}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: '#c9a84c' }}>
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: '#0066ff' }}>
                       {item.icon}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-bold tracking-widest" style={{ color: 'rgba(201,168,76,0.5)' }}>{item.step}</span>
+                        <span className="text-[10px] font-bold tracking-widest" style={{ color: 'rgba(0,102,255,0.5)' }}>{item.step}</span>
                         <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.2)' }}>—</span>
                         <h3 className="font-cinzel text-sm font-semibold" style={{ color: 'white' }}>{item.title}</h3>
                       </div>
@@ -816,7 +816,7 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
               <div className="flex gap-3">
                 <button onClick={() => setConfirmSignOut(false)} disabled={signingOut}
                   className="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-opacity disabled:opacity-50"
-                  style={{ color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent' }}>
+                  style={{ color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(15,23,42,0.12)', background: 'transparent' }}>
                   Cancel
                 </button>
                 <button onClick={async () => { setSigningOut(true); await new Promise(r => setTimeout(r, 300)); setSigningOut(false); setConfirmSignOut(false); setAccountMenuOpen(false); onSignOut(); }} disabled={signingOut}

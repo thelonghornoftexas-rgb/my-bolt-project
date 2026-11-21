@@ -13,7 +13,7 @@ interface Props {
 const PARTY_LIST: { value: Exclude<PartyOption, null>; label: string; color: string }[] = [
   { value: 'Democratic', label: 'Democratic', color: '#0a3161' },
   { value: 'Republican', label: 'Republican', color: '#b31942' },
-  { value: 'Libertarian', label: 'Libertarian', color: '#c9a84c' },
+  { value: 'Libertarian', label: 'Libertarian', color: '#0066ff' },
   { value: 'Green', label: 'Green', color: '#2e7a4a' },
   { value: 'Independent', label: 'Independent', color: '#6a4e18' },
   { value: 'Progressivists', label: 'Progressivists', color: '#1f6f8b' },

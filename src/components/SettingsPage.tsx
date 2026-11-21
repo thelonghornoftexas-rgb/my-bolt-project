@@ -20,14 +20,14 @@ const US = {
   blue: '#0a3161',
   blueDeep: '#06203f',
   blueLight: '#134a8f',
-  white: '#fff8e7',
-  gold: '#c9a84c',
+  white: '#ffffff',
+  gold: '#0066ff',
   goldLight: '#e8c97a',
-  green: '#2ecc71',
+  green: '#00aa7a',
   cyan: '#38bdf8',
   text: 'rgba(255,255,255,0.65)',
   textDim: 'rgba(255,255,255,0.4)',
-  border: 'rgba(201,168,76,0.2)',
+  border: 'rgba(0,102,255,0.2)',
 };
 
 const CINZEL = "'Cinzel', serif";
@@ -213,7 +213,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
             <EagleSeal size={120} />
           </div>
           <div className="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center"
-            style={{ background: 'rgba(201,168,76,0.08)', border: `1px solid ${US.border}` }}>
+            style={{ background: 'rgba(0,102,255,0.08)', border: `1px solid ${US.border}` }}>
             <ShieldCheck size={26} style={{ color: US.gold }} />
           </div>
           <div className="flex flex-col items-start relative">
@@ -240,7 +240,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
               {!editingAccount && (
                 <button onClick={startEditAccount}
                   className="flex items-center gap-1.5 text-xs font-semibold transition-opacity hover:opacity-80 rounded-full px-3 py-1"
-                  style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
+                  style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
                   <Edit2 size={12} /> Edit
                 </button>
               )}
@@ -252,10 +252,10 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                   {profile.avatar_url ? (
                     <img src={profile.avatar_url} alt={displayName}
                       className="rounded-full object-cover"
-                      style={{ width: 56, height: 56, border: '2px solid rgba(201,168,76,0.4)', padding: 2 }} />
+                      style={{ width: 56, height: 56, border: '2px solid rgba(0,102,255,0.4)', padding: 2 }} />
                   ) : (
                     <div className="flex items-center justify-center font-bold text-lg rounded-full"
-                      style={{ width: 56, height: 56, background: 'linear-gradient(135deg, #1a1a22, #7f1836)', border: '2px solid rgba(201,168,76,0.4)', color: US.white, fontFamily: CINZEL }}>
+                      style={{ width: 56, height: 56, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.4)', color: US.white, fontFamily: CINZEL }}>
                       {displayName.slice(0, 2).toUpperCase()}
                     </div>
                   )}
@@ -263,7 +263,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     onClick={() => fileInputRef.current?.click()}
                     disabled={avatarUploading}
                     className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center transition-opacity disabled:opacity-50"
-                    style={{ background: '#0a0a0e', border: '1px solid rgba(201,168,76,0.4)' }}
+                    style={{ background: '#0a0a0e', border: '1px solid rgba(0,102,255,0.4)' }}
                     title="Upload photo"
                     aria-label="Upload photo">
                     {avatarUploading ? <Loader2 size={13} className="animate-spin" style={{ color: US.gold }} /> : <Camera size={13} style={{ color: US.gold }} />}
@@ -276,7 +276,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <input type="text" value={draft.full_legal_name} onChange={e => setDraft({ ...draft, full_legal_name: e.target.value })}
                       placeholder="Full legal name"
                       className="w-full px-3 py-2 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }} />
+                      style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
                   ) : (
                     <p className="text-base font-bold truncate" style={{ color: US.white, fontFamily: PLAYFAIR }}>{displayName}</p>
                   )}
@@ -294,7 +294,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                       </span>
                     ) : (
                       <span className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full flex-shrink-0"
-                        style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
+                        style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
                         <span className="w-1.5 h-1.5 rounded-full" style={{ background: US.gold, animation: 'cc-pulse-dot 2s infinite' }} />
                         Not Voted
                       </span>
@@ -311,7 +311,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <label className="block text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: US.textDim, fontFamily: CINZEL }}>Agency / Department</label>
                     <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }}>
+                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
                       <option value="">— Select agency —</option>
                       {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
                     </select>
@@ -320,7 +320,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <label className="block text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: US.textDim, fontFamily: CINZEL }}>Clearance Level</label>
                     <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }}>
+                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }}>
                       <option value="">— Select level —</option>
                       {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                     </select>
@@ -330,7 +330,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                     <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={2}
                       placeholder="Short bio (optional, max 280 chars)"
                       className="w-full px-3 py-2.5 rounded-lg text-sm outline-none resize-none"
-                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }} />
+                      style={{ background: 'rgba(10,10,14,0.6)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
                     <div className="text-right mt-1"><span className="text-[10px]" style={{ color: US.textDim, fontFamily: CINZEL }}>{draft.bio.length}/280</span></div>
                   </div>
 
@@ -362,7 +362,7 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                   )}
                   {profile.agency_id && (
                     <span className="text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
-                      style={{ background: 'rgba(201,168,76,0.1)', border: '1px solid rgba(201,168,76,0.2)', color: US.goldLight, fontFamily: CINZEL }}>
+                      style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.2)', color: US.goldLight, fontFamily: CINZEL }}>
                       {profile.agency_id}
                     </span>
                   )}
@@ -491,7 +491,7 @@ function EditField({ label, value, onChange, placeholder }: {
       </label>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-        style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(201,168,76,0.2)', color: US.white, fontFamily: INTER }} />
+        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: US.white, fontFamily: INTER }} />
     </div>
   );
 }
@@ -539,7 +539,7 @@ function ToggleRow({ icon, label, description, checked, onChange, isLast }: {
   return (
     <div className="px-5 py-4 flex items-center gap-4" style={{ borderBottom: isLast ? 'none' : `1px solid ${US.border}` }}>
       <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-        style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid rgba(201,168,76,0.12)' }}>
+        style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.12)' }}>
         <span style={{ color: US.gold }}>{icon}</span>
       </div>
       <div className="flex-1 min-w-0">
@@ -561,8 +561,8 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       style={{
         width: 42,
         height: 24,
-        background: checked ? 'rgba(201,168,76,0.25)' : 'rgba(255,255,255,0.08)',
-        border: `1px solid ${checked ? 'rgba(201,168,76,0.5)' : 'rgba(255,255,255,0.12)'}`,
+        background: checked ? 'rgba(0,102,255,0.25)' : 'rgba(15,23,42,0.06)',
+        border: `1px solid ${checked ? 'rgba(0,102,255,0.5)' : 'rgba(15,23,42,0.12)'}`,
         borderRadius: 12,
         cursor: 'pointer',
       }}

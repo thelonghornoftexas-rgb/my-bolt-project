@@ -411,9 +411,9 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
 
   if (!active) return null;
 
-  const headerColor = securityBlocked ? '#e05555' : hasFailure ? '#e05555' : '#c9a84c';
+  const headerColor = securityBlocked ? '#cc3300' : hasFailure ? '#cc3300' : '#0066ff';
   const statusText = securityBlocked ? 'BREACH' : hasFailure ? 'WARNING' : 'ACTIVE';
-  const statusBg = securityBlocked ? '#e05555' : hasFailure ? '#e05555' : '#2ecc71';
+  const statusBg = securityBlocked ? '#cc3300' : hasFailure ? '#cc3300' : '#00aa7a';
 
   return (
     <>
@@ -468,7 +468,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
               ? '2px solid rgba(224,85,85,0.7)'
               : hasFailure
                 ? '1px solid rgba(224,85,85,0.4)'
-                : '1px solid rgba(201,168,76,0.25)',
+                : '1px solid rgba(0,102,255,0.25)',
             boxShadow: securityBlocked
               ? '0 -4px 30px rgba(224,85,85,0.25)'
               : '0 -2px 16px rgba(0,0,0,0.4)',
@@ -488,7 +488,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
               <div className="absolute bottom-0 left-0 right-0 h-0.5" style={{ background: 'rgba(0,0,0,0.6)' }}>
                 <div className="h-full" style={{
                   width: `${Math.min(audioLevel * 10, 100)}%`,
-                  background: audioLevel < SILENCE_THRESHOLD ? '#2ecc71' : '#e05555',
+                  background: audioLevel < SILENCE_THRESHOLD ? '#00aa7a' : '#cc3300',
                   transition: 'width 0.1s',
                 }} />
               </div>
@@ -516,14 +516,14 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
                 const Icon = scan.icon;
                 const isScanning = scan.status === 'scanning';
                 const isFail = scan.status === 'fail';
-                const color = isFail ? '#e05555' : isScanning ? '#c9a84c' : '#2ecc71';
+                const color = isFail ? '#cc3300' : isScanning ? '#0066ff' : '#00aa7a';
 
                 return (
                   <div
                     key={scan.key}
                     className="flex items-center gap-1.5 px-2 py-1 rounded flex-shrink-0 transition-all"
                     style={{
-                      background: isFail ? 'rgba(224,85,85,0.12)' : isScanning ? 'rgba(201,168,76,0.06)' : 'rgba(46,204,113,0.05)',
+                      background: isFail ? 'rgba(224,85,85,0.12)' : isScanning ? 'rgba(0,102,255,0.06)' : 'rgba(46,204,113,0.05)',
                     }}
                     title={scan.detail}
                   >
@@ -540,7 +540,7 @@ export default function SecurityMonitor({ active, onFailure, onGazeWarning }: Pr
             <div className="flex-shrink-0 px-1.5 py-0.5 rounded font-mono text-[8px] font-bold"
               style={{
                 background: 'rgba(0,0,0,0.5)',
-                color: faceCount === 1 ? '#2ecc71' : faceCount > 1 ? '#e05555' : '#c9a84c',
+                color: faceCount === 1 ? '#00aa7a' : faceCount > 1 ? '#cc3300' : '#0066ff',
               }}>
               {faceCount === 0 ? '—' : faceCount === 1 ? '1' : `${faceCount}P`}
             </div>

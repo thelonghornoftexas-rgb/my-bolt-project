@@ -10,7 +10,7 @@ import VoteSealed from '@/components/VoteSealed';
 import VoteReceipt from '@/components/VoteReceipt';
 import AdminDashboard from '@/components/AdminDashboard';
 import LiveResults from '@/components/LiveResults';
-import PatrioticHome from '@/components/PatrioticHome';
+import CivicPulseHome from '@/components/CivicPulseHome';
 import CreateAccountModal from '@/components/CreateAccountModal';
 import ConnectPeople from '@/components/ConnectPeople';
 import ChatScreen from '@/components/ChatScreen';
@@ -541,7 +541,7 @@ export default function App() {
       return (
         <>
           <SecurityAlertBanner />
-          <PatrioticHome
+          <CivicPulseHome
             onBeginVoting={handleBeginVoting}
             onViewResults={handleViewResults}
             onOpenAccount={() => setAccountModalOpen(true)}

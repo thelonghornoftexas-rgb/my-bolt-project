@@ -528,10 +528,10 @@ export default function App() {
     case 'intro':
       if (checkingAuth) {
         return (
-          <div className="fixed inset-0 flex items-center justify-center bg-[#030712]">
+          <div className="fixed inset-0 flex items-center justify-center bg-slate-50">
             <div className="flex flex-col items-center gap-4">
-              <div className="w-10 h-10 rounded-full border-2 border-[#c9a84c]/30 border-t-[#c9a84c] animate-spin" />
-              <p className="font-cinzel text-[10px] tracking-[0.3em] text-[#c9a84c]/60">RESTORING SESSION…</p>
+              <div className="w-10 h-10 rounded-full border-2 border-accent-200 border-t-accent-500 animate-spin" />
+              <p className="font-mono text-[10px] tracking-[0.3em] text-slate-400">RESTORING SESSION…</p>
             </div>
   </div>
         );

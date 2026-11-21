@@ -121,7 +121,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           </div>
           {/* Selection indicator */}
           <div className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center transition-all ${
-            isSelected ? 'bg-accent-500 text-primary-900 scale-100' : 'border-2 border-slate-200 bg-transparent scale-90'
+            isSelected ? 'bg-accent-500 text-white scale-100' : 'border-2 border-slate-200 bg-transparent scale-90'
           }`}>
             {isSelected && <Check size={16} />}
           </div>
@@ -143,7 +143,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           <button
             onClick={() => toggleRank(c.id)}
             className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold flex-shrink-0 transition-all ${
-              rank !== null ? 'bg-accent-500 text-primary-900' : 'border-2 border-dashed border-slate-300 text-slate-400 hover:border-accent-400 hover:text-accent-500'
+              rank !== null ? 'bg-accent-500 text-white' : 'border-2 border-dashed border-slate-300 text-slate-400 hover:border-accent-400 hover:text-accent-500'
             }`}
             aria-label={rank !== null ? `Remove ${c.name}` : `Add ${c.name}`}
           >
@@ -189,7 +189,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             if (!c) return null;
             return (
               <div key={id} className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 border border-slate-200">
-                <div className="w-8 h-8 rounded-lg bg-accent-500 text-primary-900 font-bold flex items-center justify-center text-sm flex-shrink-0">{i + 1}</div>
+                <div className="w-8 h-8 rounded-lg bg-accent-500 text-white font-bold flex items-center justify-center text-sm flex-shrink-0">{i + 1}</div>
                 <div className="w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs text-primary-900"
                   style={{ background: c.partyColor }}>
                   {c.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
@@ -228,7 +228,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
         <div className="max-w-2xl mx-auto px-5 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary-900 flex items-center justify-center">
-              <Vote size={16} className="text-primary-900" />
+              <Vote size={16} className="text-white" />
             </div>
             <div>
               <p className="font-bold text-sm text-primary-900 leading-none">CivicPulse</p>
@@ -253,7 +253,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             <div key={label} className="flex items-center gap-2">
               <div className={`flex items-center gap-1.5 ${i === currentStepIdx ? 'text-primary-900' : i < currentStepIdx ? 'text-success-600' : 'text-slate-300'}`}>
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  i === currentStepIdx ? 'bg-primary-900 text-primary-900' : i < currentStepIdx ? 'bg-success-500 text-primary-900' : 'bg-slate-200 text-slate-400'
+                  i === currentStepIdx ? 'bg-primary-900 text-white' : i < currentStepIdx ? 'bg-success-500 text-white' : 'bg-slate-200 text-slate-400'
                 }`}>
                   {i < currentStepIdx ? <Check size={12} /> : i + 1}
                 </div>
@@ -374,7 +374,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 <div key={s.label} className="flex flex-col items-center gap-1.5"
                   style={{ opacity: cryptoProgress >= s.threshold ? 1 : 0.3, transition: 'opacity 0.3s' }}>
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                    cryptoProgress >= s.threshold ? 'bg-accent-500 text-primary-900' : 'bg-slate-100 text-slate-300'
+                    cryptoProgress >= s.threshold ? 'bg-accent-500 text-white' : 'bg-slate-100 text-slate-300'
                   }`}>{s.icon}</div>
                   <span className="text-[10px] font-medium text-slate-400">{s.label}</span>
                   {i < 3 && <div />}

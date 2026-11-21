@@ -133,7 +133,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
           {/* Header */}
           <div className="flex justify-center mb-4">
             <div className="w-14 h-14 rounded-2xl bg-primary-900 flex items-center justify-center shadow-lg shadow-primary-900/20">
-              <Vote size={26} className="text-primary-900" />
+              <Vote size={26} className="text-white" />
             </div>
           </div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-center mb-1 font-semibold text-accent-600">

@@ -128,7 +128,7 @@ export default function CivicPulseHome({
           {/* Brand */}
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-primary-900 flex items-center justify-center flex-shrink-0">
-              <Vote size={18} className="text-primary-900" />
+              <Vote size={18} className="text-white" />
             </div>
             <div>
               <p className="font-bold text-base text-primary-900 tracking-tight leading-none">CivicPulse</p>
@@ -155,7 +155,7 @@ export default function CivicPulseHome({
           {/* Account */}
           <div className="relative flex items-center gap-2">
             <button onClick={onBeginVoting}
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-900 text-primary-900 text-sm font-semibold hover:bg-primary-800 transition-all">
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-900 text-white text-sm font-semibold hover:bg-primary-800 transition-all">
               <Vote size={15} /> Cast Ballot
             </button>
             <button
@@ -311,7 +311,7 @@ export default function CivicPulseHome({
                     }`}
                   >
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                      isSelected ? 'bg-accent-500 text-primary-900' : 'bg-primary-50 text-primary-700'
+                      isSelected ? 'bg-accent-500 text-white' : 'bg-primary-50 text-primary-700'
                     }`}>
                       {tpl.icon}
                     </div>
@@ -335,7 +335,7 @@ export default function CivicPulseHome({
 
             {selectedTemplate && (
               <div className="mt-6 rounded-2xl bg-primary-900 p-6 text-center" style={{ animation: 'fade-in-up 0.3s ease' }}>
-                <p className="text-primary-900 font-medium mb-3">
+                <p className="text-white font-medium mb-3">
                   {TEMPLATES.find(t => t.id === selectedTemplate)?.name} template selected. Ready to set up your election?
                 </p>
                 <button onClick={onOpenAdmin}
@@ -477,7 +477,7 @@ export default function CivicPulseHome({
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-primary-900 flex items-center justify-center">
-                <Vote size={14} className="text-primary-900" />
+                <Vote size={14} className="text-white" />
               </div>
               <span className="font-bold text-sm text-primary-900">CivicPulse</span>
             </div>

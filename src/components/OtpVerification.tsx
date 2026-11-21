@@ -73,7 +73,7 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
     <div className="fixed inset-0 flex items-center justify-center pb-14">
       <FlagPhotoBackdrop stars={45} />
 
-      <div className="relative z-10 w-full max-w-sm mx-3 sm:mx-4 rounded-sm overflow-hidden us-panel">
+      <div className="relative z-10 w-full max-w-sm mx-3 sm:mx-4 rounded-2xl overflow-hidden us-panel">
         <TricolorStripe />
 
         <div className="p-5 sm:p-8">
@@ -82,23 +82,23 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
             {[1, 2, 3].map(s => (
               <div key={s} className="flex-1 h-1 rounded-full"
                 style={{
-                  background: s === 2 ? '#c9a84c' : s === 1 ? 'rgba(201,168,76,0.4)' : 'rgba(255,255,255,0.1)',
+                  background: s === 2 ? '#0066ff' : s === 1 ? 'rgba(0,102,255,0.35)' : '#e2e8f0',
                 }} />
             ))}
           </div>
 
           <p className="font-cinzel text-[10px] tracking-[0.35em] text-center mb-1"
-            style={{ color: 'rgba(201,168,76,0.85)' }}>
+            style={{ color: '#0052cc' }}>
             STEP 2 OF 3
           </p>
           <h1 className="font-playfair font-bold text-center mb-1"
-            style={{ fontSize: '1.9rem', color: 'white', letterSpacing: '0.01em' }}>
+            style={{ fontSize: '1.9rem', color: '#102a43', letterSpacing: '0.01em' }}>
             Verify Your Identity
           </h1>
-          <p className="text-center text-sm mb-1" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Welcome, <span style={{ color: '#e8c97a' }}>{voterName.split(' ')[0]}</span>
+          <p className="text-center text-sm mb-1" style={{ color: '#64748b' }}>
+            Welcome, <span style={{ color: '#0052cc' }}>{voterName.split(' ')[0]}</span>
           </p>
-          <p className="text-center text-xs mb-6" style={{ color: 'rgba(255,255,255,0.4)' }}>
+          <p className="text-center text-xs mb-6" style={{ color: '#94a3b8' }}>
             A 6-digit access code was dispatched to your registered device.
           </p>
 
@@ -107,16 +107,16 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
             <div
               className="w-14 h-14 rounded-full flex items-center justify-center"
               style={{
-                background: 'radial-gradient(circle at 35% 35%, rgba(60,120,200,0.3), rgba(10,40,90,0.6))',
-                border: '1.5px solid rgba(201,168,76,0.4)',
-                boxShadow: '0 0 20px rgba(60,120,200,0.2)',
+                background: 'radial-gradient(circle at 35% 35%, rgba(0,102,255,0.06), rgba(0,102,255,0.14))',
+                border: '1.5px solid rgba(0,102,255,0.4)',
+                boxShadow: '0 0 20px rgba(0,102,255,0.15)',
                 animation: 'glow-pulse 3s ease-in-out infinite',
               }}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <rect x="7" y="2.5" width="10" height="19" rx="2" stroke="#c9a84c" strokeWidth="1.5" />
-                <line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="#c9a84c" strokeWidth="1.5" strokeLinecap="round" />
-                <circle cx="12" cy="5.5" r="0.6" fill="#c9a84c" />
+                <rect x="7" y="2.5" width="10" height="19" rx="2" stroke="#0066ff" strokeWidth="1.5" />
+                <line x1="10.5" y1="18.5" x2="13.5" y2="18.5" stroke="#0066ff" strokeWidth="1.5" strokeLinecap="round" />
+                <circle cx="12" cy="5.5" r="0.6" fill="#0066ff" />
               </svg>
             </div>
           </div>
@@ -125,11 +125,11 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
           <div
             className="rounded-sm px-3 py-2 mb-5 text-center"
             style={{
-              background: 'rgba(46,204,113,0.06)',
-              border: '1px solid rgba(46,204,113,0.25)',
+              background: 'rgba(0,170,122,0.07)',
+              border: '1px solid rgba(0,170,122,0.3)',
             }}
           >
-            <p className="font-cinzel text-[9px] tracking-[0.18em]" style={{ color: 'rgba(46,204,113,0.9)' }}>
+            <p className="font-cinzel text-[9px] tracking-[0.18em]" style={{ color: '#008864' }}>
               ENCRYPTED · VERIFIED BY SCHOOL AUTHORITY
             </p>
           </div>
@@ -148,25 +148,25 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
                 onKeyDown={e => handleKeyDown(i, e)}
                 onFocus={e => e.target.select()}
                 className="otp-digit"
-                style={d ? { borderColor: 'rgba(201,168,76,0.6)', background: 'rgba(201,168,76,0.12)' } : {}}
+                style={d ? { borderColor: 'rgba(0,102,255,0.6)', background: 'rgba(0,102,255,0.08)' } : {}}
               />
             ))}
           </div>
 
-          {error && <p className="text-xs mb-3 text-center" style={{ color: '#e05555' }}>{error}</p>}
+          {error && <p className="text-xs mb-3 text-center" style={{ color: '#cc3300' }}>{error}</p>}
 
           {/* Timer / resend */}
           <div className="flex items-center justify-between text-xs mb-6">
             {seconds > 0 ? (
-              <span style={{ color: 'rgba(255,255,255,0.4)' }}>
-                Code expires in <span style={{ color: '#c9a84c' }}>00:{String(seconds).padStart(2, '0')}</span>
+              <span style={{ color: '#94a3b8' }}>
+                Code expires in <span style={{ color: '#0066ff' }}>00:{String(seconds).padStart(2, '0')}</span>
               </span>
             ) : (
-              <span style={{ color: '#e05555' }}>Code expired</span>
+              <span style={{ color: '#cc3300' }}>Code expired</span>
             )}
             <button onClick={handleResend}
               className="flex items-center gap-1 font-cinzel text-[10px] tracking-widest transition-colors"
-              style={{ color: seconds > 0 ? 'rgba(255,255,255,0.35)' : '#c9a84c', cursor: 'pointer', background: 'none', border: 'none' }}
+              style={{ color: seconds > 0 ? '#94a3b8' : '#0052cc', cursor: 'pointer', background: 'none', border: 'none' }}
               disabled={seconds > 0}>
               <RotateCw size={11} />
               RESEND
@@ -175,12 +175,8 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
 
           {/* Continue button */}
           <button onClick={handleVerify}
-            className="w-full py-4 rounded-sm font-cinzel tracking-[0.2em] text-xs font-semibold flex items-center justify-center gap-2"
+            className="cp-btn-primary w-full tracking-[0.2em] text-xs font-semibold flex items-center justify-center gap-2"
             style={{
-              background: 'linear-gradient(135deg, #8a1233 0%, #b31942 100%)',
-              border: 'none',
-              color: 'white',
-              boxShadow: '0 6px 24px rgba(179,25,66,0.3)',
               cursor: 'pointer',
               opacity: attempted ? 0.6 : 1,
               transition: 'all 0.2s',
@@ -193,22 +189,19 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
           {/* Back */}
           <button
             onClick={onBack}
-            className="w-full mt-3 py-2.5 rounded-sm font-cinzel tracking-[0.15em] text-[10px] flex items-center justify-center gap-2"
+            className="cp-btn-secondary w-full mt-3 tracking-[0.15em] text-[10px] flex items-center justify-center gap-2"
             style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.12)',
-              color: 'rgba(255,255,255,0.4)',
               cursor: 'pointer',
               transition: 'all 0.2s',
             }}
             onMouseEnter={e => {
-              (e.currentTarget as HTMLElement).style.borderColor = 'rgba(201,168,76,0.4)';
-              (e.currentTarget as HTMLElement).style.color = '#c9a84c';
+              (e.currentTarget as HTMLElement).style.borderColor = 'rgba(0,102,255,0.4)';
+              (e.currentTarget as HTMLElement).style.color = '#0052cc';
             }}
             onMouseLeave={e => {
-              (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.12)';
-              (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.4)';
-            }}
+              (e.currentTarget as HTMLElement).style.borderColor = '#e2e8f0';
+              (e.currentTarget as HTMLElement).style.color = '#334155';
+ }}
           >
             <ArrowLeft size={11} />
             BACK

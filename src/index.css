@@ -190,6 +190,23 @@ button:active, a:active, [role="button"]:active {
 .cc-scroll::-webkit-scrollbar-track { background: transparent; }
 .cc-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
 
+/* ── Legacy compat: light-theme definitions for classes still
+     referenced by older screens ─────────────────────────── */
+.us-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+}
+.gold-text {
+  color: #102a43;
+}
+.font-cinzel {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.font-playfair {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
 /* ── Legacy compat: keep animation classes referenced by
      unredesigned screens working ───────────────────────── */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

@@ -585,7 +585,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto py-3 sm:py-4">
       <FlagPhotoBackdrop stars={45} />
 
-      <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md mx-2 sm:mx-4 rounded-lg overflow-hidden us-panel">
+      <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md mx-2 sm:mx-4 rounded-2xl overflow-hidden us-panel">
         <TricolorStripe />
 
         <div className="p-3 sm:p-5">
@@ -594,17 +594,17 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             <EagleSeal size={40} />
             <div className="flex-1">
               <p className="font-cinzel text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em]"
-                style={{ color: 'rgba(201,168,76,0.85)' }}>
+                style={{ color: '#0052cc' }}>
                 PRE-BALLOT SECURITY
               </p>
-              <h2 className="font-playfair font-bold text-lg sm:text-xl" style={{ color: 'white' }}>
+              <h2 className="font-playfair font-bold text-lg sm:text-xl" style={{ color: '#102a43' }}>
                 Environment Scan
               </h2>
             </div>
             {/* Progress badge */}
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
-              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <span className="font-mono text-xs font-bold" style={{ color: allPassed ? '#2ecc71' : anyFailed ? '#e05555' : '#c9a84c' }}>
+              style={{ background: '#f1f5f9', border: '1px solid #e2e8f0' }}>
+              <span className="font-mono text-xs font-bold" style={{ color: allPassed ? '#00aa7a' : anyFailed ? '#ff4000' : '#0066ff' }}>
                 {progress}%
               </span>
             </div>
@@ -612,19 +612,19 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
 
           {/* Progress bar */}
           <div className="w-full h-1 rounded-full overflow-hidden mb-4"
-            style={{ background: 'rgba(255,255,255,0.06)' }}>
+            style={{ background: '#e2e8f0' }}>
             <div className="h-full rounded-full transition-all duration-700 ease-out"
               style={{
                 width: `${progress}%`,
                 background: anyFailed
-                  ? 'linear-gradient(90deg, #e05555, #c0392b)'
+                  ? 'linear-gradient(90deg, #ff4000, #cc3300)'
                   : allPassed
-                    ? 'linear-gradient(90deg, #2ecc71, #27ae60)'
-                    : 'linear-gradient(90deg, #c9a84c, #b8941f)',
+                    ? 'linear-gradient(90deg, #00aa7a, #008864)'
+                    : 'linear-gradient(90deg, #0066ff, #0052cc)',
               }} />
           </div>
 
-          <p className="text-xs sm:text-sm mb-4 leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
+          <p className="text-xs sm:text-sm mb-4 leading-relaxed" style={{ color: '#64748b' }}>
             Verifying your surroundings and device integrity. The AI confirms only one face is present, the room is silent, and your browser hasn't been tampered with.
           </p>
 
@@ -644,16 +644,16 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <div className="absolute inset-0 pointer-events-none">
                 {/* Corner brackets */}
                 <div className="absolute top-4 left-4 w-7 h-7 border-l-2 border-t-2 rounded-tl-lg"
-                  style={{ borderColor: 'rgba(201,168,76,0.7)' }} />
+                  style={{ borderColor: 'rgba(102,163,255,0.9)' }} />
                 <div className="absolute top-4 right-4 w-7 h-7 border-r-2 border-t-2 rounded-tr-lg"
-                  style={{ borderColor: 'rgba(201,168,76,0.7)' }} />
+                  style={{ borderColor: 'rgba(102,163,255,0.9)' }} />
                 <div className="absolute bottom-4 left-4 w-7 h-7 border-l-2 border-b-2 rounded-bl-lg"
-                  style={{ borderColor: 'rgba(201,168,76,0.7)' }} />
+                  style={{ borderColor: 'rgba(102,163,255,0.9)' }} />
                 <div className="absolute bottom-4 right-4 w-7 h-7 border-r-2 border-b-2 rounded-br-lg"
-                  style={{ borderColor: 'rgba(201,168,76,0.7)' }} />
+                  style={{ borderColor: 'rgba(102,163,255,0.9)' }} />
                 {/* Center scan line */}
                 <div className="absolute left-4 right-4 top-1/2 h-px"
-                  style={{ background: 'rgba(201,168,76,0.4)', animation: 'scan-line 2s ease-in-out infinite' }} />
+                  style={{ background: 'rgba(102,163,255,0.6)', animation: 'scan-line 2s ease-in-out infinite' }} />
               </div>
             )}
 
@@ -661,8 +661,8 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             {modelLoading && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3"
                 style={{ background: 'rgba(0,0,0,0.5)' }}>
-                <Loader2 size={28} className="animate-spin" style={{ color: '#c9a84c' }} />
-                <p className="font-cinzel text-[10px] tracking-wider" style={{ color: 'rgba(201,168,76,0.9)' }}>
+                <Loader2 size={28} className="animate-spin" style={{ color: '#66a3ff' }} />
+                <p className="font-cinzel text-[10px] tracking-wider" style={{ color: '#99c2ff' }}>
                   LOADING AI MODEL
                 </p>
               </div>
@@ -672,7 +672,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             {!cameraReady && cameraStatus !== 'fail' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3"
                 style={{ background: 'rgba(0,0,0,0.7)' }}>
-                <ScanFace size={32} style={{ color: 'rgba(201,168,76,0.6)' }} />
+                <ScanFace size={32} style={{ color: 'rgba(153,194,255,0.7)' }} />
                 <p className="text-xs px-6 text-center" style={{ color: 'rgba(255,255,255,0.5)' }}>
                   Camera will activate automatically. Allow camera permission when prompted.
                 </p>
@@ -684,10 +684,10 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <div className="px-2 py-1 rounded font-mono text-[10px] flex items-center gap-1.5"
                 style={{
                   background: 'rgba(0,0,0,0.75)',
-                  color: personCount === 1 ? '#2ecc71' : personCount > 1 ? '#e05555' : '#c9a84c',
+                  color: personCount === 1 ? '#33bb95' : personCount > 1 ? '#ff6633' : '#66a3ff',
                 }}>
                 <span className="w-1.5 h-1.5 rounded-full"
-                  style={{ background: personCount === 1 ? '#2ecc71' : personCount > 1 ? '#e05555' : '#c9a84c' }} />
+                  style={{ background: personCount === 1 ? '#33bb95' : personCount > 1 ? '#ff6633' : '#66a3ff' }} />
                 {personCount === 0 ? 'SCANNING' : personCount === 1 ? '1 FACE' : `${personCount} FACES`}
               </div>
             </div>
@@ -696,21 +696,21 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             <div className="absolute top-2 right-2 px-2 py-1 rounded font-mono text-[10px] flex items-center gap-1.5"
               style={{
                 background: 'rgba(0,0,0,0.7)',
-                color: audioSilentRef.current ? '#2ecc71' : audioThreats.length > 0 ? '#e05555' : '#c9a84c',
+                color: audioSilentRef.current ? '#33bb95' : audioThreats.length > 0 ? '#ff6633' : '#66a3ff',
               }}>
               <Mic size={10} />
               {Math.round(audioLevel)}
               {audioSustained > 0 && !audioSilentRef.current && (
-                <span style={{ color: '#c9a84c' }}>·{audioSustained.toFixed(1)}s</span>
+                <span style={{ color: '#99c2ff' }}>·{audioSustained.toFixed(1)}s</span>
               )}
             </div>
 
             {/* Live monitoring badge */}
             {cameraStatus === 'pass' && !anyFailed && (
               <div className="absolute bottom-2 left-2 px-2 py-1 rounded font-mono text-[9px] flex items-center gap-1.5"
-                style={{ background: 'rgba(0,0,0,0.75)', color: '#2ecc71' }}>
+                style={{ background: 'rgba(0,0,0,0.75)', color: '#33bb95' }}>
                 <span className="w-1.5 h-1.5 rounded-full"
-                  style={{ background: '#2ecc71', animation: 'cc-pulse-dot 1.5s infinite' }} />
+                  style={{ background: '#33bb95', animation: 'cc-pulse-dot 1.5s infinite' }} />
                 LIVE MONITORING
               </div>
             )}
@@ -720,7 +720,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <button
                 onClick={() => setShowCameraHelp(s => !s)}
                 className="absolute bottom-2 right-2 px-2 py-1 rounded font-mono text-[9px] flex items-center gap-1"
-                style={{ background: 'rgba(0,0,0,0.7)', color: 'rgba(201,168,76,0.8)' }}>
+                style={{ background: 'rgba(0,0,0,0.7)', color: '#99c2ff' }}>
                 HELP
               </button>
             )}
@@ -728,14 +728,14 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             {/* Camera help tooltip */}
             {showCameraHelp && cameraStatus === 'scanning' && (
               <div className="absolute inset-x-2 bottom-12 p-3 rounded-lg text-xs space-y-1.5"
-                style={{ background: 'rgba(0,0,0,0.9)', border: '1px solid rgba(201,168,76,0.3)', animation: 'fade-in-up 0.2s ease' }}>
-                <p style={{ color: '#c9a84c', fontWeight: 600 }}>Camera Tips</p>
+                style={{ background: 'rgba(0,0,0,0.9)', border: '1px solid rgba(102,163,255,0.4)', animation: 'fade-in-up 0.2s ease' }}>
+                <p style={{ color: '#66a3ff', fontWeight: 600 }}>Camera Tips</p>
                 <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Look directly into the camera so your face is visible</p>
                 <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Ensure good lighting — avoid backlight from windows</p>
                 <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Make sure no one else is visible in the camera</p>
                 <p style={{ color: 'rgba(255,255,255,0.7)' }}>• Hold still while the AI scans</p>
                 <button onClick={() => setShowCameraHelp(false)}
-                  className="mt-1 text-[10px]" style={{ color: 'rgba(201,168,76,0.6)' }}>
+                  className="mt-1 text-[10px]" style={{ color: 'rgba(153,194,255,0.8)' }}>
                   DISMISS
                 </button>
               </div>
@@ -752,46 +752,46 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               return (
                 <div key={item.key} className="scan-row p-2.5 sm:p-3 flex items-center gap-3 rounded-lg transition-all duration-300"
                   style={{
-                    ...(isPass ? { borderColor: 'rgba(46,204,113,0.3)', background: 'rgba(46,204,113,0.04)' }
-                      : isFail ? { borderColor: 'rgba(224,85,85,0.3)', background: 'rgba(224,85,85,0.04)' }
-                      : { borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }),
+                    ...(isPass ? { borderColor: 'rgba(0,170,122,0.35)', background: 'rgba(0,170,122,0.05)' }
+                      : isFail ? { borderColor: 'rgba(255,64,0,0.35)', background: 'rgba(255,64,0,0.05)' }
+                      : { borderColor: '#e2e8f0', background: '#f8fafc' }),
                     opacity: item.status === 'pending' ? 0.5 : 1,
                   }}>
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-300"
                     style={{
                       background: isPass
-                        ? 'rgba(46,204,113,0.15)'
+                        ? 'rgba(0,170,122,0.12)'
                         : isFail
-                          ? 'rgba(224,85,85,0.15)'
+                          ? 'rgba(255,64,0,0.1)'
                           : isActive
-                            ? 'rgba(201,168,76,0.12)'
-                            : 'rgba(255,255,255,0.05)',
-                      border: `1px solid ${isPass ? 'rgba(46,204,113,0.4)' : isFail ? 'rgba(224,85,85,0.4)' : isActive ? 'rgba(201,168,76,0.35)' : 'rgba(255,255,255,0.08)'}`,
-                      color: isPass ? '#2ecc71' : isFail ? '#e05555' : isActive ? '#c9a84c' : 'rgba(255,255,255,0.3)',
+                            ? 'rgba(0,102,255,0.1)'
+                            : '#f1f5f9',
+                      border: `1px solid ${isPass ? 'rgba(0,170,122,0.4)' : isFail ? 'rgba(255,64,0,0.4)' : isActive ? 'rgba(0,102,255,0.35)' : '#e2e8f0'}`,
+                      color: isPass ? '#00aa7a' : isFail ? '#ff4000' : isActive ? '#0066ff' : '#cbd5e1',
                     }}>
                     {item.icon}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <p className="font-cinzel text-[10px] sm:text-[11px] tracking-wide font-semibold"
-                      style={{ color: isPass ? 'white' : isFail ? 'white' : isActive ? '#c9a84c' : 'rgba(255,255,255,0.4)' }}>
+                      style={{ color: isPass ? '#102a43' : isFail ? '#102a43' : isActive ? '#0066ff' : '#94a3b8' }}>
                       {item.title}
                     </p>
                     <p className="text-[10px] sm:text-[11px] mt-0.5 truncate"
-                      style={{ color: isPass ? 'rgba(255,255,255,0.55)' : isFail ? 'rgba(224,85,85,0.7)' : 'rgba(255,255,255,0.25)' }}>
+                      style={{ color: isPass ? '#64748b' : isFail ? 'rgba(204,51,0,0.9)' : '#94a3b8' }}>
                       {item.detail}
                     </p>
                   </div>
 
                   <div className="flex-shrink-0 w-12 flex justify-end">
                     {isPass ? (
-                      <CheckCircle size={16} style={{ color: '#2ecc71' }} />
+                      <CheckCircle size={16} style={{ color: '#00aa7a' }} />
                     ) : isFail ? (
-                      <X size={16} style={{ color: '#e05555' }} />
+                      <X size={16} style={{ color: '#ff4000' }} />
                     ) : isActive ? (
-                      <Loader2 size={14} className="animate-spin" style={{ color: '#c9a84c' }} />
+                      <Loader2 size={14} className="animate-spin" style={{ color: '#0066ff' }} />
                     ) : (
-                      <span className="text-[9px]" style={{ color: 'rgba(255,255,255,0.2)' }}>-</span>
+                      <span className="text-[9px]" style={{ color: '#cbd5e1' }}>-</span>
                     )}
                   </div>
                 </div>
@@ -803,27 +803,27 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
           {trustScore && (
             <div className="mt-3 p-3 rounded-lg"
               style={{
-                background: trustScore.allowed ? 'rgba(46,204,113,0.06)' : 'rgba(224,85,85,0.06)',
-                border: `1px solid ${trustScore.allowed ? 'rgba(46,204,113,0.2)' : 'rgba(224,85,85,0.2)'}`,
+                background: trustScore.allowed ? 'rgba(0,170,122,0.06)' : 'rgba(255,64,0,0.06)',
+                border: `1px solid ${trustScore.allowed ? 'rgba(0,170,122,0.25)' : 'rgba(255,64,0,0.25)'}`,
               }}>
               <div className="flex items-center justify-between mb-2">
                 <span className="font-cinzel text-[10px] tracking-wider"
-                  style={{ color: trustScore.allowed ? '#2ecc71' : '#e05555' }}>
+                  style={{ color: trustScore.allowed ? '#008864' : '#cc3300' }}>
                   DEVICE TRUST SCORE
                 </span>
                 <span className="font-mono text-sm font-bold"
-                  style={{ color: trustScore.allowed ? '#2ecc71' : '#e05555' }}>
+                  style={{ color: trustScore.allowed ? '#008864' : '#cc3300' }}>
                   {trustScore.score}/{trustScore.threshold}
                 </span>
               </div>
               <div className="w-full h-1.5 rounded-full overflow-hidden"
-                style={{ background: 'rgba(255,255,255,0.08)' }}>
+                style={{ background: '#e2e8f0' }}>
                 <div className="h-full rounded-full transition-all duration-700"
                   style={{
                     width: `${Math.min(100, (trustScore.score / 100) * 100)}%`,
                     background: trustScore.allowed
-                      ? 'linear-gradient(90deg, #2ecc71, #27ae60)'
-                      : 'linear-gradient(90deg, #e05555, #c0392b)',
+                      ? 'linear-gradient(90deg, #00aa7a, #008864)'
+                      : 'linear-gradient(90deg, #ff4000, #cc3300)',
                   }} />
               </div>
             </div>
@@ -832,9 +832,9 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
           {/* All passed */}
           {allPassed && (
             <div className="mt-4 flex items-center gap-3 p-3 rounded-lg"
-              style={{ background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.25)', animation: 'fade-in-up 0.4s ease forwards' }}>
-              <CheckCircle size={18} color="#2ecc71" />
-              <span className="font-cinzel text-[11px] sm:text-xs tracking-wider" style={{ color: '#2ecc71' }}>
+              style={{ background: 'rgba(0,170,122,0.08)', border: '1px solid rgba(0,170,122,0.3)', animation: 'fade-in-up 0.4s ease forwards' }}>
+              <CheckCircle size={18} color="#00aa7a" />
+              <span className="font-cinzel text-[11px] sm:text-xs tracking-wider" style={{ color: '#008864' }}>
                 ALL CHECKS PASSED — PROCEEDING
               </span>
             </div>
@@ -844,19 +844,19 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
           {anyFailed && (
             <div className="mt-4 space-y-3">
               <div className="flex items-center gap-3 p-3 rounded-lg"
-                style={{ background: 'rgba(224,85,85,0.08)', border: '1px solid rgba(224,85,85,0.25)' }}>
-                <AlertCircle size={18} color="#e05555" />
-                <span className="font-cinzel text-[11px] sm:text-xs tracking-wider" style={{ color: '#e05555' }}>
+                style={{ background: 'rgba(255,64,0,0.07)', border: '1px solid rgba(255,64,0,0.3)' }}>
+                <AlertCircle size={18} color="#ff4000" />
+                <span className="font-cinzel text-[11px] sm:text-xs tracking-wider" style={{ color: '#cc3300' }}>
                   SECURITY CHECK FAILED
                 </span>
               </div>
               {personFailReason && (
-                <p className="text-xs px-1" style={{ color: 'rgba(224,85,85,0.6)' }}>
+                <p className="text-xs px-1" style={{ color: '#cc3300' }}>
                   {personFailReason}
                 </p>
               )}
               <button onClick={handleRetry}
-                className="btn-primary w-full flex items-center justify-center gap-2">
+                className="cp-btn-primary w-full flex items-center justify-center gap-2">
                 <RefreshCw size={15} />
                 RETRY SCAN
               </button>
@@ -866,7 +866,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
           {/* Cancel */}
           {!anyFailed && !allPassed && (
             <div className="mt-4 flex justify-center">
-              <button onClick={onCancel} className="btn-secondary flex items-center gap-2">
+              <button onClick={onCancel} className="cp-btn-secondary flex items-center gap-2">
                 <X size={14} />
                 CANCEL
               </button>

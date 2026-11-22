@@ -191,7 +191,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           <div className="grid grid-cols-2 gap-2">
             <ModeButton
               active={settings.voting_mode === 'standard'}
-              disabled={settings.tier === 'free'}
+              disabled={false}
               onClick={() => update({ voting_mode: 'standard' })}
               title="Standard (Single-Choice)"
               subtitle="Pick one candidate"
@@ -207,7 +207,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           </div>
           {settings.tier === 'free' && (
             <p className="text-xs mt-1.5 text-slate-400">
-              RCV and roster controls are Pro features — switch the plan above to unlock.
+              Ranked-Choice is a Pro feature — switch the plan above to unlock.
             </p>
           )}
         </div>

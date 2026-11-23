@@ -11,6 +11,7 @@ import {
 } from '@/lib/supabase';
 import { tabulateIRV } from '@/lib/rcv';
 import ElectionSetupPanel from '@/components/ElectionSetupPanel';
+import BallotSetupPanel from '@/components/BallotSetupPanel';
 import { verifyAuditChain, getAuditEntries, type AuditEntry } from '@/lib/auditLog';
 
 interface Props {
@@ -161,6 +162,8 @@ export default function AdminDashboard({ onBack }: Props) {
         ) : (
           <>
             <ElectionSetupPanel rosterCount={rosterCount} onRefresh={() => refresh(true)} />
+
+            <BallotSetupPanel onRefresh={() => refresh(true)} />
 
             {/* KPI cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">

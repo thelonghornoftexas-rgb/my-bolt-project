@@ -150,7 +150,7 @@ export default function CivicPulseHome({
               { label: 'Vote', icon: <Vote size={15} />, action: onBeginVoting },
               { label: 'Results', icon: <TrendingUp size={15} />, action: onViewResults },
               { label: 'Verify', icon: <ShieldCheck size={15} />, action: onOpenVerify },
-              { label: 'Admin', icon: <BarChart3 size={15} />, action: onOpenAdmin },
+              ...(profile?.is_admin ? [{ label: 'Admin', icon: <BarChart3 size={15} />, action: onOpenAdmin }] : []),
               { label: 'Connect', icon: <UsersRound size={15} />, action: onOpenConnect },
             ].map(item => (
               <button key={item.label} onClick={item.action}

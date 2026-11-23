@@ -16,7 +16,7 @@ import ConnectPeople from '@/components/ConnectPeople';
 import ChatScreen from '@/components/ChatScreen';
 import ProfilePage from '@/components/ProfilePage';
 import SettingsPage from '@/components/SettingsPage';
-import { Eye, X } from 'lucide-react';
+import { Eye, X, ShieldAlert } from 'lucide-react';
 import SecurityMonitor from '@/components/SecurityMonitor';
 import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
 import SecurityFailure from '@/components/SecurityFailure';
@@ -640,6 +640,23 @@ export default function App() {
     case 'verify':
       return <VoteReceipt onBack={() => navigate(prevScreen)} />;
     case 'admin':
+      if (!session || !profile || !profile.is_admin) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-slate-50 px-5">
+            <div className="max-w-sm w-full rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
+              <div className="w-12 h-12 rounded-full bg-error-50 flex items-center justify-center mx-auto mb-4">
+                <ShieldAlert size={22} className="text-error-600" />
+              </div>
+              <p className="font-semibold text-slate-800 mb-1">Administrators only</p>
+              <p className="text-sm text-slate-500 mb-6">This area is restricted to election administrators. Sign in with an administrator account to continue.</p>
+              <button onClick={() => navigate('home')}
+                className="px-4 py-2 rounded-lg bg-primary-900 text-white text-sm font-semibold hover:bg-primary-800 transition-colors">
+                Back to Home
+              </button>
+            </div>
+          </div>
+        );
+      }
       return <AdminDashboard onBack={() => navigate(prevScreen)} />;
     case 'connect':
       return (

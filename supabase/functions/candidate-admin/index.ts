@@ -1,7 +1,10 @@
 // ============================================================================
 //  Candidate Admin Edge Function
-//  Provides CRUD operations + raw SQL execution for ballot_candidates
-//  Uses service_role key to bypass RLS (admin-only)
+//  Provides CRUD operations for ballot_candidates
+//  Uses service_role key to bypass RLS, but EVERY request is first verified:
+//  the caller's JWT must resolve to an authenticated user whose profile has
+//  is_admin = true. Requests from regular voters (or anonymous callers) are
+//  rejected with 401/403 before any data operation runs.
 // ============================================================================
 
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
@@ -12,24 +15,19 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };
 
-// Only allow these tables in raw SQL to prevent destructive operations
-const ALLOWED_TABLES = ['ballot_candidates', 'anonymous_ballot_box', 'polls'];
-const FORBIDDEN_KEYWORDS = [
-  /DROP\s+DATABASE/i,
-  /DROP\s+SCHEMA/i,
-  /TRUNCATE/i,
-  /ALTER\s+SYSTEM/i,
-  /pg_/i,
-  /COPY\s+\(/i,
-  /\bEXEC(UTE)?\s*\(/i,
-];
-
 interface CandidateInput {
   candidate_name: string;
   party: string;
   contest_name: string;
   precinct_scope?: string;
   description?: string;
+}
+
+function jsonResponse(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
 }
 
 Deno.serve(async (req: Request) => {
@@ -42,11 +40,33 @@ Deno.serve(async (req: Request) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
 
-  const url = new URL(req.url);
-  const action = url.pathname.split('/').pop() || '';
-  const method = req.method;
-
   try {
+    // ── Caller verification: must be a signed-in user with is_admin = true ──
+    const authHeader = req.headers.get('Authorization') ?? '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (!token) {
+      return jsonResponse({ error: 'Not authorized' }, 401);
+    }
+
+    const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+    if (userErr || !userData?.user) {
+      return jsonResponse({ error: 'Not authorized' }, 401);
+    }
+
+    const { data: profile, error: profErr } = await supabase
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', userData.user.id)
+      .maybeSingle();
+
+    if (profErr || !profile?.is_admin) {
+      return jsonResponse({ error: 'Forbidden — administrator access required' }, 403);
+    }
+
+    const url = new URL(req.url);
+    const action = url.pathname.split('/').pop() || '';
+    const method = req.method;
+
     // ── LIST: Get all candidates ─────────────────────────────────────────
     if (action === 'list' && method === 'GET') {
       const { data, error } = await supabase
@@ -54,16 +74,8 @@ Deno.serve(async (req: Request) => {
         .select('*')
         .order('candidate_name');
 
-      if (error) {
-        return new Response(
-          JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      return new Response(
-        JSON.stringify({ candidates: data }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ candidates: data }, 200);
     }
 
     // ── CREATE: Insert a new candidate ───────────────────────────────────
@@ -71,22 +83,13 @@ Deno.serve(async (req: Request) => {
       const body: CandidateInput = await req.json();
 
       if (!body.candidate_name?.trim()) {
-        return new Response(
-          JSON.stringify({ error: 'Candidate name is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse({ error: 'Candidate name is required' }, 400);
       }
       if (!body.party?.trim()) {
-        return new Response(
-          JSON.stringify({ error: 'Party is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse({ error: 'Party is required' }, 400);
       }
       if (!body.contest_name?.trim()) {
-        return new Response(
-          JSON.stringify({ error: 'Contest name is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse({ error: 'Contest name is required' }, 400);
       }
 
       const { data, error } = await supabase
@@ -101,16 +104,8 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) {
-        return new Response(
-          JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      return new Response(
-        JSON.stringify({ candidate: data }),
-        { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ candidate: data }, 201);
     }
 
     // ── UPDATE: Update a candidate by ID ─────────────────────────────────
@@ -118,18 +113,15 @@ Deno.serve(async (req: Request) => {
       const { id, ...updates } = await req.json();
 
       if (!id) {
-        return new Response(
-          JSON.stringify({ error: 'Candidate ID is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse({ error: 'Candidate ID is required' }, 400);
       }
 
       const cleanUpdates: Record<string, string | null> = {};
-      if (updates.candidate_name !== undefined) cleanUpdates.candidate_name = updates.candidate_name.trim();
-      if (updates.party !== undefined) cleanUpdates.party = updates.party.trim();
-      if (updates.contest_name !== undefined) cleanUpdates.contest_name = updates.contest_name.trim();
-      if (updates.precinct_scope !== undefined) cleanUpdates.precinct_scope = updates.precinct_scope.trim();
-      if (updates.description !== undefined) cleanUpdates.description = updates.description?.trim() || null;
+      if (updates.candidate_name !== undefined) cleanUpdates.candidate_name = String(updates.candidate_name).trim();
+      if (updates.party !== undefined) cleanUpdates.party = String(updates.party).trim();
+      if (updates.contest_name !== undefined) cleanUpdates.contest_name = String(updates.contest_name).trim();
+      if (updates.precinct_scope !== undefined) cleanUpdates.precinct_scope = String(updates.precinct_scope).trim();
+      if (updates.description !== undefined) cleanUpdates.description = String(updates.description).trim() || null;
 
       const { data, error } = await supabase
         .from('ballot_candidates')
@@ -138,16 +130,8 @@ Deno.serve(async (req: Request) => {
         .select()
         .single();
 
-      if (error) {
-        return new Response(
-          JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      return new Response(
-        JSON.stringify({ candidate: data }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ candidate: data }, 200);
     }
 
     // ── DELETE: Delete a candidate by ID ─────────────────────────────────
@@ -155,10 +139,7 @@ Deno.serve(async (req: Request) => {
       const { id } = await req.json();
 
       if (!id) {
-        return new Response(
-          JSON.stringify({ error: 'Candidate ID is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse({ error: 'Candidate ID is required' }, 400);
       }
 
       // First delete any ballots referencing this candidate
@@ -172,74 +153,15 @@ Deno.serve(async (req: Request) => {
         .delete()
         .eq('candidate_id', id);
 
-      if (error) {
-        return new Response(
-          JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      return new Response(
-        JSON.stringify({ success: true }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ success: true }, 200);
     }
 
-    // ── SQL: Execute raw SQL (restricted to allowed tables) ──────────────
-    if (action === 'sql' && method === 'POST') {
-      const { sql } = await req.json();
-
-      if (!sql?.trim()) {
-        return new Response(
-          JSON.stringify({ error: 'SQL query is required' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-
-      // Check for forbidden patterns
-      for (const pattern of FORBIDDEN_KEYWORDS) {
-        if (pattern.test(sql)) {
-          return new Response(
-            JSON.stringify({ error: 'Forbidden keyword detected in SQL' }),
-            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-          );
-        }
-      }
-
-      // Verify only allowed tables are referenced
-      const mentionsAllowed = ALLOWED_TABLES.some(t => sql.toLowerCase().includes(t));
-      if (!mentionsAllowed) {
-        return new Response(
-          JSON.stringify({ error: `SQL must reference one of: ${ALLOWED_TABLES.join(', ')}` }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-
-      // Execute via PostgREST RPC — use supabase raw query
-      const { data, error } = await supabase.rpc('exec_sql', { query_text: sql }).catch(() => {
-        // If exec_sql function doesn't exist, fall back to direct supabase queries
-        return { data: null, error: { message: 'Raw SQL execution not available — use the CRUD buttons instead' } };
-      });
-
-      if (error) {
-        return new Response(
-          JSON.stringify({ error: error.message }),
-          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
-      }
-      return new Response(
-        JSON.stringify({ result: data }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-
-    return new Response(
-      JSON.stringify({ error: 'Unknown action' }),
-      { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return jsonResponse({ error: 'Unknown action' }, 404);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Internal error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    return jsonResponse(
+      { error: err instanceof Error ? err.message : 'Internal error' },
+      500,
     );
   }
 });

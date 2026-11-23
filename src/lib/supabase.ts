@@ -511,6 +511,7 @@ export interface Profile {
   clearance_level: string | null;
   official_title: string | null;
   key_fingerprint: string | null;
+  is_admin: boolean;
 }
 
 export interface ConnectionRow {
@@ -576,7 +577,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   if (!authData.user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
     .eq('id', authData.user.id)
     .maybeSingle();
   if (error) return null;
@@ -619,7 +620,7 @@ export async function uploadAvatar(file: File): Promise<{ url: string | null; er
 export async function fetchAllProfiles(): Promise<Profile[]> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Profile[];
@@ -801,7 +802,7 @@ export async function fetchUnreadMessageCount(): Promise<number> {
 export async function fetchProfileById(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
     .eq('id', userId)
     .maybeSingle();
   if (error) return null;

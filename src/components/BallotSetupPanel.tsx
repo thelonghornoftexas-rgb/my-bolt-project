@@ -1,11 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Users, Plus, Trash2, Pencil, Check, X, Loader2, AlertCircle, GripVertical,
-  Save,
+  Save, ShieldAlert,
 } from 'lucide-react';
-import { fetchCandidates, type CandidateRow } from '@/lib/supabase';
-
-const ELECTION_ID = 'student-council-2026';
+import { fetchCandidates, supabase, type CandidateRow } from '@/lib/supabase';
 
 interface Props {
   onRefresh: () => void;
@@ -14,6 +12,20 @@ interface Props {
 type EditState = { mode: 'add' | 'edit'; id: string | null } | null;
 
 const CANDIDATE_ADMIN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/candidate-admin`;
+
+async function adminFetch(path: string, body?: unknown): Promise<Response> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('You must be signed in as an administrator.');
+  return fetch(`${CANDIDATE_ADMIN_URL}/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
 
 export default function BallotSetupPanel({ onRefresh }: Props) {
   const [candidates, setCandidates] = useState<CandidateRow[]>([]);
@@ -87,14 +99,7 @@ export default function BallotSetupPanel({ onRefresh }: Props) {
         ? { id: edit.id, candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null }
         : { candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null };
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
+      const res = await adminFetch(isEdit ? 'update' : 'create', body);
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Save failed' }));
@@ -120,14 +125,7 @@ export default function BallotSetupPanel({ onRefresh }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(`${CANDIDATE_ADMIN_URL}/delete`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ id }),
-      });
+      const res = await adminFetch('delete', { id });
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Delete failed' }));
         setError(err.error ?? `Delete failed (${res.status})`);

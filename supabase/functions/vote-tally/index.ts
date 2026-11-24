@@ -491,6 +491,60 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // ── VOTER-ELIGIBILITY: combined election + roster gate for voting ───────
+    // A voter may only vote when an active election exists AND (for roster
+    // elections) their username is on that election's uploaded voter list.
+    if (action === 'voter-eligibility' && req.method === 'POST') {
+      const { electionId, voterKey } = await req.json();
+      if (!electionId || !voterKey) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId or voterKey' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Election must exist and be open
+      const { data: election } = await supabase
+        .from('elections')
+        .select('status, created_by')
+        .eq('election_id', electionId)
+        .maybeSingle();
+      if (!election || election.status !== 'open') {
+        return new Response(
+          JSON.stringify({ eligible: false, reason: 'no-election' }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Eligibility mode decides whether the roster applies
+      const { data: settings } = await supabase
+        .from('election_settings')
+        .select('eligibility_mode')
+        .eq('election_id', electionId)
+        .maybeSingle();
+
+      if (settings?.eligibility_mode === 'roster') {
+        const key = String(voterKey).trim().toLowerCase();
+        const { data: rosterRow } = await supabase
+          .from('voter_roster')
+          .select('segment')
+          .eq('election_id', electionId)
+          .eq('voter_key', key)
+          .maybeSingle();
+        if (!rosterRow) {
+          return new Response(
+            JSON.stringify({ eligible: false, reason: 'not-on-roster' }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ eligible: true, reason: 'ok' }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     // ── SEND-REMINDERS: nudge eligible voters who have not yet voted ────────
     // Reminders go to roster entries whose identity has NOT been used to cast
     // a ballot. Nullifiers are hashes — the reminder sender never learns which

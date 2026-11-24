@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { UserPlus, X, Lock, User, Smile, Flag, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote } from 'lucide-react';
-import { signUp, signIn, lookupUserIdByUsername, type PartyOption } from '@/lib/supabase';
+import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote } from 'lucide-react';
+import { signUp, signIn, lookupUserIdByUsername } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
 import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
 
@@ -10,24 +10,11 @@ interface Props {
   onAuthSuccess: () => void;
 }
 
-const PARTY_LIST: { value: Exclude<PartyOption, null>; label: string; color: string }[] = [
-  { value: 'Democratic', label: 'Democratic', color: '#0a3161' },
-  { value: 'Republican', label: 'Republican', color: '#b31942' },
-  { value: 'Libertarian', label: 'Libertarian', color: '#0066ff' },
-  { value: 'Green', label: 'Green', color: '#2e7a4a' },
-  { value: 'Independent', label: 'Independent', color: '#6a4e18' },
-  { value: 'Progressivists', label: 'Progressivists', color: '#1f6f8b' },
-  { value: 'Inclusivists', label: 'Inclusivists', color: '#9a6b1f' },
-  { value: 'Pragmatists', label: 'Pragmatists', color: '#4a5568' },
-  { value: 'Innovators', label: 'Innovators', color: '#b4551f' },
-];
-
 export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Props) {
   const [mode, setMode] = useState<'create' | 'login'>('create');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
-  const [party, setParty] = useState<PartyOption>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -40,7 +27,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
   if (!open) return null;
 
   function reset() {
-    setUsername(''); setPassword(''); setNickname(''); setParty(null);
+    setUsername(''); setPassword(''); setNickname('');
     setError(''); setSuccess(false); setLoading(false);
   }
 
@@ -67,7 +54,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
     setLoading(true);
     try {
       if (mode === 'create') {
-        const { error: err } = await signUp(username.trim(), password, nickname.trim(), party);
+        const { error: err } = await signUp(username.trim(), password, nickname.trim());
         if (err) { setError(translateError(err)); setLoading(false); return; }
         setSuccess(true);
         setTimeout(() => { setLoading(false); onAuthSuccess(); handleClose(); }, 1200);
@@ -216,43 +203,6 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                     placeholder="How others will see you"
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                   />
-                </div>
-              )}
-
-              {/* Party affiliation (create mode only, optional) */}
-              {mode === 'create' && (
-                <div style={{ animation: 'fade-in-up 0.3s ease' }}>
-                  <label className="text-xs font-semibold text-slate-600 block mb-2 flex items-center gap-1.5">
-                    <Flag size={12} /> Party Affiliation <span className="text-slate-400 font-normal">(optional)</span>
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {PARTY_LIST.map(p => {
-                      const active = party === p.value;
-                      return (
-                        <button
-                          key={p.value}
-                          onClick={() => setParty(active ? null : p.value)}
-                          className="py-2.5 rounded-xl text-[11px] font-semibold tracking-wide transition-all"
-                          style={{
-                            background: active ? `${p.color}14` : 'white',
-                            border: active ? `1.5px solid ${p.color}` : '1px solid #e2e8f0',
-                            color: active ? p.color : '#64748b',
-                            boxShadow: active ? 'none' : undefined,
-                          }}
-                        >
-                          {p.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {party && (
-                    <button
-                      onClick={() => setParty(null)}
-                      className="mt-2 text-[11px] font-medium text-slate-400 hover:text-slate-600 transition-colors"
-                    >
-                      Clear selection
-                    </button>
-                  )}
                 </div>
               )}
 

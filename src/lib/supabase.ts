@@ -495,6 +495,30 @@ export async function triggerReminders(electionId: string): Promise<{ reminded: 
   }
 }
 
+// ── Voter eligibility (roster check via secure proxy) ───────────────────────
+
+export async function checkVoterEligibility(electionId: string, username: string): Promise<{
+  eligible: boolean;
+  reason: 'no-election' | 'not-on-roster' | 'ok';
+}> {
+  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/voter-eligibility`;
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ electionId, voterKey: username }),
+    });
+    if (!res.ok) return { eligible: false, reason: 'no-election' };
+    const body = await res.json();
+    return { eligible: !!body.eligible, reason: body.reason ?? 'not-on-roster' };
+  } catch {
+    return { eligible: false, reason: 'no-election' };
+  }
+}
+
 // ── Auth + Profiles + Connections ──────────────────────────────────────────
 
 export type UserRole = 'voter' | 'host' | 'super_admin';
@@ -527,16 +551,10 @@ export interface ConnectionRow {
   addressee?: Profile;
 }
 
-export type PartyOption =
-  | 'Democratic' | 'Republican' | 'Libertarian' | 'Green' | 'Independent'
-  | 'Progressivists' | 'Inclusivists' | 'Pragmatists' | 'Innovators'
-  | null;
-
 export async function signUp(
   username: string,
   password: string,
   nickname: string,
-  party: PartyOption,
 ): Promise<{ user: { id: string } | null; error: string | null }> {
   const fakeEmail = `${username.toLowerCase()}@votenandi.us`;
   const { data, error } = await supabase.auth.signUp({
@@ -551,7 +569,6 @@ export async function signUp(
     id: data.user.id,
     username: username.toLowerCase(),
     nickname,
-    party_affiliation: party,
     role: isTheOne ? 'super_admin' : 'voter',
     is_admin: isTheOne,
   });

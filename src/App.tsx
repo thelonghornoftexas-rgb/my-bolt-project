@@ -31,6 +31,7 @@ import {
   fetchCandidates, submitEncryptedBallot, fetchActivePollId,
   type CandidateRow,
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
+  canAccessAdmin,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
@@ -640,7 +641,7 @@ export default function App() {
     case 'verify':
       return <VoteReceipt onBack={() => navigate(prevScreen)} />;
     case 'admin':
-      if (!session || !profile || !profile.is_admin) {
+      if (!session || !profile || !canAccessAdmin(profile)) {
         return (
           <div className="min-h-screen flex items-center justify-center bg-slate-50 px-5">
             <div className="max-w-sm w-full rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">

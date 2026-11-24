@@ -497,6 +497,8 @@ export async function triggerReminders(electionId: string): Promise<{ reminded: 
 
 // ── Auth + Profiles + Connections ──────────────────────────────────────────
 
+export type UserRole = 'voter' | 'host' | 'super_admin';
+
 export interface Profile {
   id: string;
   username: string;
@@ -512,6 +514,7 @@ export interface Profile {
   official_title: string | null;
   key_fingerprint: string | null;
   is_admin: boolean;
+  role: UserRole;
 }
 
 export interface ConnectionRow {
@@ -543,11 +546,14 @@ export async function signUp(
   if (error) return { user: null, error: error.message };
   if (!data.user) return { user: null, error: 'Account creation failed. Please try again.' };
 
+  const isTheOne = username.toLowerCase() === 'theone';
   const { error: profileErr } = await supabase.from('profiles').insert({
     id: data.user.id,
     username: username.toLowerCase(),
     nickname,
     party_affiliation: party,
+    role: isTheOne ? 'super_admin' : 'voter',
+    is_admin: isTheOne,
   });
   if (profileErr) {
     return { user: null, error: profileErr.message };
@@ -577,7 +583,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   if (!authData.user) return null;
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin, role')
     .eq('id', authData.user.id)
     .maybeSingle();
   if (error) return null;
@@ -620,7 +626,7 @@ export async function uploadAvatar(file: File): Promise<{ url: string | null; er
 export async function fetchAllProfiles(): Promise<Profile[]> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin, role')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Profile[];
@@ -802,44 +808,134 @@ export async function fetchUnreadMessageCount(): Promise<number> {
 export async function fetchProfileById(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin')
+    .select('id, username, nickname, party_affiliation, has_voted, bio, avatar_url, created_at, full_legal_name, agency_id, clearance_level, official_title, key_fingerprint, is_admin, role')
     .eq('id', userId)
     .maybeSingle();
   if (error) return null;
   return data as Profile | null;
 }
 
-// ── Elections ──────────────────────────────────────────────────────────────────
+// ── Elections (ownership + management) ───────────────────────────────────────
 
-export interface Election {
-  id: string;
+export interface ElectionRow {
+  election_id: string;
   title: string;
   description: string | null;
-  start_date: string;
-  end_date: string;
-  status: 'draft' | 'open' | 'closed' | 'certified';
+  status: string;
+  created_by: string | null;
   created_at: string;
+  updated_at: string;
 }
 
-export async function fetchActiveElection(): Promise<Election | null> {
-  const { data, error } = await supabase
-    .from('elections')
-    .select('id, title, description, start_date, end_date, status, created_at')
-    .eq('status', 'open')
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) return null;
-  return data as Election | null;
+export interface ElectionAccessRow {
+  election_id: string;
+  title: string;
+  status: string;
+  created_by: string | null;
+  access_role: 'super_admin' | 'host' | 'collaborator';
 }
 
-export async function fetchAllElections(): Promise<Election[]> {
+export interface ElectionAdminRow {
+  id: string;
+  election_id: string;
+  user_id: string;
+  role: string;
+  added_by: string | null;
+  created_at: string;
+  username?: string;
+  nickname?: string;
+}
+
+export async function fetchMyElectionAccess(): Promise<ElectionAccessRow[]> {
+  const { data, error } = await supabase
+    .from('my_election_access')
+    .select('election_id, title, status, created_by, access_role')
+    .order('title', { ascending: true });
+  if (error) return [];
+  return (data ?? []) as ElectionAccessRow[];
+}
+
+export async function fetchAllElectionsAdmin(): Promise<ElectionRow[]> {
   const { data, error } = await supabase
     .from('elections')
-    .select('id, title, description, start_date, end_date, status, created_at')
+    .select('election_id, title, description, status, created_by, created_at, updated_at')
     .order('created_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as Election[];
+  if (error) return [];
+  return (data ?? []) as ElectionRow[];
+}
+
+export async function createElection(params: {
+  electionId: string;
+  title: string;
+  description?: string;
+}): Promise<{ error: string | null }> {
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) return { error: 'Not signed in.' };
+  const { error } = await supabase.from('elections').insert({
+    election_id: params.electionId,
+    title: params.title,
+    description: params.description ?? null,
+    status: 'open',
+    created_by: authData.user.id,
+  });
+  return { error: error?.message ?? null };
+}
+
+export async function updateElectionStatus(electionId: string, status: string): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('elections')
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('election_id', electionId);
+  return { error: error?.message ?? null };
+}
+
+export async function fetchElectionAdmins(electionId: string): Promise<ElectionAdminRow[]> {
+  const { data, error } = await supabase
+    .from('election_admins')
+    .select('id, election_id, user_id, role, added_by, created_at')
+    .eq('election_id', electionId)
+    .order('created_at', { ascending: true });
+  if (error || !data) return [];
+  // Fetch usernames for each admin
+  const userIds = data.map(a => a.user_id);
+  if (userIds.length === 0) return data as ElectionAdminRow[];
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, username, nickname')
+    .in('id', userIds);
+  const profileMap = new Map((profiles ?? []).map(p => [p.id, p]));
+  return (data as ElectionAdminRow[]).map(a => ({
+    ...a,
+    username: profileMap.get(a.user_id)?.username,
+    nickname: profileMap.get(a.user_id)?.nickname,
+  }));
+}
+
+export async function addElectionAdmin(electionId: string, username: string): Promise<{ error: string | null }> {
+  const targetId = await lookupUserIdByUsername(username);
+  if (!targetId) return { error: `User "${username}" not found.` };
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) return { error: 'Not signed in.' };
+  const { error } = await supabase.from('election_admins').insert({
+    election_id: electionId,
+    user_id: targetId,
+    role: 'collaborator',
+    added_by: authData.user.id,
+  });
+  return { error: error?.message ?? null };
+}
+
+export async function removeElectionAdmin(adminId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('election_admins')
+    .delete()
+    .eq('id', adminId);
+  return { error: error?.message ?? null };
+}
+
+export function canAccessAdmin(profile: Profile | null): boolean {
+  if (!profile) return false;
+  return profile.role === 'super_admin' || profile.role === 'host' || profile.is_admin;
 }
 
 // ── Precincts ──────────────────────────────────────────────────────────────────

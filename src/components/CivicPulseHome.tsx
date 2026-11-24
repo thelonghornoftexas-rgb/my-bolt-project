@@ -6,7 +6,7 @@ import {
   GraduationCap, Building2, Briefcase, Landmark, Sparkles, FileCheck2,
   Fingerprint, KeyRound, Zap,
 } from 'lucide-react';
-import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
+import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile, canAccessAdmin } from '@/lib/supabase';
 
 interface Props {
   onBeginVoting: () => void;

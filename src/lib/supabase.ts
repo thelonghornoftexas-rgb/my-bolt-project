@@ -495,11 +495,12 @@ export async function triggerReminders(electionId: string): Promise<{ reminded: 
   }
 }
 
-// ── Voter eligibility (roster check via secure proxy) ───────────────────────
+// ── Voter eligibility (registration check via secure proxy) ─────────────────
 
-export async function checkVoterEligibility(electionId: string, username: string): Promise<{
+export async function checkVoterEligibility(electionId: string | null, username: string): Promise<{
   eligible: boolean;
   reason: 'no-election' | 'not-on-roster' | 'ok';
+  electionId: string | null;
 }> {
   const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/voter-eligibility`;
   try {
@@ -511,11 +512,15 @@ export async function checkVoterEligibility(electionId: string, username: string
       },
       body: JSON.stringify({ electionId, voterKey: username }),
     });
-    if (!res.ok) return { eligible: false, reason: 'no-election' };
+    if (!res.ok) return { eligible: false, reason: 'no-election', electionId: null };
     const body = await res.json();
-    return { eligible: !!body.eligible, reason: body.reason ?? 'not-on-roster' };
+    return {
+      eligible: !!body.eligible,
+      reason: body.reason ?? 'not-on-roster',
+      electionId: body.electionId ?? null,
+    };
   } catch {
-    return { eligible: false, reason: 'no-election' };
+    return { eligible: false, reason: 'no-election', electionId: null };
   }
 }
 

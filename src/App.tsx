@@ -36,7 +36,7 @@ import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
 import { generateBallotReceipt } from '@/lib/ballotReceipt';
 import { validateRanking } from '@/lib/rcv';
-import { fetchElectionSettings, submitRankedBallot } from '@/lib/supabase';
+import { fetchElectionSettings, submitRankedBallot, checkVoterEligibility } from '@/lib/supabase';
 import { saveReceipt } from '@/lib/receiptHistory';
 import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
 import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
@@ -57,6 +57,7 @@ type Screen =
   | 'settings'
   | 'verify'
   | 'admin'
+  | 'no-elections'
   | 'security-failure';
 
 const PARTY_COLORS: Record<string, string> = {
@@ -119,6 +120,8 @@ export default function App() {
   const [gazeWarning, setGazeWarning] = useState<string | null>(null);
   const [monitorActive, setMonitorActive] = useState(false);
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
+  const [voteGate, setVoteGate] = useState<'no-election' | 'not-on-roster' | null>(null);
+  const [gateChecking, setGateChecking] = useState(false);
   const deviceAlertedRef = useRef(false);
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
@@ -288,7 +291,18 @@ export default function App() {
   }
 
   function handleIntroDone() { navigate('home'); }
-  function handleBeginVoting() {
+  async function handleBeginVoting() {
+    // Registration gate: only voters on the election's list may proceed
+    if (session && profile) {
+      setGateChecking(true);
+      const eligibility = await checkVoterEligibility(ELECTION_ID, profile.username);
+      setGateChecking(false);
+      if (!eligibility.eligible) {
+        setVoteGate(eligibility.reason === 'not-on-roster' ? 'not-on-roster' : 'no-election');
+        navigate('no-elections');
+        return;
+      }
+    }
     navigate('login');
   }
   function handleScanComplete() {
@@ -299,6 +313,18 @@ export default function App() {
   function handleLogin(name: string, id: string) {
     setVoterName(name);
     setVoterId(id);
+    // Registration gate for signed-in voters: username must be on the roster
+    if (session && profile) {
+      checkVoterEligibility(ELECTION_ID, profile.username).then(eligibility => {
+        if (!eligibility.eligible) {
+          setVoteGate(eligibility.reason === 'not-on-roster' ? 'not-on-roster' : 'no-election');
+          navigate('no-elections');
+          return;
+        }
+        navigate('scan');
+      });
+      return;
+    }
     navigate('scan');
   }
 
@@ -626,6 +652,35 @@ export default function App() {
           onProceed={handleSealedProceed}
           onBack={() => navigate('ballot')}
         />
+      );
+    case 'no-elections':
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 px-5">
+          <div className="max-w-sm w-full rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
+            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+              <Vote size={22} className="text-slate-400" />
+            </div>
+            {voteGate === 'not-on-roster' ? (
+              <>
+                <p className="font-semibold text-slate-800 mb-1">You are not registered for this election</p>
+                <p className="text-sm text-slate-500 mb-6">
+                  Your username must be added to the election's voter list by the election host before you can vote.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold text-slate-800 mb-1">No elections for now</p>
+                <p className="text-sm text-slate-500 mb-6">
+                  There is no election open for voting at the moment. Please check back later.
+                </p>
+              </>
+            )}
+            <button onClick={() => navigate('home')}
+              className="px-4 py-2 rounded-lg bg-primary-900 text-white text-sm font-semibold hover:bg-primary-800 transition-colors">
+              Go Back
+            </button>
+          </div>
+        </div>
       );
     case 'security-failure':
       return (

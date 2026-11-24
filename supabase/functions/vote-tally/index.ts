@@ -491,56 +491,62 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // ── VOTER-ELIGIBILITY: combined election + roster gate for voting ───────
-    // A voter may only vote when an active election exists AND (for roster
-    // elections) their username is on that election's uploaded voter list.
+    // ── VOTER-ELIGIBILITY: registration gate for voting ────────────────────
+    // A voter may only vote when an open election exists AND their username
+    // is on that election's voter list (added by the host in election setup).
     if (action === 'voter-eligibility' && req.method === 'POST') {
       const { electionId, voterKey } = await req.json();
-      if (!electionId || !voterKey) {
+      if (!voterKey) {
         return new Response(
-          JSON.stringify({ error: 'Missing electionId or voterKey' }),
+          JSON.stringify({ error: 'Missing voterKey' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
 
-      // Election must exist and be open
-      const { data: election } = await supabase
-        .from('elections')
-        .select('status, created_by')
-        .eq('election_id', electionId)
-        .maybeSingle();
-      if (!election || election.status !== 'open') {
+      // Resolve the election: the one requested, or the most recent open one
+      let resolvedId: string | null = electionId ?? null;
+      if (resolvedId) {
+        const { data: election } = await supabase
+          .from('elections')
+          .select('status')
+          .eq('election_id', resolvedId)
+          .maybeSingle();
+        if (!election || election.status !== 'open') resolvedId = null;
+      } else {
+        const { data: openElection } = await supabase
+          .from('elections')
+          .select('election_id')
+          .eq('status', 'open')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        resolvedId = openElection?.election_id ?? null;
+      }
+
+      if (!resolvedId) {
         return new Response(
           JSON.stringify({ eligible: false, reason: 'no-election' }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
 
-      // Eligibility mode decides whether the roster applies
-      const { data: settings } = await supabase
-        .from('election_settings')
-        .select('eligibility_mode')
-        .eq('election_id', electionId)
+      // Registration required: the username must be on the election's roster
+      const key = String(voterKey).trim().toLowerCase();
+      const { data: rosterRow } = await supabase
+        .from('voter_roster')
+        .select('segment')
+        .eq('election_id', resolvedId)
+        .eq('voter_key', key)
         .maybeSingle();
-
-      if (settings?.eligibility_mode === 'roster') {
-        const key = String(voterKey).trim().toLowerCase();
-        const { data: rosterRow } = await supabase
-          .from('voter_roster')
-          .select('segment')
-          .eq('election_id', electionId)
-          .eq('voter_key', key)
-          .maybeSingle();
-        if (!rosterRow) {
-          return new Response(
-            JSON.stringify({ eligible: false, reason: 'not-on-roster' }),
-            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-          );
-        }
+      if (!rosterRow) {
+        return new Response(
+          JSON.stringify({ eligible: false, reason: 'not-on-roster', electionId: resolvedId }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
       }
 
       return new Response(
-        JSON.stringify({ eligible: true, reason: 'ok' }),
+        JSON.stringify({ eligible: true, reason: 'ok', electionId: resolvedId, segment: rosterRow.segment }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }

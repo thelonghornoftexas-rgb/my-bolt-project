@@ -6,7 +6,7 @@ import {
   GraduationCap, Building2, Briefcase, Landmark, Sparkles, FileCheck2,
   Fingerprint, KeyRound, Zap,
 } from 'lucide-react';
-import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile, canAccessAdmin } from '@/lib/supabase';
+import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
 
 interface Props {
   onBeginVoting: () => void;
@@ -150,7 +150,7 @@ export default function CivicPulseHome({
               { label: 'Vote', icon: <Vote size={15} />, action: onBeginVoting },
               { label: 'Results', icon: <TrendingUp size={15} />, action: onViewResults },
               { label: 'Verify', icon: <ShieldCheck size={15} />, action: onOpenVerify },
-              ...(profile?.is_admin ? [{ label: 'Admin', icon: <BarChart3 size={15} />, action: onOpenAdmin }] : []),
+              ...(profile ? [{ label: 'Admin', icon: <BarChart3 size={15} />, action: onOpenAdmin }] : []),
               { label: 'Connect', icon: <UsersRound size={15} />, action: onOpenConnect },
             ].map(item => (
               <button key={item.label} onClick={item.action}
@@ -348,7 +348,7 @@ export default function CivicPulseHome({
                 </p>
                 <button onClick={onOpenAdmin}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-primary-900 font-semibold hover:bg-slate-100 transition-all">
-                  Configure Election <ArrowRight size={16} />
+                  {profile ? <>Configure Election <ArrowRight size={16} /></> : <>Sign in to Configure <ArrowRight size={16} /></>}
                 </button>
               </div>
             )}

@@ -2,12 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll,
   CheckCircle2, AlertTriangle, Lock, Unlock, Clock, Gavel, Search,
+  Plus, UserPlus, Trash2, Crown, ChevronDown, X, Loader2,
 } from 'lucide-react';
 import {
   fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,
   fetchDecryptedTally, triggerTallyDecryption, fetchActivePollId,
   fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout, fetchRosterStats,
-  type TallyRow, type CandidateRow,
+  fetchMyElectionAccess, createElection, fetchElectionAdmins, addElectionAdmin, removeElectionAdmin,
+  getCurrentProfile,
+  type TallyRow, type CandidateRow, type ElectionAccessRow, type ElectionAdminRow, type Profile,
 } from '@/lib/supabase';
 import { tabulateIRV } from '@/lib/rcv';
 import ElectionSetupPanel from '@/components/ElectionSetupPanel';
@@ -27,6 +30,24 @@ const PARTY_COLORS: Record<string, string> = {
 const CHART_COLORS = ['#0066ff', '#00aa7a', '#ffbf00', '#ff4000', '#627d98', '#829ab1'];
 
 export default function AdminDashboard({ onBack }: Props) {
+  // Election management state
+  const [myElections, setMyElections] = useState<ElectionAccessRow[]>([]);
+  const [selectedElectionId, setSelectedElectionId] = useState<string>('student-council-2026');
+  const [selectedAccessRole, setSelectedAccessRole] = useState<string>('host');
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newElectionId, setNewElectionId] = useState('');
+  const [newElectionTitle, setNewElectionTitle] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  // Collaborator management state
+  const [admins, setAdmins] = useState<ElectionAdminRow[]>([]);
+  const [showAddAdmin, setShowAddAdmin] = useState(false);
+  const [adminUsername, setAdminUsername] = useState('');
+  const [addingAdmin, setAddingAdmin] = useState(false);
+  const [adminError, setAdminError] = useState<string | null>(null);
+
+  // Dashboard data state
   const [tally, setTally] = useState<TallyRow[]>([]);
   const [turnout, setTurnout] = useState({ totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 });
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
@@ -41,9 +62,30 @@ export default function AdminDashboard({ onBack }: Props) {
   const [rcvMode, setRcvMode] = useState(false);
   const [rcv, setRcv] = useState<{ rounds: { round: number; counts: Record<string, number>; eliminated: string | null }[]; winner: string | null; totalBallots: number } | null>(null);
   const [auditSearch, setAuditSearch] = useState('');
-  const [tab, setTab] = useState<'results' | 'audit'>('results');
+  const [tab, setTab] = useState<'results' | 'audit' | 'team'>('results');
+  const [currentProfile, setCurrentProfile] = useState<Profile | null>(null);
 
   const candidatesRef = useRef<CandidateRow[]>([]);
+
+  const electionId = selectedElectionId;
+  const isSuperAdmin = selectedAccessRole === 'super_admin';
+  const isHost = selectedAccessRole === 'host' || isSuperAdmin;
+
+  // Load elections the user can manage
+  const loadElections = useCallback(async () => {
+    const [access, prof] = await Promise.all([
+      fetchMyElectionAccess().catch(() => [] as ElectionAccessRow[]),
+      getCurrentProfile().catch(() => null),
+    ]);
+    setMyElections(access);
+    setCurrentProfile(prof);
+    if (access.length > 0 && !access.find(e => e.election_id === selectedElectionId)) {
+      setSelectedElectionId(access[0].election_id);
+      setSelectedAccessRole(access[0].access_role);
+    }
+  }, [selectedElectionId]);
+
+  useEffect(() => { loadElections(); }, [loadElections]);
 
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -53,16 +95,16 @@ export default function AdminDashboard({ onBack }: Props) {
         fetchLiveTally().catch(() => [] as TallyRow[]),
         fetchVoterTurnout().catch(() => ({ totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 })),
         fetchAuditLog(50).catch(() => [] as unknown[]),
-        fetchElectionSettings('student-council-2026').catch(() => null),
-        fetchRankedTurnout('student-council-2026').catch(() => 0),
-        fetchRosterStats('student-council-2026').catch(() => ({ eligible: 0, cast: 0 })),
+        fetchElectionSettings(electionId).catch(() => null),
+        fetchRankedTurnout(electionId).catch(() => 0),
+        fetchRosterStats(electionId).catch(() => ({ eligible: 0, cast: 0 })),
       ]);
       setTally(t);
       setTurnout(to);
       setAuditEntries(auditData as unknown as AuditEntry[]);
       setRcvMode(settings?.voting_mode === 'ranked_choice');
       if (settings?.voting_mode === 'ranked_choice') {
-        const ranked = await fetchRankedBallots('student-council-2026').catch(() => [] as { rankings: string[] }[]);
+        const ranked = await fetchRankedBallots(electionId).catch(() => [] as { rankings: string[] }[]);
         const candidateIds = candidatesRef.current.map(c => c.candidate_id);
         const result = tabulateIRV(ranked.map((b: { rankings: string[] }) => b.rankings), candidateIds);
         setRcv({ rounds: result.rounds, winner: result.winner, totalBallots: result.totalBallots });
@@ -79,7 +121,13 @@ export default function AdminDashboard({ onBack }: Props) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [electionId]);
+
+  // Load collaborators when election changes
+  const loadAdmins = useCallback(async () => {
+    const list = await fetchElectionAdmins(electionId).catch(() => [] as ElectionAdminRow[]);
+    setAdmins(list);
+  }, [electionId]);
 
   useEffect(() => {
     fetchCandidates().then(rows => { candidatesRef.current = rows; }).catch(() => {});
@@ -87,12 +135,47 @@ export default function AdminDashboard({ onBack }: Props) {
 
   useEffect(() => {
     refresh();
-    fetchDecryptedTally('student-council-2026').then(results => {
+    loadAdmins();
+    fetchDecryptedTally(electionId).then(results => {
       if (results.length > 0) { setDecryptedResults(results); setDecrypted(true); }
     }).catch(() => {});
     const interval = setInterval(() => refresh(true), 15000);
     return () => clearInterval(interval);
-  }, [refresh]);
+  }, [refresh, loadAdmins, electionId]);
+
+  async function handleCreateElection() {
+    if (!newElectionId.trim() || !newElectionTitle.trim()) return;
+    setCreating(true);
+    setCreateError(null);
+    const id = newElectionId.trim().toLowerCase().replace(/\s+/g, '-');
+    const { error: err } = await createElection({ electionId: id, title: newElectionTitle.trim() });
+    setCreating(false);
+    if (err) { setCreateError(err); return; }
+    setShowCreateForm(false);
+    setNewElectionId('');
+    setNewElectionTitle('');
+    await loadElections();
+    setSelectedElectionId(id);
+    setSelectedAccessRole('host');
+  }
+
+  async function handleAddAdmin() {
+    if (!adminUsername.trim()) return;
+    setAddingAdmin(true);
+    setAdminError(null);
+    const { error: err } = await addElectionAdmin(electionId, adminUsername.trim());
+    setAddingAdmin(false);
+    if (err) { setAdminError(err); return; }
+    setShowAddAdmin(false);
+    setAdminUsername('');
+    await loadAdmins();
+  }
+
+  async function handleRemoveAdmin(adminId: string) {
+    const { error: err } = await removeElectionAdmin(adminId);
+    if (err) return;
+    await loadAdmins();
+  }
 
   async function handleDecryptTally() {
     setDecrypting(true); setDecryptError(null);
@@ -104,8 +187,8 @@ export default function AdminDashboard({ onBack }: Props) {
         candidate_name: c.candidate_name,
         party: c.party,
       }));
-      await triggerTallyDecryption('student-council-2026', pollId, candidateNames);
-      const results = await fetchDecryptedTally('student-council-2026');
+      await triggerTallyDecryption(electionId, pollId, candidateNames);
+      const results = await fetchDecryptedTally(electionId);
       setDecryptedResults(results);
       setDecrypted(true);
     } catch (err) {
@@ -124,10 +207,11 @@ export default function AdminDashboard({ onBack }: Props) {
     return e.detail?.toLowerCase().includes(q) || e.action?.toLowerCase().includes(q) || e.actor?.toLowerCase().includes(q);
   });
 
-  // Quorum assumption: 50% of registered voters
   const quorumTarget = Math.ceil(turnout.totalRegistered * 0.5);
   const quorumMet = turnout.totalVoted >= quorumTarget && quorumTarget > 0;
   const quorumPct = quorumTarget > 0 ? Math.min(100, (turnout.totalVoted / quorumTarget) * 100) : 0;
+
+  const selectedElection = myElections.find(e => e.election_id === selectedElectionId);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -151,6 +235,91 @@ export default function AdminDashboard({ onBack }: Props) {
       </header>
 
       <div className="max-w-5xl mx-auto px-5 py-6">
+        {/* Election selector + create */}
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 mb-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2 min-w-0">
+              <Crown size={16} className={isSuperAdmin ? 'text-primary-600' : 'text-accent-500'} />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Managing Election</p>
+                {myElections.length === 0 ? (
+                  <p className="text-sm font-bold text-slate-700">No elections yet — create one below</p>
+                ) : (
+                  <div className="relative">
+                    <select
+                      value={selectedElectionId}
+                      onChange={e => {
+                        setSelectedElectionId(e.target.value);
+                        const found = myElections.find(x => x.election_id === e.target.value);
+                        setSelectedAccessRole(found?.access_role ?? 'host');
+                      }}
+                      className="appearance-none pr-8 pl-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm font-bold text-primary-900 outline-none focus:border-accent-400 cursor-pointer"
+                    >
+                      {myElections.map(e => (
+                        <option key={e.election_id} value={e.election_id}>
+                          {e.title} {e.access_role === 'super_admin' ? '(all access)' : e.access_role === 'host' ? '(host)' : '(collaborator)'}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  </div>
+                )}
+              </div>
+            </div>
+            <button
+              onClick={() => setShowCreateForm(s => !s)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors"
+            >
+              <Plus size={14} /> New Election
+            </button>
+          </div>
+
+          {showCreateForm && (
+            <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3" style={{ animation: 'fade-in-up 0.2s ease' }}>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-slate-500 mb-1 block">Election ID (unique slug)</label>
+                  <input
+                    value={newElectionId}
+                    onChange={e => setNewElectionId(e.target.value)}
+                    placeholder="e.g. class-president-2027"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm font-mono text-slate-700 outline-none focus:border-accent-400"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-500 mb-1 block">Election Title</label>
+                  <input
+                    value={newElectionTitle}
+                    onChange={e => setNewElectionTitle(e.target.value)}
+                    placeholder="e.g. Class President 2027"
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 outline-none focus:border-accent-400"
+                  />
+                </div>
+              </div>
+              {createError && <p className="text-xs text-error-600">{createError}</p>}
+              <div className="flex gap-2">
+                <button
+                  onClick={handleCreateElection}
+                  disabled={creating || !newElectionId.trim() || !newElectionTitle.trim()}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary-900 text-white hover:bg-primary-800 transition-colors disabled:opacity-50"
+                >
+                  {creating ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                  Create Election
+                </button>
+                <button
+                  onClick={() => { setShowCreateForm(false); setCreateError(null); }}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-700"
+                >
+                  Cancel
+                </button>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                You become the host of any election you create. You can then add collaborators by username to help run it.
+              </p>
+            </div>
+          )}
+        </div>
+
         {loading && auditEntries.length === 0 ? (
           <div className="flex items-center justify-center py-20">
             <Activity size={24} className="animate-spin text-accent-500" />
@@ -198,14 +367,14 @@ export default function AdminDashboard({ onBack }: Props) {
               </div>
             </div>
 
-            {/* Tabs: Results / Audit */}
+            {/* Tabs: Results / Audit / Team */}
             <div className="flex gap-2 mb-4">
-              {(['results', 'audit'] as const).map(t => (
+              {(['results', 'audit', 'team'] as const).map(t => (
                 <button key={t} onClick={() => setTab(t)}
                   className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                     tab === t ? 'bg-primary-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
                   }`}>
-                  {t === 'results' ? 'Results' : 'Public Audit Ledger'}
+                  {t === 'results' ? 'Results' : t === 'audit' ? 'Public Audit Ledger' : 'Team & Access'}
                 </button>
               ))}
             </div>
@@ -350,7 +519,7 @@ export default function AdminDashboard({ onBack }: Props) {
                   </div>
                 </div>
               </>
-            ) : (
+            ) : tab === 'audit' ? (
               /* ── Public Audit Ledger tab ── */
               <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
                 <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-100 flex-wrap">
@@ -401,6 +570,111 @@ export default function AdminDashboard({ onBack }: Props) {
                     Anyone can verify ballot hashes here. Voter identities are never shown.
                   </p>
                 </div>
+              </div>
+            ) : (
+              /* ── Team & Access tab ── */
+              <div className="space-y-4">
+                {/* Access info */}
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+                  <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Crown size={16} className="text-primary-600" /> Your Access Level
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
+                      isSuperAdmin ? 'bg-primary-50 text-primary-700' : isHost ? 'bg-accent-50 text-accent-600' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      {isSuperAdmin ? 'Super Admin' : isHost ? 'Host' : 'Collaborator'}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {isSuperAdmin
+                        ? 'You can see and edit all elections.'
+                        : isHost
+                        ? 'You own this election and can add or remove collaborators.'
+                        : 'You can manage candidates and settings for this election.'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Collaborator management (host + super_admin only) */}
+                {(isHost || isSuperAdmin) && (
+                  <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+                    <div className="px-5 py-4 flex items-center justify-between border-b border-slate-100">
+                      <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <Users size={16} className="text-accent-500" /> Election Collaborators
+                      </p>
+                      <button
+                        onClick={() => setShowAddAdmin(s => !s)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors"
+                      >
+                        <UserPlus size={14} /> Add
+                      </button>
+                    </div>
+
+                    {showAddAdmin && (
+                      <div className="px-5 py-4 border-b border-slate-100 bg-slate-50" style={{ animation: 'fade-in-up 0.2s ease' }}>
+                        <div className="flex gap-2">
+                          <input
+                            value={adminUsername}
+                            onChange={e => setAdminUsername(e.target.value)}
+                            placeholder="Enter username…"
+                            className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 outline-none focus:border-accent-400"
+                            onKeyDown={e => { if (e.key === 'Enter') handleAddAdmin(); }}
+                          />
+                          <button
+                            onClick={handleAddAdmin}
+                            disabled={addingAdmin || !adminUsername.trim()}
+                            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary-900 text-white hover:bg-primary-800 transition-colors disabled:opacity-50"
+                          >
+                            {addingAdmin ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
+                            Add
+                          </button>
+                        </div>
+                        {adminError && <p className="text-xs text-error-600 mt-2">{adminError}</p>}
+                        <p className="text-xs text-slate-400 mt-2">
+                          The user must already have an account. They'll be able to add/edit candidates and change election settings.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="divide-y divide-slate-50">
+                      {admins.length === 0 ? (
+                        <p className="text-sm text-center py-8 text-slate-400">
+                          No collaborators yet. Add someone by their username to let them help run this election.
+                        </p>
+                      ) : (
+                        admins.map(a => (
+                          <div key={a.id} className="px-5 py-3 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-primary-700">{(a.nickname || a.username || '?').slice(0, 2).toUpperCase()}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-slate-800 truncate">{a.nickname || a.username}</p>
+                              <p className="text-xs text-slate-400 truncate">@{a.username}</p>
+                            </div>
+                            <span className="text-xs font-semibold text-slate-400 uppercase">{a.role}</span>
+                            <button
+                              onClick={() => handleRemoveAdmin(a.id)}
+                              className="p-1.5 rounded-lg text-slate-300 hover:text-error-500 hover:bg-error-50 transition-colors"
+                              title="Remove collaborator"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Profile info for context */}
+                {currentProfile && (
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      Signed in as <span className="font-semibold text-slate-600">@{currentProfile.username}</span> ({currentProfile.role}).
+                      {isSuperAdmin && ' As super admin, you can also promote other users to host or admin via the database function promote_user_role().'}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
           </>

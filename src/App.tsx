@@ -31,7 +31,6 @@ import {
   fetchCandidates, submitEncryptedBallot, fetchActivePollId,
   type CandidateRow,
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
-  canAccessAdmin,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
@@ -641,15 +640,15 @@ export default function App() {
     case 'verify':
       return <VoteReceipt onBack={() => navigate(prevScreen)} />;
     case 'admin':
-      if (!session || !profile || !canAccessAdmin(profile)) {
+      if (!session || !profile) {
         return (
           <div className="min-h-screen flex items-center justify-center bg-slate-50 px-5">
             <div className="max-w-sm w-full rounded-2xl bg-white border border-slate-200 shadow-sm p-8 text-center">
-              <div className="w-12 h-12 rounded-full bg-error-50 flex items-center justify-center mx-auto mb-4">
-                <ShieldAlert size={22} className="text-error-600" />
+              <div className="w-12 h-12 rounded-full bg-primary-50 flex items-center justify-center mx-auto mb-4">
+                <ShieldAlert size={22} className="text-primary-600" />
               </div>
-              <p className="font-semibold text-slate-800 mb-1">Administrators only</p>
-              <p className="text-sm text-slate-500 mb-6">This area is restricted to election administrators. Sign in with an administrator account to continue.</p>
+              <p className="font-semibold text-slate-800 mb-1">Sign in required</p>
+              <p className="text-sm text-slate-500 mb-6">Sign in to host or manage elections. Any registered voter can create and run their own election.</p>
               <button onClick={() => navigate('home')}
                 className="px-4 py-2 rounded-lg bg-primary-900 text-white text-sm font-semibold hover:bg-primary-800 transition-colors">
                 Back to Home

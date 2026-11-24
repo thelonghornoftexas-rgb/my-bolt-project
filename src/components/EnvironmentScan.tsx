@@ -863,15 +863,13 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
             </div>
           )}
 
-          {/* Cancel */}
-          {!anyFailed && !allPassed && (
-            <div className="mt-4 flex justify-center">
-              <button onClick={onCancel} className="cp-btn-secondary flex items-center gap-2">
-                <X size={14} />
-                CANCEL
-              </button>
-            </div>
-          )}
+          {/* Back / Cancel — always available so the user can leave the scan */}
+          <div className="mt-4 flex justify-center">
+            <button onClick={onCancel} className="cp-btn-secondary flex items-center gap-2">
+              <X size={14} />
+              {anyFailed || allPassed ? 'GO BACK' : 'CANCEL'}
+            </button>
+          </div>
         </div>
       </div>
 

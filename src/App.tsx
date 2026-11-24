@@ -16,7 +16,7 @@ import ConnectPeople from '@/components/ConnectPeople';
 import ChatScreen from '@/components/ChatScreen';
 import ProfilePage from '@/components/ProfilePage';
 import SettingsPage from '@/components/SettingsPage';
-import { Eye, X, ShieldAlert } from 'lucide-react';
+import { Eye, X, ShieldAlert, Vote } from 'lucide-react';
 import SecurityMonitor from '@/components/SecurityMonitor';
 import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
 import SecurityFailure from '@/components/SecurityFailure';
@@ -121,7 +121,6 @@ export default function App() {
   const [monitorActive, setMonitorActive] = useState(false);
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
   const [voteGate, setVoteGate] = useState<'no-election' | 'not-on-roster' | null>(null);
-  const [gateChecking, setGateChecking] = useState(false);
   const deviceAlertedRef = useRef(false);
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
@@ -294,9 +293,7 @@ export default function App() {
   async function handleBeginVoting() {
     // Registration gate: only voters on the election's list may proceed
     if (session && profile) {
-      setGateChecking(true);
       const eligibility = await checkVoterEligibility(ELECTION_ID, profile.username);
-      setGateChecking(false);
       if (!eligibility.eligible) {
         setVoteGate(eligibility.reason === 'not-on-roster' ? 'not-on-roster' : 'no-election');
         navigate('no-elections');

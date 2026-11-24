@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle } from 'lucide-react';
+import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle, UserPlus } from 'lucide-react';
 import {
   fetchElectionSettings, saveElectionSettings, triggerDataWipe, triggerReminders,
 } from '@/lib/supabase';
@@ -28,6 +28,8 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
   const [wipeConfirm, setWipeConfirm] = useState(false);
   const [reminding, setReminding] = useState(false);
   const [remindMsg, setRemindMsg] = useState<string | null>(null);
+  const [manualVoter, setManualVoter] = useState('');
+  const [addingVoter, setAddingVoter] = useState(false);
 
   const load = useCallback(async () => {
     const s = await fetchElectionSettings(ELECTION_ID);
@@ -99,6 +101,36 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
       setUploadMsg('Could not read that file.');
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleAddVoter() {
+    const voterKey = manualVoter.trim().toLowerCase();
+    if (!voterKey) return;
+    setAddingVoter(true);
+    setUploadMsg(null);
+    try {
+      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/upload-roster`;
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ electionId: ELECTION_ID, voters: [{ voterKey, segment: null }] }),
+      });
+      if (!res.ok) {
+        setUploadMsg(`Could not add the voter (${res.status}).`);
+        return;
+      }
+      const body = await res.json();
+      setUploadMsg(body.error ?? `Added ${voterKey} to the voter list.`);
+      setManualVoter('');
+      onRefresh();
+    } catch {
+      setUploadMsg('Could not add the voter. Check your connection and try again.');
+    } finally {
+      setAddingVoter(false);
     }
   }
 
@@ -249,39 +281,61 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           )}
         </div>
 
-        {/* Roster upload + wipe */}
-        {settings.eligibility_mode === 'roster' && (
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className="text-sm text-slate-600">
-                {settings.roster_wiped
-                  ? 'Roster purged — this election\u2019s voter list has been permanently deleted.'
-                  : `${rosterCount} eligible voter${rosterCount === 1 ? '' : 's'} on the roster.`}
-              </p>
-              {!settings.roster_wiped && (
-                <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors bg-primary-50 text-primary-700 hover:bg-primary-100">
-                  {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                  Upload CSV
-                  <input
-                    type="file"
-                    accept=".csv,text/csv,text/plain"
-                    className="hidden"
-                    onChange={e => {
-                      const f = e.target.files?.[0];
-                      if (f) handleCsvUpload(f);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              )}
-            </div>
-            <p className="text-xs mt-2 leading-relaxed text-slate-400">
-              One voter per line: <span className="font-mono">email-or-id,segment</span> — segments like Freshman or Engineering assign sub-ballots. The list is stored privately and purged with one click after the election.
+        {/* Voter list — registration is required to vote, so always shown */}
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Registered voters</p>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <p className="text-sm text-slate-600">
+              {settings.roster_wiped
+                ? 'Roster purged — this election\u2019s voter list has been permanently deleted.'
+                : `${rosterCount} eligible voter${rosterCount === 1 ? '' : 's'} on the roster.`}
             </p>
-            {uploadMsg && <p className="text-xs mt-2 text-slate-500">{uploadMsg}</p>}
+            {!settings.roster_wiped && (
+              <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors bg-primary-50 text-primary-700 hover:bg-primary-100">
+                {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                Upload CSV
+                <input
+                  type="file"
+                  accept=".csv,text/csv,text/plain"
+                  className="hidden"
+                  onChange={e => {
+                    const f = e.target.files?.[0];
+                    if (f) handleCsvUpload(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            )}
+          </div>
+          <p className="text-xs mt-2 leading-relaxed text-slate-400">
+            Only voters on this list can cast a ballot. Upload a CSV or add usernames one at a time below — one voter per line as <span className="font-mono">email-or-id,segment</span>. The list is stored privately and purged with one click after the election.
+          </p>
 
-            {!settings.roster_wiped && rosterCount > 0 && (
-              <div className="mt-3">
+          {!settings.roster_wiped && (
+            <form
+              onSubmit={e => { e.preventDefault(); handleAddVoter(); }}
+              className="mt-3 flex items-center gap-2"
+            >
+              <input
+                value={manualVoter}
+                onChange={e => setManualVoter(e.target.value)}
+                placeholder="Add a voter by username"
+                className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 outline-none focus:border-accent-400 transition-colors"
+              />
+              <button
+                type="submit"
+                disabled={addingVoter || manualVoter.trim().length === 0}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {addingVoter ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
+                Add
+              </button>
+            </form>
+          )}
+          {uploadMsg && <p className="text-xs mt-2 text-slate-500">{uploadMsg}</p>}
+
+          {!settings.roster_wiped && rosterCount > 0 && (
+            <div className="mt-3">
                 {wipeConfirm ? (
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
@@ -311,10 +365,9 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
               </div>
             )}
           </div>
-        )}
 
         {/* Reminders */}
-        {settings.eligibility_mode === 'roster' && !settings.roster_wiped && (
+        {!settings.roster_wiped && (
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
             <div className="flex items-center gap-2 flex-wrap">
               <button

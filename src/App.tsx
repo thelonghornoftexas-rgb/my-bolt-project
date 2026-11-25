@@ -36,7 +36,7 @@ import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
 import { generateBallotReceipt } from '@/lib/ballotReceipt';
 import { validateRanking } from '@/lib/rcv';
-import { fetchElectionSettings, submitRankedBallot, checkVoterEligibility } from '@/lib/supabase';
+import { fetchElectionSettings, submitRankedBallot, checkVoterEligibility, canAccessAdmin } from '@/lib/supabase';
 import { saveReceipt } from '@/lib/receiptHistory';
 import { initAuditChain, logAuditEvent } from '@/lib/auditLog';
 import { rasp, BallotSubmissionSchema } from '@/lib/rasp';
@@ -121,6 +121,7 @@ export default function App() {
   const [monitorActive, setMonitorActive] = useState(false);
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
   const [voteGate, setVoteGate] = useState<'no-election' | 'not-on-roster' | null>(null);
+  const [isRegistered, setIsRegistered] = useState(false);
   const deviceAlertedRef = useRef(false);
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
@@ -284,6 +285,12 @@ export default function App() {
     rasp.start();
     initAuditChain().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!session || !profile) { setIsRegistered(false); return; }
+    if (canAccessAdmin(profile)) { setIsRegistered(true); return; }
+    checkVoterEligibility(ELECTION_ID, profile.username).then(e => setIsRegistered(e.eligible));
+  }, [session, profile]);
 
   function refreshProfile() {
     getCurrentProfile().then(p => setProfile(p));
@@ -485,7 +492,15 @@ export default function App() {
     deviceAlertedRef.current = false;
   }
 
-  function handleViewResults() { navigate('results'); }
+  function handleViewResults() {
+    // Only registered voters and admins may see the live tally / results
+    if (session && profile && !isRegistered && !canAccessAdmin(profile)) {
+      setVoteGate('not-on-roster');
+      navigate('no-elections');
+      return;
+    }
+    navigate('results');
+  }
   function handleOpenVerify() { setPrevScreen('home'); navigate('verify'); }
   function handleOpenAdmin() { setPrevScreen('home'); navigate('admin'); }
 
@@ -576,6 +591,7 @@ export default function App() {
             onOpenVerify={handleOpenVerify}
             onOpenAdmin={handleOpenAdmin}
             profile={profile}
+            canSeeResults={isRegistered || canAccessAdmin(profile)}
           />
           <CreateAccountModal
             open={accountModalOpen}

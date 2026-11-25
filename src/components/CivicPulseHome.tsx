@@ -20,6 +20,7 @@ interface Props {
   onOpenAdmin: () => void;
   profile: Profile | null;
   onOpenProfile: (p: Profile) => void;
+  canSeeResults: boolean;
 }
 
 type OrgType = 'high-school' | 'college' | 'corporate' | 'national';
@@ -67,7 +68,7 @@ const PARTY_COLORS: Record<string, string> = {
 
 export default function CivicPulseHome({
   onBeginVoting, onViewResults, onOpenAccount, onOpenConnect, onSignOut,
-  onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenProfile, profile,
+  onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenProfile, profile, canSeeResults,
 }: Props) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [tally, setTally] = useState<TallyRow[]>([]);
@@ -148,7 +149,7 @@ export default function CivicPulseHome({
           <nav className="hidden md:flex items-center gap-1">
             {[
               { label: 'Vote', icon: <Vote size={15} />, action: onBeginVoting },
-              { label: 'Results', icon: <TrendingUp size={15} />, action: onViewResults },
+              ...(canSeeResults ? [{ label: 'Results', icon: <TrendingUp size={15} />, action: onViewResults }] : []),
               { label: 'Verify', icon: <ShieldCheck size={15} />, action: onOpenVerify },
               ...(profile ? [{ label: 'Admin', icon: <BarChart3 size={15} />, action: onOpenAdmin }] : []),
               { label: 'Connect', icon: <UsersRound size={15} />, action: onOpenConnect },
@@ -273,10 +274,12 @@ export default function CivicPulseHome({
                 className="cp-btn-primary inline-flex items-center justify-center gap-2">
                 <Vote size={18} /> Cast Your Ballot <ChevronRight size={16} />
               </button>
-              <button onClick={onViewResults}
-                className="cp-btn-secondary inline-flex items-center justify-center gap-2">
-                <TrendingUp size={16} /> View Live Results
-              </button>
+              {canSeeResults && (
+                <button onClick={onViewResults}
+                  className="cp-btn-secondary inline-flex items-center justify-center gap-2">
+                  <TrendingUp size={16} /> View Live Results
+                </button>
+              )}
             </div>
 
             {/* Trust badges */}
@@ -355,7 +358,8 @@ export default function CivicPulseHome({
           </div>
         </section>
 
-        {/* ── Live Tally ──────────────────────────────────── */}
+        {/* ── Live Tally — only visible to registered voters/admins ── */}
+        {canSeeResults && (
         <section className="px-5 py-12 reveal">
           <div className="max-w-2xl mx-auto">
             <div className="flex items-center gap-2 mb-3">
@@ -413,6 +417,7 @@ export default function CivicPulseHome({
             </div>
           </div>
         </section>
+        )}
 
         {/* ── How It Works — 3-Step Flow ──────────────────── */}
         <section className="px-5 py-14 reveal bg-white border-y border-slate-200">

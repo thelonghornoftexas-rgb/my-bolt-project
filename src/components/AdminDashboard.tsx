@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll,
   CheckCircle2, AlertTriangle, Lock, Unlock, Clock, Gavel, Search,
-  Plus, UserPlus, Trash2, Crown, ChevronDown, X, Loader2,
+  Plus, UserPlus, Trash2, Crown, ChevronDown, X, Loader2, KeyRound, ShieldCheck,
 } from 'lucide-react';
 import {
   fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,
@@ -597,12 +597,40 @@ export default function AdminDashboard({ onBack }: Props) {
                           );
                         })}
                         <p className="text-xs text-slate-400 pt-1">Total ballots: {decryptedResults[0]?.total_ballots ?? 0}</p>
+
+                        {/* Certify + purge */}
+                        {(isHost || isSuperAdmin) && !certified && (
+                          <div className="mt-4 pt-4 border-t border-slate-100">
+                            <p className="text-xs text-slate-500 leading-relaxed mb-2">
+                              Certifying results permanently purges the voter list and all
+                              reminder data — retaining only anonymized cryptographic proofs.
+                              This cannot be undone.
+                            </p>
+                            <button
+                              onClick={handleCertify}
+                              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold bg-error-500 text-white hover:bg-error-600 transition-colors"
+                            >
+                              <ShieldCheck size={15} /> Certify Results &amp; Purge Voter Data
+                            </button>
+                          </div>
+                        )}
+                        {certified && (
+                          <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-success-600">
+                            <CheckCircle2 size={15} />
+                            <p className="text-sm font-semibold">Results certified — voter data purged.</p>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <button onClick={handleDecryptTally} disabled={decrypting || turnout.totalVoted === 0}
                         className="cp-btn-primary w-full flex items-center justify-center gap-2">
                         {decrypting ? <><Activity size={16} className="animate-spin" /> Decrypting aggregate…</> : <><Unlock size={16} /> Decrypt Final Tally</>}
                       </button>
+                    )}
+                    {ceremonyError && (
+                      <div className="mt-3 rounded-xl bg-error-50 border border-error-200 p-3">
+                        <p className="text-xs text-error-600">{ceremonyError}</p>
+                      </div>
                     )}
                   </div>
                 </div>

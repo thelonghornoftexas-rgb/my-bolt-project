@@ -124,25 +124,63 @@ export async function fetchDecryptedTally(electionId: string): Promise<{
   return data ?? [];
 }
 
+async function authedFetch(path: string, body: unknown): Promise<Response> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token ?? supabaseAnonKey;
+  return fetch(`${VOTE_TALLY_URL}/${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
 export async function triggerTallyDecryption(
   electionId: string,
   pollId: string,
   candidateNames: { candidate_id: string; candidate_name: string; party: string | null }[],
-): Promise<{ totals: number[]; totalBallots: number }> {
-  const response = await fetch(`${VOTE_TALLY_URL}/tally`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${supabaseAnonKey}`,
-    },
-    body: JSON.stringify({ electionId, pollId, candidateNames }),
-  });
+): Promise<{ totals: number[]; totalBallots: number; thresholdDecrypted?: boolean }> {
+  const response = await authedFetch('tally', { electionId, pollId, candidateNames });
   if (!response.ok) {
     const err = await response.json().catch(() => ({ error: 'Tally failed' }));
     throw new Error(err.error || `Tally decryption failed (${response.status})`);
   }
   const result = await response.json();
-  return { totals: result.totals ?? [], totalBallots: result.totalBallots ?? 0 };
+  return { totals: result.totals ?? [], totalBallots: result.totalBallots ?? 0, thresholdDecrypted: result.thresholdDecrypted };
+}
+
+export interface ShareStatus {
+  keySplit: boolean;
+  quorumRequired: number;
+  trustees: { shareIndex: number; trustee: string | null; submitted: boolean; submittedAt: string | null }[];
+}
+
+export async function fetchShareStatus(electionId: string): Promise<ShareStatus | null> {
+  const res = await authedFetch('share-status', { electionId });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function runKeyCeremony(electionId: string, trustees: string[]): Promise<{ success: true; trustees: string[] }> {
+  const res = await authedFetch('key-ceremony', { electionId, trustees });
+  const body = await res.json().catch(() => ({ error: 'Key ceremony failed' }));
+  if (!res.ok) throw new Error(body.error || `Key ceremony failed (${res.status})`);
+  return body;
+}
+
+export async function submitTrusteeShare(electionId: string, shareIndex: number): Promise<{ sharesSubmitted: number; quorumRequired: number }> {
+  const res = await authedFetch('submit-share', { electionId, shareIndex });
+  const body = await res.json().catch(() => ({ error: 'Share submission failed' }));
+  if (!res.ok) throw new Error(body.error || `Share submission failed (${res.status})`);
+  return body;
+}
+
+export async function certifyElection(electionId: string): Promise<void> {
+  const res = await authedFetch('certify', { electionId });
+  const body = await res.json().catch(() => ({ error: 'Certification failed' }));
+  if (!res.ok) throw new Error(body.error || `Certification failed (${res.status})`);
 }
 
 export interface CandidateRow {
@@ -560,6 +598,7 @@ export async function signUp(
   username: string,
   password: string,
   nickname: string,
+  ageBand?: 'under-13' | '13-17' | '18+' | null,
 ): Promise<{ user: { id: string } | null; error: string | null }> {
   const fakeEmail = `${username.toLowerCase()}@votenandi.us`;
   const { data, error } = await supabase.auth.signUp({
@@ -576,6 +615,10 @@ export async function signUp(
     nickname,
     role: isTheOne ? 'super_admin' : 'voter',
     is_admin: isTheOne,
+    // Coarse band only — never an exact birthdate (FERPA data minimization).
+    // Populated from Apple Declared Age Range / Play Age Signals at the
+    // native layer when available, else self-declared at signup.
+    age_band: ageBand ?? null,
   });
   if (profileErr) {
     return { user: null, error: profileErr.message };

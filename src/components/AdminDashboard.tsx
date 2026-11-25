@@ -64,6 +64,9 @@ export default function AdminDashboard({ onBack }: Props) {
   const [auditSearch, setAuditSearch] = useState('');
   const [tab, setTab] = useState<'results' | 'audit' | 'team'>('results');
   const [currentProfile, setCurrentProfile] = useState<Profile | null>(null);
+  const [shareStatus, setShareStatus] = useState<ShareStatus | null>(null);
+  const [ceremonyError, setCeremonyError] = useState<string | null>(null);
+  const [certified, setCertified] = useState(false);
 
   const candidatesRef = useRef<CandidateRow[]>([]);
 
@@ -136,6 +139,7 @@ export default function AdminDashboard({ onBack }: Props) {
   useEffect(() => {
     refresh();
     loadAdmins();
+    fetchShareStatus(electionId).then(s => setShareStatus(s)).catch(() => {});
     fetchDecryptedTally(electionId).then(results => {
       if (results.length > 0) { setDecryptedResults(results); setDecrypted(true); }
     }).catch(() => {});
@@ -193,8 +197,47 @@ export default function AdminDashboard({ onBack }: Props) {
       setDecrypted(true);
     } catch (err) {
       setDecryptError(err instanceof Error ? err.message : 'Tally decryption failed');
+      // Refresh share status — a quorum error tells trustees what's missing
+      fetchShareStatus(electionId).then(s => setShareStatus(s)).catch(() => {});
     } finally {
       setDecrypting(false);
+    }
+  }
+
+  async function handleRunCeremony() {
+    setCeremonyError(null);
+    try {
+      const trusteeUsernames = admins.map(a => a.username).filter(Boolean).slice(0, 5);
+      if (trusteeUsernames.length < 5) {
+        setCeremonyError('Five trustees are required — add more collaborators in Team & Access first.');
+        return;
+      }
+      await runKeyCeremony(electionId, trusteeUsernames);
+      const s = await fetchShareStatus(electionId);
+      setShareStatus(s);
+    } catch (err) {
+      setCeremonyError(err instanceof Error ? err.message : 'Key ceremony failed');
+    }
+  }
+
+  async function handleSubmitShare(shareIndex: number) {
+    setCeremonyError(null);
+    try {
+      await submitTrusteeShare(electionId, shareIndex);
+      const s = await fetchShareStatus(electionId);
+      setShareStatus(s);
+    } catch (err) {
+      setCeremonyError(err instanceof Error ? err.message : 'Share submission failed');
+    }
+  }
+
+  async function handleCertify() {
+    setCeremonyError(null);
+    try {
+      await certifyElection(electionId);
+      setCertified(true);
+    } catch (err) {
+      setCeremonyError(err instanceof Error ? err.message : 'Certification failed');
     }
   }
 
@@ -472,6 +515,50 @@ export default function AdminDashboard({ onBack }: Props) {
 
                 {/* Decrypt card */}
                 <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm mb-4">
+                  {/* Threshold key status — shown when the key ceremony has run */}
+                  {shareStatus?.keySplit && (
+                    <div className="px-5 py-4 bg-slate-50 border-b border-slate-100">
+                      <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                        <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                          <KeyRound size={13} className="text-primary-600" />
+                          Trustee key shares — {shareStatus.trustees.filter(t => t.submitted).length}/{shareStatus.quorumRequired} quorum
+                        </p>
+                        <span className="text-[11px] text-slate-400">3-of-5 threshold decryption</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {shareStatus.trustees.map(t => (
+                          <div key={t.shareIndex} className="flex items-center justify-between gap-2">
+                            <span className="text-xs text-slate-600 truncate">
+                              {t.submitted ? <CheckCircle2 size={12} className="inline text-success-500 mr-1 -mt-0.5" /> : <Clock size={12} className="inline text-slate-300 mr-1 -mt-0.5" />}
+                              Share {t.shareIndex} · @{t.trustee ?? 'unassigned'}
+                            </span>
+                            {!t.submitted && (isHost || isSuperAdmin) && (
+                              <button
+                                onClick={() => handleSubmitShare(t.shareIndex)}
+                                className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors flex-shrink-0"
+                              >
+                                Submit
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {!shareStatus?.keySplit && (isHost || isSuperAdmin) && (
+                    <div className="px-5 py-4 bg-warning-50 border-b border-slate-100">
+                      <p className="text-xs text-warning-700 leading-relaxed mb-2">
+                        The decryption key is currently held in one piece. Run the key ceremony
+                        to split it 3-of-5 across trustees — then no single person can decrypt alone.
+                      </p>
+                      <button
+                        onClick={handleRunCeremony}
+                        className="text-xs font-semibold px-3 py-2 rounded-lg bg-primary-900 text-white hover:bg-primary-800 transition-colors flex items-center gap-1.5"
+                      >
+                        <KeyRound size={13} /> Run 3-of-5 Key Ceremony
+                      </button>
+                    </div>
+                  )}
                   <div className="px-5 py-4 flex items-center justify-between border-b border-slate-100">
                     <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                       <Lock size={16} className="text-primary-600" /> Homomorphic Tally Decryption
@@ -485,6 +572,7 @@ export default function AdminDashboard({ onBack }: Props) {
                   <div className="p-5">
                     <p className="text-sm text-slate-500 mb-4 leading-relaxed">
                       Decrypts only the homomorphic aggregate of all encrypted ballots. Individual votes are never decrypted — only the final combined tally.
+                      {shareStatus?.keySplit && ' Requires 3 of 5 trustee key shares to unseal.'}
                     </p>
                     {decryptError && (
                       <div className="rounded-xl bg-error-50 border border-error-200 p-3 mb-3">

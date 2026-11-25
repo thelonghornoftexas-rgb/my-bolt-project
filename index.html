@@ -3,8 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>3D Bull Intro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CivicPulse — Secure Elections for Schools &amp; Organizations</title>
+    <meta name="description" content="CivicPulse runs secure, anonymous, verifiable elections for high schools, colleges, and private organizations. Not affiliated with any government election authority." />
+
+    <!-- Content Security Policy: only same-origin + Supabase; no third-party trackers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Zero third-party ad tracking / no analytics profiling of minors -->
+    <meta name="google-adsense-account" content="none" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Age-signal compatibility hooks (Apple Declared Age Range / Play Age Signals populate these at runtime) -->
+    <meta name="civicpulse:minimum-age" content="13" />
+    <meta name="civicpulse:age-signal-source" content="store-api|self-declared" />
+
+    <meta property="og:title" content="CivicPulse — Secure Elections" />
+    <meta property="og:description" content="Cryptographically secure elections for high schools, colleges, and organizations." />
     <meta property="og:image" content="https://bolt.new/static/og_default.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />

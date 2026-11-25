@@ -19,6 +19,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
+  const [ageBand, setAgeBand] = useState<'under-13' | '13-17' | '18+' | null>(null);
 
   useEffect(() => {
     isFingerprintSignInAvailable().then(setFingerprintAvailable);
@@ -50,11 +51,15 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
       setError('Please choose a nickname.');
       return;
     }
+    if (mode === 'create' && !ageBand) {
+      setError('Please select your age range.');
+      return;
+    }
 
     setLoading(true);
     try {
       if (mode === 'create') {
-        const { error: err } = await signUp(username.trim(), password, nickname.trim());
+        const { error: err } = await signUp(username.trim(), password, nickname.trim(), ageBand);
         if (err) { setError(translateError(err)); setLoading(false); return; }
         setSuccess(true);
         setTimeout(() => { setLoading(false); onAuthSuccess(); handleClose(); }, 1200);
@@ -206,8 +211,50 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                 </div>
               )}
 
+              {/* Age band (create mode only) — FERPA-safe: coarse band only,
+                  never an exact birthdate. Compatible with Apple Declared Age
+                  Range / Google Play Age Signals, which override this when
+                  the native layer supplies a verified signal. */}
+              {mode === 'create' && (
+                <div style={{ animation: 'fade-in-up 0.25s ease' }}>
+                  <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+                    Age range
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['under-13', '13-17', '18+'] as const).map(b => (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => setAgeBand(b)}
+                        aria-pressed={ageBand === b}
+                        className={`py-2.5 rounded-xl text-xs font-semibold transition-all border ${
+                          ageBand === b
+                            ? 'bg-primary-900 text-white border-primary-900'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {b === 'under-13' ? 'Under 13' : b === '13-17' ? '13–17' : '18+'}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                    We never store your birthdate — only this range, used solely to apply
+                    minor-privacy protections. High school elections under 13 require
+                    school/parental consent.
+                  </p>
+                </div>
+              )}
+
               {error && (
                 <p className="text-xs text-error-600">{error}</p>
+              )}
+
+              {mode === 'create' && (
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  CivicPulse is an independent platform for schools and private
+                  organizations — not affiliated with any government election authority.
+                  No ads, no third-party tracking.
+                </p>
               )}
 
               <button

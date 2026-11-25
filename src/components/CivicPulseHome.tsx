@@ -7,6 +7,7 @@ import {
   Fingerprint, KeyRound, Zap,
 } from 'lucide-react';
 import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
+import ComplianceNotice from '@/components/ComplianceNotice';
 
 interface Props {
   onBeginVoting: () => void;
@@ -487,15 +488,18 @@ export default function CivicPulseHome({
         </section>
 
         <footer className="px-5 py-8 border-t border-slate-200">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary-900 flex items-center justify-center">
-                <Vote size={14} className="text-white" />
+          <div className="max-w-6xl mx-auto flex flex-col gap-4">
+            <ComplianceNotice compact />
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-primary-900 flex items-center justify-center">
+                  <Vote size={14} className="text-white" />
+                </div>
+                <span className="font-bold text-sm text-primary-900">CivicPulse</span>
               </div>
-              <span className="font-bold text-sm text-primary-900">CivicPulse</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <Lock size={12} /> Secured with end-to-end encryption
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <Lock size={12} /> Secured with end-to-end encryption
+              </div>
             </div>
           </div>
         </footer>

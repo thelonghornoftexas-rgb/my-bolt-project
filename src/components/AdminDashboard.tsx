@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Users, Vote, TrendingUp, ShieldCheck, ArrowLeft, Activity, Scroll,
   CheckCircle2, AlertTriangle, Lock, Unlock, Clock, Gavel, Search,
-  Plus, UserPlus, Trash2, Crown, ChevronDown, X, Loader2, KeyRound, ShieldCheck,
+  Plus, UserPlus, Trash2, Crown, ChevronDown, X, Loader2, KeyRound,
 } from 'lucide-react';
 import {
   fetchLiveTally, fetchVoterTurnout, fetchAuditLog, fetchCandidates,

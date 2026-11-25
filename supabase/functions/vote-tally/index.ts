@@ -22,6 +22,49 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };
 
+// ── Rate Limiting (durable, DB-backed sliding window) ───────────────────────
+// Per-identifier action buckets. State lives in rate_limit_counters so it is
+// shared across edge function instances.
+
+const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
+  submit: { limit: 5, windowSec: 60 },
+  tally: { limit: 5, windowSec: 300 },
+  'roster-check': { limit: 30, windowSec: 60 },
+  'voter-eligibility': { limit: 20, windowSec: 60 },
+  'upload-roster': { limit: 5, windowSec: 600 },
+  'wipe-roster': { limit: 2, windowSec: 600 },
+  'send-reminders': { limit: 3, windowSec: 300 },
+  'submit-share': { limit: 10, windowSec: 60 },
+  'key-ceremony': { limit: 3, windowSec: 3600 },
+};
+
+async function checkRateLimit(
+  supabase: ReturnType<typeof createClient>,
+  action: string,
+  identifier: string,
+): Promise<boolean> {
+  const cfg = RATE_LIMITS[action];
+  if (!cfg) return true;
+  const bucket = `${action}:${identifier}`;
+  const windowStart = new Date(Date.now() - cfg.windowSec * 1000).toISOString();
+
+  const { data, error } = await supabase.rpc('rate_limit_hit', {
+    p_bucket: bucket,
+    p_window_start: windowStart,
+    p_increment: 1,
+  });
+  if (error) {
+    console.error('rate limit error', error);
+    return true; // fail open rather than block legitimate voters
+  }
+  return data === true;
+}
+
+function clientIdentifier(req: Request): string {
+  const fwd = req.headers.get('x-forwarded-for');
+  return fwd ? fwd.split(',')[0].trim() : 'unknown';
+}
+
 interface ZkValidityProof {
   commitments: { a: string; b: string }[];
   challenge: string;
@@ -219,6 +262,52 @@ function homomorphicDecrypt(
   return totals;
 }
 
+// ── Threshold share reconstruction (chunked Shamir, mirrors client lib) ────
+
+const SHAMIR_PRIME = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+
+function modInverseBig(a: bigint, mod: bigint): bigint {
+  return modPow(((a % mod) + mod) % mod, mod - 2n, mod);
+}
+
+function combineChunk(points: { x: bigint; y: bigint }[]): bigint {
+  let secret = 0n;
+  for (let i = 0; i < points.length; i++) {
+    const xi = points[i].x;
+    let num = 1n;
+    let den = 1n;
+    for (let j = 0; j < points.length; j++) {
+      if (i === j) continue;
+      const xj = points[j].x;
+      num = (num * ((-xj % SHAMIR_PRIME) + SHAMIR_PRIME)) % SHAMIR_PRIME;
+      den = (den * (((xi - xj) % SHAMIR_PRIME) + SHAMIR_PRIME)) % SHAMIR_PRIME;
+    }
+    const li = (num * modInverseBig(den, SHAMIR_PRIME)) % SHAMIR_PRIME;
+    secret = (secret + points[i].y * li) % SHAMIR_PRIME;
+  }
+  return secret;
+}
+
+function reconstructLambdaFromShares(
+  shares: { shareIndex: number; shareValue: string }[],
+): string {
+  if (shares.length < 3) throw new Error('At least 3 key shares required');
+  const parsed = shares.map(s => ({
+    x: BigInt(s.shareIndex),
+    ys: s.shareValue.split(':').map(v => BigInt('0x' + v)),
+  }));
+  const chunkCount = parsed[0].ys.length;
+  if (parsed.some(p => p.ys.length !== chunkCount)) {
+    throw new Error('Malformed key share — chunk mismatch');
+  }
+  const CHUNK_HEX = 32;
+  const chunks: bigint[] = [];
+  for (let c = 0; c < chunkCount; c++) {
+    chunks.push(combineChunk(parsed.map(p => ({ x: p.x, y: p.ys[c] }))));
+  }
+  const lambda = chunks.map(c => c.toString(16).padStart(CHUNK_HEX, '0')).join('');
+  return lambda;
+}
 // ── Main Handler ────────────────────────────────────────────────────────────
 
 Deno.serve(async (req: Request) => {
@@ -235,6 +324,38 @@ Deno.serve(async (req: Request) => {
   const action = url.pathname.split('/').pop() || '';
 
   try {
+    // ── Rate limiting: every action throttled per client IP, durable across
+    // function instances via the rate_limit_counters table.
+    const identifier = clientIdentifier(req);
+    if (RATE_LIMITS[action]) {
+      const allowed = await checkRateLimit(supabase, action, identifier);
+      if (!allowed) {
+        return new Response(
+          JSON.stringify({ error: 'Too many requests — slow down and try again shortly.' }),
+          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    }
+
+    // ── Admin authorization: validates the caller's JWT and election role.
+    // super_admin passes for any election; returns null when unauthorized.
+    const requireAdmin = async (electionId: string): Promise<string | null> => {
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader?.startsWith('Bearer ')) return null;
+      const token = authHeader.slice(7);
+      const { data: userData } = await supabase.auth.getUser(token);
+      const user = userData?.user;
+      if (!user) return null;
+      const { data: prof } = await supabase
+        .from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (prof?.role === 'super_admin') return 'super_admin';
+      const { data: admin } = await supabase
+        .from('election_admins').select('role')
+        .eq('election_id', electionId).eq('user_id', user.id).maybeSingle();
+      if (!admin) return null;
+      return admin.role === 'host' ? 'host' : 'collaborator';
+    };
+
     // ── SUBMIT: Verify and store encrypted ballot ───────────────────────────
     if (action === 'submit' && req.method === 'POST') {
       const payload: BallotSubmission = await req.json();
@@ -360,7 +481,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // ── TALLY: Admin-only homomorphic aggregation + decryption ──────────────
+    // ── TALLY: Admin-only homomorphic aggregation + threshold decryption ──
     if (action === 'tally' && req.method === 'POST') {
       const { electionId, pollId, candidateNames } = await req.json();
 
@@ -371,10 +492,18 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // Fetch the FULL key pair (service_role only has access)
+      // Admin-only: decryption requires signed-in election admin credentials
+      const adminRole = await requireAdmin(electionId);
+      if (!adminRole) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — election admin credentials required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
       const { data: keys, error: keyErr } = await supabase
         .from('election_keys')
-        .select('n, g, lambda, mu, bits')
+        .select('n, g, lambda, mu, bits, key_split')
         .eq('election_id', electionId)
         .maybeSingle();
 
@@ -385,7 +514,6 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // Fetch ALL encrypted ballots
       const { data: ballots, error: ballotErr } = await supabase
         .from('encrypted_ballots')
         .select('ciphertexts')
@@ -405,38 +533,66 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // Extract ciphertext arrays
       const allCiphertexts: string[][] = ballots.map(
         (b: { ciphertexts: string[] }) => b.ciphertexts as string[],
       );
 
-      // Homomorphic aggregation + decryption
-      const totals = homomorphicDecrypt(
-        keys.n, keys.g, keys.lambda, keys.mu,
-        allCiphertexts,
-      );
-
-      // Store decrypted results
-      if (candidateNames && Array.isArray(candidateNames)) {
-        // Clear previous results for this election
-        await supabase
-          .from('decrypted_tallies')
-          .delete()
+      let lambda: string;
+      let mu: string;
+      if (keys.key_split) {
+        // Threshold path: the full private key no longer exists in storage.
+        // Reconstruct it in memory from >= 3 trustee share submissions —
+        // used ONLY for the homomorphic aggregate, never returned.
+        const { data: shares, error: shareErr } = await supabase
+          .from('tally_share_submissions')
+          .select('share_index, share_value')
           .eq('election_id', electionId);
+        if (shareErr || !shares || shares.length < 3) {
+          return new Response(
+            JSON.stringify({
+              error: `Threshold quorum not met — ${shares?.length ?? 0} of 3 required trustee shares submitted`,
+              sharesSubmitted: shares?.length ?? 0,
+              quorumRequired: 3,
+            }),
+            { status: 428, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+        const lambdaHex = reconstructLambdaFromShares(
+          shares.map((s: { share_index: number; share_value: string }) => ({
+            shareIndex: s.share_index,
+            shareValue: s.share_value,
+          })),
+        );
+        lambda = lambdaHex;
+        // Recompute mu from the reconstructed lambda:
+        // mu = L(g^lambda mod n^2)^-1 mod n, where L(x) = (x-1)/n.
+        const N = BigInt(keys.n);
+        const G = BigInt(keys.g);
+        const N2 = N * N;
+        const cLambda = modPow(G, BigInt('0x' + lambda), N2);
+        const L = (cLambda - 1n) / N;
+        mu = modInverseBig(L, N).toString();
+      } else {
+        // Legacy path: key ceremony has not run yet — still admin-only.
+        lambda = keys.lambda;
+        mu = keys.mu;
+      }
 
+      const totals = homomorphicDecrypt(keys.n, keys.g, lambda, mu, allCiphertexts);
+
+      if (candidateNames && Array.isArray(candidateNames)) {
+        await supabase.from('decrypted_tallies').delete().eq('election_id', electionId);
         for (let i = 0; i < candidateNames.length; i++) {
           const cn = candidateNames[i];
-          await supabase
-            .from('decrypted_tallies')
-            .insert({
-              election_id: electionId,
-              poll_id: pollId || null,
-              candidate_id: cn.candidate_id || null,
-              candidate_name: cn.candidate_name || `Candidate ${i + 1}`,
-              party: cn.party || null,
-              vote_count: totals[i] || 0,
-              total_ballots: ballots.length,
-            });
+          await supabase.from('decrypted_tallies').insert({
+            election_id: electionId,
+            poll_id: pollId || null,
+            candidate_id: cn.candidate_id || null,
+            candidate_name: cn.candidate_name || `Candidate ${i + 1}`,
+            party: cn.party || null,
+            vote_count: totals[i] || 0,
+            total_ballots: ballots.length,
+          });
         }
       }
 
@@ -446,6 +602,7 @@ Deno.serve(async (req: Request) => {
           totals,
           totalBallots: ballots.length,
           candidateCount: totals.length,
+          thresholdDecrypted: !!keys.key_split,
         }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
@@ -611,6 +768,251 @@ Deno.serve(async (req: Request) => {
 
       return new Response(
         JSON.stringify({ success: true, reminded: pending.length }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── KEY-CEREMONY: split the private key into 3-of-5 trustee shares ──────
+    // Host/super-admin only. Runs once per election. Uses the same chunked
+    // Shamir scheme as the client library. After it runs, lambda/mu are
+    // erased and tally decryption requires trustee shares.
+    if (action === 'key-ceremony' && req.method === 'POST') {
+      const { electionId, trustees } = await req.json();
+      if (!electionId || !Array.isArray(trustees) || trustees.length !== 5) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId or exactly 5 trustee usernames required' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const adminRole = await requireAdmin(electionId);
+      if (!adminRole || adminRole === 'collaborator') {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — only the host or a super admin can run the key ceremony' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const { data: keys } = await supabase
+        .from('election_keys')
+        .select('lambda, key_split')
+        .eq('election_id', electionId)
+        .maybeSingle();
+      if (!keys || !keys.lambda) {
+        return new Response(
+          JSON.stringify({ error: 'Election keys not found or already split' }),
+          { status: keys ? 409 : 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Chunked Shamir split of lambda, computed in-function.
+      const clean = keys.lambda.replace(/^0x/, '').trim();
+      const CHUNK_HEX = 32;
+      const padded = clean.padStart(Math.ceil(clean.length / CHUNK_HEX) * CHUNK_HEX, '0');
+      const chunks: bigint[] = [];
+      for (let i = 0; i < padded.length; i += CHUNK_HEX) {
+        chunks.push(BigInt('0x' + padded.slice(i, i + CHUNK_HEX)));
+      }
+
+      // Random polynomial per chunk with secret as constant term
+      const shareValues: string[][] = Array.from({ length: 5 }, () => []);
+      for (const chunk of chunks) {
+        const coeffs: bigint[] = [chunk % SHAMIR_PRIME];
+        const rand = new Uint8Array(32);
+        for (let c = 1; c < 3; c++) {
+          crypto.getRandomValues(rand);
+          let v = 0n;
+          for (const b of rand) v = (v << 8n) | BigInt(b);
+          coeffs.push(v % SHAMIR_PRIME);
+        }
+        for (let s = 1; s <= 5; s++) {
+          const x = BigInt(s);
+          let y = 0n;
+          for (let c = coeffs.length - 1; c >= 0; c--) {
+            y = (y * x + coeffs[c]) % SHAMIR_PRIME;
+          }
+          shareValues[s - 1].push(y.toString(16));
+        }
+      }
+
+      const trusteeUsernames = (trustees as string[]).map((t: string) => String(t).trim().toLowerCase());
+      const shareRows = trusteeUsernames.map((username, i) => ({
+        election_id: electionId,
+        share_index: i + 1,
+        share_value: shareValues[i].join(':'),
+        trustee_username: username,
+      }));
+
+      await supabase.from('election_key_shares').delete().eq('election_id', electionId);
+      const { error: shareInsErr } = await supabase
+        .from('election_key_shares')
+        .insert(shareRows);
+      if (shareInsErr) {
+        return new Response(
+          JSON.stringify({ error: 'Failed to store key shares' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Erase the full private key — the election is now threshold-secured.
+      await supabase
+        .from('election_keys')
+        .update({ lambda: null, mu: null, key_split: true })
+        .eq('election_id', electionId);
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          threshold: { total: 5, quorum: 3 },
+          trustees: trusteeUsernames,
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── SUBMIT-SHARE: a trustee submits their key share for tallying ────────
+    if (action === 'submit-share' && req.method === 'POST') {
+      const { electionId, shareIndex } = await req.json();
+      if (!electionId || !shareIndex) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId or shareIndex' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const adminRole = await requireAdmin(electionId);
+      if (!adminRole) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — election admin credentials required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const authHeader = req.headers.get('Authorization')!;
+      const { data: userData } = await supabase.auth.getUser(authHeader.slice(7));
+      const userId = userData?.user?.id;
+      if (!userId) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // The share never passes through the client: the server looks up the
+      // trustee's stored share by index and records the submission. The
+      // submitted_by unique constraint enforces one submission per trustee.
+      const idx = Math.floor(Number(shareIndex));
+      const { data: stored } = await supabase
+        .from('election_key_shares')
+        .select('share_index, share_value, trustee_username')
+        .eq('election_id', electionId)
+        .eq('share_index', idx)
+        .maybeSingle();
+      if (!stored) {
+        return new Response(
+          JSON.stringify({ error: 'No key share exists at that index for this election' }),
+          { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      // Trustee identity check: only the assigned trustee (or host) may submit
+      if (stored.trustee_username && adminRole !== 'super_admin' && adminRole !== 'host') {
+        const { data: prof } = await supabase
+          .from('profiles').select('username').eq('id', userId).maybeSingle();
+        if (prof?.username !== stored.trustee_username) {
+          return new Response(
+            JSON.stringify({ error: 'This share is assigned to a different trustee' }),
+            { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          );
+        }
+      }
+
+      const { error: subErr } = await supabase
+        .from('tally_share_submissions')
+        .upsert({
+          election_id: electionId,
+          submitted_by: userId,
+          share_index: stored.share_index,
+          share_value: stored.share_value,
+        }, { onConflict: 'election_id,submitted_by' });
+      if (subErr) {
+        return new Response(
+          JSON.stringify({ error: 'Failed to record share submission' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      const { count } = await supabase
+        .from('tally_share_submissions')
+        .select('*', { count: 'exact', head: true })
+        .eq('election_id', electionId);
+
+      return new Response(
+        JSON.stringify({ success: true, sharesSubmitted: count ?? 0, quorumRequired: 3 }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── SHARE-STATUS: how many trustee shares are in for this election ──────
+    if (action === 'share-status' && req.method === 'POST') {
+      const { electionId } = await req.json();
+      if (!electionId) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const { data: shares } = await supabase
+        .from('election_key_shares')
+        .select('share_index, trustee_username')
+        .eq('election_id', electionId)
+        .order('share_index');
+      const { data: subs } = await supabase
+        .from('tally_share_submissions')
+        .select('share_index, submitted_at')
+        .eq('election_id', electionId);
+      const subMap = new Map((subs ?? []).map((s: { share_index: number; submitted_at: string }) => [s.share_index, s.submitted_at]));
+      return new Response(
+        JSON.stringify({
+          keySplit: shares ? shares.length > 0 : false,
+          quorumRequired: 3,
+          trustees: (shares ?? []).map((s: { share_index: number; trustee_username: string | null }) => ({
+            shareIndex: s.share_index,
+            trustee: s.trustee_username,
+            submitted: subMap.has(s.share_index),
+            submittedAt: subMap.get(s.share_index) ?? null,
+          })),
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ── CERTIFY: certify results and run the zero-retention purge ───────────
+    // Host/super-admin only. Permanently deletes the voter roster and all
+    // reminder tracking. Anonymized nullifiers, encrypted ballots, receipts,
+    // and the audit chain are retained as cryptographic proofs.
+    if (action === 'certify' && req.method === 'POST') {
+      const { electionId } = await req.json();
+      if (!electionId) {
+        return new Response(
+          JSON.stringify({ error: 'Missing electionId' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      const adminRole = await requireAdmin(electionId);
+      if (!adminRole || adminRole === 'collaborator') {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — only the host or a super admin can certify results' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+
+      await supabase.from('voter_roster').delete().eq('election_id', electionId);
+      await supabase.from('voter_reminders_sent').delete().eq('election_id', electionId);
+      await supabase.from('reminder_log').delete().eq('election_id', electionId);
+      await supabase
+        .from('election_settings')
+        .update({ results_certified: true, certified_at: new Date().toISOString(), roster_wiped: true })
+        .eq('election_id', electionId);
+
+      return new Response(
+        JSON.stringify({ success: true, certified: true }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }

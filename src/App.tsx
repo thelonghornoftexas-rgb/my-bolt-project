@@ -102,6 +102,7 @@ export default function App() {
   const [voterId, setVoterId] = useState('');
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>('');
   const [confirmationCode, setConfirmationCode] = useState('');
+  const [ballotError, setBallotError] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidatesLoaded, setCandidatesLoaded] = useState(false);
   const [votingMode, setVotingMode] = useState<'standard' | 'ranked_choice'>('standard');
@@ -403,8 +404,10 @@ export default function App() {
         { receiptHash: result.receiptHash, nullifier, verified: result.verified });
 
       setConfirmationCode(result.trackerCode);
-    } catch {
-      // Ballot cast failed — we still proceed so the flow isn't blocked.
+    } catch (err) {
+      onProgress?.('Submission failed', 100);
+      setBallotError(err instanceof Error ? err.message : 'Your ballot could not be submitted. Please try again.');
+      return;
     }
     navigate('sealed');
     if (session) refreshProfile();
@@ -428,17 +431,22 @@ export default function App() {
       const voterSecretToken = (session?.user.id) ?? (voterId || 'anonymous');
       const nullifier = await computeNullifier(voterSecretToken, ELECTION_ID);
 
-      // Double-vote check via the existing nullifier registry
-      const { data: existing } = await supabase
+      // Insert the nullifier FIRST — the unique constraint on
+      // (election_id, nullifier) is the race-condition guard. If two
+      // simultaneous voters share the same identity, exactly one insert
+      // succeeds and the other gets a 23505 error. This prevents the
+      // double-ballot window that existed when the ballot was stored
+      // before the nullifier.
+      const { error: nullErr } = await supabase
         .from('cast_nullifiers')
-        .select('nullifier')
-        .eq('election_id', ELECTION_ID)
-        .eq('nullifier', nullifier)
-        .maybeSingle();
-      if (existing) {
-        setSecurityFailureKey('identity');
-        setScreen('security-failure');
-        return;
+        .insert({ election_id: ELECTION_ID, nullifier });
+      if (nullErr) {
+        if (nullErr.code === '23505') {
+          setSecurityFailureKey('identity');
+          setScreen('security-failure');
+          return;
+        }
+        throw new Error('Failed to record ballot — please try again.');
       }
 
       onProgress?.('Sealing ranked ballot', 60);
@@ -456,9 +464,6 @@ export default function App() {
       });
       if (error) throw new Error(error);
 
-      // Nullifier insert — same table and format as standard ballots
-      await supabase.from('cast_nullifiers').insert({ election_id: ELECTION_ID, nullifier });
-
       saveReceipt(receipt.trackerCode);
       await logAuditEvent('ballot_cast', session.user.id,
         `Ranked ballot cast with receipt ${receipt.trackerCode}`,
@@ -466,8 +471,10 @@ export default function App() {
 
       onProgress?.('Ballot sealed', 100);
       setConfirmationCode(receipt.trackerCode);
-    } catch {
-      // Ballot cast failed — we still proceed so the flow isn't blocked.
+    } catch (err) {
+      onProgress?.('Submission failed', 100);
+      setBallotError(err instanceof Error ? err.message : 'Your ballot could not be submitted. Please try again.');
+      return;
     }
     navigate('sealed');
     if (session) refreshProfile();
@@ -647,6 +654,8 @@ export default function App() {
           onRankedSubmit={handleRankedBallotSubmit}
           votingMode={votingMode}
           onLogout={handleLogout}
+          ballotError={ballotError}
+          onRetry={() => { setBallotError(null); setStep('review'); }}
           voterInfo={{
             username: profile?.username ?? 'Voter',
             userId: session?.user.id ?? (voterId || 'session'),

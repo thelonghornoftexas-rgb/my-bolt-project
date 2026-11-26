@@ -655,7 +655,7 @@ export default function App() {
           votingMode={votingMode}
           onLogout={handleLogout}
           ballotError={ballotError}
-          onRetry={() => { setBallotError(null); setStep('review'); }}
+          onRetry={() => setBallotError(null)}
           voterInfo={{
             username: profile?.username ?? 'Voter',
             userId: session?.user.id ?? (voterId || 'session'),

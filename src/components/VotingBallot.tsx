@@ -27,11 +27,13 @@ interface Props {
   voterInfo: WatermarkUserInfo;
   votingMode?: 'standard' | 'ranked_choice';
   onRankedSubmit?: (rankings: string[], onProgress?: (step: string, percent: number) => void) => void;
+  ballotError?: string | null;
+  onRetry?: () => void;
 }
 
 type BallotStep = 'select' | 'review' | 'submitting';
 
-export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo, votingMode = 'standard', onRankedSubmit }: Props) {
+export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo, votingMode = 'standard', onRankedSubmit, ballotError, onRetry }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [ranking, setRanking] = useState<string[]>([]);
   const [step, setStep] = useState<BallotStep>('select');
@@ -52,6 +54,14 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
     scheduleBlink();
     return () => { if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current); };
   }, [scheduleBlink]);
+
+  // When the parent clears the ballot error (user tapped "Back to Review"),
+  // reset the internal step out of the submitting overlay.
+  useEffect(() => {
+    if (!ballotError && step === 'submitting') {
+      setStep('review');
+    }
+  }, [ballotError, step]);
 
   function moveUp(id: string) {
     setRanking(r => {
@@ -360,7 +370,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
       </main>
 
       {/* ── Crypto progress overlay ──────────────────────── */}
-      {step === 'submitting' && (
+      {step === 'submitting' && !ballotError && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-md">
           <div className="w-full max-w-sm mx-4 rounded-2xl bg-white border border-slate-200 shadow-xl p-6 sm:p-8">
             {/* Step icons */}
@@ -397,6 +407,25 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             <p className="text-center text-xs text-slate-400 mt-4 leading-relaxed">
               Your vote is being encrypted on your device. Neither the server nor anyone else can see your choice.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── Submission error overlay ─────────────────────── */}
+      {step === 'submitting' && ballotError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-md">
+          <div className="w-full max-w-sm mx-4 rounded-2xl bg-white border border-slate-200 shadow-xl p-6 sm:p-8 text-center">
+            <div className="w-14 h-14 rounded-full bg-error-50 flex items-center justify-center mx-auto mb-4">
+              <AlertCircle size={28} className="text-error-500" />
+            </div>
+            <h2 className="text-lg font-bold text-primary-900 mb-2">Ballot not submitted</h2>
+            <p className="text-sm text-slate-500 leading-relaxed mb-6">{ballotError}</p>
+            <button
+              onClick={onRetry}
+              className="cp-btn-primary w-full flex items-center justify-center gap-2"
+            >
+              <ArrowLeft size={16} /> Back to Review
+            </button>
           </div>
         </div>
       )}

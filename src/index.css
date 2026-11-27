@@ -354,6 +354,83 @@ button:active, a:active, [role="button"]:active {
   100% { transform: scale(0.9); opacity: 0.8; }
 }
 
+/* ── Mobile: safe-area insets, touch targets, zoom prevention ── */
+
+/* Respect device safe areas (notches, home indicators, status bars) */
+.cp-safe-top { padding-top: env(safe-area-inset-top); }
+.cp-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.cp-safe-left { padding-left: env(safe-area-inset-left); }
+.cp-safe-right { padding-right: env(safe-area-inset-right); }
+.cp-safe {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Sticky headers and fixed overlays must clear the notch / dynamic island */
+header.cp-glass,
+nav.cp-glass {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+.fixed.cp-safe-bottom,
+.sticky.cp-safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Minimum 44px touch target on all interactive elements (WCAG 2.5.5) */
+@media (max-width: 768px) {
+  button,
+  [role="button"],
+  a.btn,
+  .cp-btn-primary,
+  .cp-btn-secondary,
+  .cp-btn-accent {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Inputs and OTP digits get a comfortable touch height on mobile */
+  input,
+  select,
+  textarea,
+  .otp-digit {
+    min-height: 44px;
+  }
+}
+
+/* Prevent double-tap-to-zoom on iOS and text selection on long-press
+   for UI controls — users don't need to zoom a ballot form */
+button,
+[role="button"],
+.cp-btn-primary,
+.cp-btn-secondary,
+.cp-btn-accent {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Allow pinch-zoom on content but prevent the 300ms double-tap delay */
+html {
+  touch-action: manipulation;
+}
+
+/* Prevent the iOS rubber-band scroll bounce from revealing white gaps
+   behind fixed overlays during submission */
+body {
+  overscroll-behavior-y: contain;
+}
+
+/* Inputs should still allow zoom for accessibility (WCAG 1.4.4) but
+   avoid the 300ms delay */
+input,
+textarea,
+select {
+  touch-action: manipulation;
+  font-size: 16px; /* prevents iOS auto-zoom on focus */
+}
+
 /* ── Aura background (preserved for intro) ─────────────── */
 .aura-bg {
   background:

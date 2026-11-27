@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle, UserPlus } from 'lucide-react';
+import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle, UserPlus, KeyRound } from 'lucide-react';
 import {
   fetchElectionSettings, saveElectionSettings, triggerDataWipe, triggerReminders,
 } from '@/lib/supabase';
@@ -19,6 +19,8 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     allowed_domain: string | null;
     tier: ElectionTier;
     roster_wiped: boolean;
+    sso_enabled: boolean;
+    sso_provider: 'google' | null;
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -40,9 +42,11 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
         allowed_domain: s.allowed_domain,
         tier: s.tier,
         roster_wiped: s.roster_wiped,
+        sso_enabled: s.sso_enabled ?? false,
+        sso_provider: s.sso_provider ?? null,
       });
     } else {
-      setSettings({ voting_mode: 'standard', eligibility_mode: 'open', allowed_domain: null, tier: 'free', roster_wiped: false });
+      setSettings({ voting_mode: 'standard', eligibility_mode: 'open', allowed_domain: null, tier: 'free', roster_wiped: false, sso_enabled: false, sso_provider: null });
     }
   }, []);
 
@@ -59,6 +63,8 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
       eligibility_mode: next.eligibility_mode,
       allowed_domain: next.eligibility_mode === 'domain' ? next.allowed_domain : null,
       tier: next.tier,
+      sso_enabled: next.sso_enabled,
+      sso_provider: next.sso_provider,
     });
     setSaving(false);
     if (error) {

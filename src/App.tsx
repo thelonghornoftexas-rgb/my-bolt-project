@@ -31,6 +31,7 @@ import {
   fetchCandidates, submitEncryptedBallot, fetchActivePollId,
   type CandidateRow,
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
+  ensureSsoProfile,
 } from '@/lib/supabase';
 import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
@@ -274,7 +275,11 @@ export default function App() {
       (async () => {
         setSession(newSession);
         if (newSession) {
-          const p = await getCurrentProfile();
+          let p = await getCurrentProfile();
+          // SSO users (Google) don't have a profile yet — create one automatically
+          if (!p && newSession.user?.app_metadata?.provider === 'google') {
+            p = await ensureSsoProfile();
+          }
           setProfile(p);
         } else {
           setProfile(null);

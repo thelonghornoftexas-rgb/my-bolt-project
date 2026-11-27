@@ -403,10 +403,12 @@ export async function fetchElectionSettings(electionId: string): Promise<{
   tier: 'free' | 'pro' | 'campus';
   max_voters: number | null;
   roster_wiped: boolean;
+  sso_enabled: boolean;
+  sso_provider: 'google' | null;
 } | null> {
   const { data, error } = await supabase
     .from('election_settings')
-    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped')
+    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped, sso_enabled, sso_provider')
     .eq('election_id', electionId)
     .maybeSingle();
   if (error) return null;
@@ -417,6 +419,8 @@ export async function fetchElectionSettings(electionId: string): Promise<{
     tier: 'free' | 'pro' | 'campus';
     max_voters: number | null;
     roster_wiped: boolean;
+    sso_enabled: boolean;
+    sso_provider: 'google' | null;
   } | null;
 }
 
@@ -426,6 +430,8 @@ export async function saveElectionSettings(settings: {
   eligibility_mode: 'open' | 'domain' | 'roster';
   allowed_domain: string | null;
   tier: 'free' | 'pro' | 'campus';
+  sso_enabled?: boolean;
+  sso_provider?: 'google' | null;
 }): Promise<{ error: string | null }> {
   const { error } = await supabase
     .from('election_settings')
@@ -637,6 +643,59 @@ export async function signIn(
   });
   if (error) return { user: null, error: error.message };
   return { user: data.user ? { id: data.user.id } : null, error: null };
+}
+
+/**
+ * Sign in with Google SSO. Uses Supabase Auth's built-in OAuth provider.
+ * Opens Google's consent screen, then redirects back to the app with a session.
+ * The user's Google email becomes their identity — useful for school-domain
+ * eligibility checks (e.g. only @school.edu addresses allowed).
+ */
+export async function signInWithGoogle(): Promise<{ error: string | null }> {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin,
+    },
+  });
+  return { error: error?.message ?? null };
+}
+
+/**
+ * Fetch whether SSO is enabled for a specific election. Used by the login
+ * screen to decide whether to show the "Sign in with Google" button.
+ */
+export async function fetchSsoEnabled(electionId: string): Promise<{ enabled: boolean; provider: 'google' | null }> {
+  const { data, error } = await supabase
+    .from('election_settings')
+    .select('sso_enabled, sso_provider')
+    .eq('election_id', electionId)
+    .maybeSingle();
+  if (error || !data) return { enabled: false, provider: null };
+  return { enabled: data.sso_enabled ?? false, provider: data.sso_provider ?? null };
+}
+
+/**
+ * Ensure a profile row exists for an SSO-authenticated user. Google OAuth
+ * users don't go through the signUp() flow, so their profile must be created
+ * on first sign-in. Uses upsert so re-sign-ins are safe.
+ */
+export async function ensureSsoProfile(): Promise<Profile | null> {
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData.user) return null;
+  const email = authData.user.email ?? '';
+  const username = email.split('@')[0].toLowerCase() || `sso-${authData.user.id.slice(0, 8)}`;
+  const nickname = authData.user.user_metadata?.full_name ?? username;
+
+  await supabase.from('profiles').upsert({
+    id: authData.user.id,
+    username,
+    nickname,
+    role: 'voter',
+    is_admin: false,
+  }, { onConflict: 'id' });
+
+  return getCurrentProfile();
 }
 
 export async function signOutAccount(): Promise<void> {

@@ -287,6 +287,58 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           )}
         </div>
 
+        {/* SSO / Single Sign-On */}
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Student sign-in method</p>
+          <div className="rounded-xl border-2 border-slate-200 bg-white p-4 transition-all">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
+                  settings.sso_enabled ? 'bg-accent-50 text-accent-600' : 'bg-slate-100 text-slate-400'
+                }`}>
+                  <KeyRound size={18} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-700">Google SSO for Students</p>
+                  <p className="text-xs text-slate-400 leading-snug">
+                    Let students sign in with their school Google account instead of creating a username.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => update({
+                  sso_enabled: !settings.sso_enabled,
+                  sso_provider: !settings.sso_enabled ? 'google' : null,
+                })}
+                className={`relative w-12 h-7 rounded-full flex-shrink-0 transition-colors ${
+                  settings.sso_enabled ? 'bg-accent-500' : 'bg-slate-200'
+                }`}
+                aria-pressed={settings.sso_enabled}
+                aria-label="Toggle Google SSO"
+              >
+                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                  settings.sso_enabled ? 'translate-x-5' : ''
+                }`} />
+              </button>
+            </div>
+            {settings.sso_enabled && (
+              <div className="mt-3 pt-3 border-t border-slate-100 space-y-2" style={{ animation: 'fade-in-up 0.2s ease' }}>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Students will see a <span className="font-semibold">&ldquo;Sign in with Google&rdquo;</span> button on the
+                  login screen. Their school email address is used for eligibility checks &mdash; pair this with
+                  the <span className="font-semibold">Email domain</span> eligibility mode above to restrict
+                  voting to <span className="font-mono">@your-school.edu</span> addresses.
+                </p>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="px-2 py-1 rounded-lg bg-accent-50 text-accent-600 font-semibold">Google</span>
+                  <span className="text-slate-400">&middot;</span>
+                  <span className="text-slate-500">Best for schools using Google Workspace for Education</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Voter list — registration is required to vote, so always shown */}
         <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Registered voters</p>

@@ -684,8 +684,10 @@ export async function ensureSsoProfile(): Promise<Profile | null> {
   const { data: authData } = await supabase.auth.getUser();
   if (!authData.user) return null;
   const email = authData.user.email ?? '';
-  const username = email.split('@')[0].toLowerCase() || `sso-${authData.user.id.slice(0, 8)}`;
-  const nickname = authData.user.user_metadata?.full_name ?? username;
+  // Use the full email as the username for SSO users so domain-based
+  // eligibility checks (e.g. @school.edu) match correctly.
+  const username = email.toLowerCase() || `sso-${authData.user.id.slice(0, 8)}`;
+  const nickname = authData.user.user_metadata?.full_name ?? username.split('@')[0];
 
   await supabase.from('profiles').upsert({
     id: authData.user.id,

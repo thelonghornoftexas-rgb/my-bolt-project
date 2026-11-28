@@ -70,7 +70,7 @@ export function checkDevTools(): WebCheckResult {
 // 2. Screen Capture / Sharing Detection
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-let screenSharingActive = false;
+const screenSharingActive = false;
 
 export async function checkScreenCapture(): Promise<WebCheckResult> {
   // Check if the document is being captured via the Screen Capture API

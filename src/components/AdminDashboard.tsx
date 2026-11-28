@@ -10,7 +10,8 @@ import {
   fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout, fetchRosterStats,
   fetchMyElectionAccess, createElection, fetchElectionAdmins, addElectionAdmin, removeElectionAdmin,
   getCurrentProfile,
-  type TallyRow, type CandidateRow, type ElectionAccessRow, type ElectionAdminRow, type Profile,
+  fetchShareStatus, runKeyCeremony, submitTrusteeShare, certifyElection,
+  type TallyRow, type CandidateRow, type ElectionAccessRow, type ElectionAdminRow, type Profile, type ShareStatus,
 } from '@/lib/supabase';
 import { tabulateIRV } from '@/lib/rcv';
 import ElectionSetupPanel from '@/components/ElectionSetupPanel';

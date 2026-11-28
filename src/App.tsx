@@ -132,7 +132,12 @@ export default function App() {
   // screen sharing are never allowed anywhere in the app.
   const captureProhibitionActive = screen !== 'security-failure';
 
-  const NANDI_SCREENS: Set<Screen> = new Set(['home', 'scan', 'login', 'otp', 'ballot', 'sealed']);
+  // The voice assistant is intentionally OFF during the environment scan
+  // (the scan uses the microphone for audio analysis — the assistant's
+  // speech recognition would conflict and get confused) and during the
+  // ballot (the voter needs silence to make their choice). It re-enables
+  // on the sealed screen after the ballot has been cast.
+  const NANDI_SCREENS: Set<Screen> = new Set(['home', 'login', 'otp', 'sealed']);
   const nandiStep: VotingStep | null = NANDI_SCREENS.has(screen) ? (screen as VotingStep) : null;
 
   const VALID_NAV_SCREENS: Set<string> = new Set([

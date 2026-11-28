@@ -23,6 +23,7 @@ interface Props {
 /* ── Premium palette matching ConnectPeople ────────────── */
 const BG_GRAD = 'linear-gradient(180deg, #f0f4f8 0%, #e8eef5 50%, #dde7f0 100%)';
 const PANEL = '#ffffff';
+const PANEL_SOFT = '#f8fafc';
 const BORDER = 'rgba(15,23,42,0.08)';
 const BORDER_ACCENT = 'rgba(0,102,255,0.20)';
 const TEXT = '#102a43';

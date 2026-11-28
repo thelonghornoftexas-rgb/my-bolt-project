@@ -208,7 +208,10 @@ export default function AdminDashboard({ onBack }: Props) {
   async function handleRunCeremony() {
     setCeremonyError(null);
     try {
-      const trusteeUsernames = admins.map(a => a.username).filter(Boolean).slice(0, 5);
+      const trusteeUsernames = admins
+        .map(a => a.username)
+        .filter((username): username is string => Boolean(username))
+        .slice(0, 5);
       if (trusteeUsernames.length < 5) {
         setCeremonyError('Five trustees are required — add more collaborators in Team & Access first.');
         return;

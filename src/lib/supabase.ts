@@ -405,10 +405,11 @@ export async function fetchElectionSettings(electionId: string): Promise<{
   roster_wiped: boolean;
   sso_enabled: boolean;
   sso_provider: 'google' | null;
+  security_level: 'high' | 'simple';
 } | null> {
   const { data, error } = await supabase
     .from('election_settings')
-    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped, sso_enabled, sso_provider')
+    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped, sso_enabled, sso_provider, security_level')
     .eq('election_id', electionId)
     .maybeSingle();
   if (error) return null;
@@ -421,6 +422,7 @@ export async function fetchElectionSettings(electionId: string): Promise<{
     roster_wiped: boolean;
     sso_enabled: boolean;
     sso_provider: 'google' | null;
+    security_level: 'high' | 'simple';
   } | null;
 }
 
@@ -432,6 +434,7 @@ export async function saveElectionSettings(settings: {
   tier: 'free' | 'pro' | 'campus';
   sso_enabled?: boolean;
   sso_provider?: 'google' | null;
+  security_level?: 'high' | 'simple';
 }): Promise<{ error: string | null }> {
   const { error } = await supabase
     .from('election_settings')

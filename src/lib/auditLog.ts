@@ -167,9 +167,14 @@ class AuditChain {
 
   /**
    * Load the chain from Supabase to restore state after page reload.
+   * Signed-in users only — the audit log is not readable anonymously, and
+   * attempting the query as a visitor produces a permission-denied error.
    */
   async loadFromDb(): Promise<void> {
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) return;
+
       const { data, error } = await supabase
         .from('audit_log')
         .select('*')

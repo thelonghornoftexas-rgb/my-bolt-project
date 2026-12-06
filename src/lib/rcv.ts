@@ -23,6 +23,7 @@ export type VotingMode = 'standard' | 'ranked_choice';
 export type EligibilityMode = 'open' | 'domain' | 'roster';
 export type ElectionTier = 'free' | 'pro' | 'campus';
 export type SsoProvider = 'google';
+export type SecurityLevel = 'high' | 'simple';
 
 export interface ElectionSettings {
   election_id: string;
@@ -34,6 +35,7 @@ export interface ElectionSettings {
   roster_wiped: boolean;
   sso_enabled: boolean;
   sso_provider: SsoProvider | null;
+  security_level: SecurityLevel;
 }
 
 export const FREE_TIER_VOTER_CAP = 300;

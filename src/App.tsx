@@ -107,6 +107,7 @@ export default function App() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [candidatesLoaded, setCandidatesLoaded] = useState(false);
   const [votingMode, setVotingMode] = useState<'standard' | 'ranked_choice'>('standard');
+  const [securityLevel, setSecurityLevel] = useState<'high' | 'simple'>('high');
 
   // Auth state
   const [session, setSession] = useState<Session | null>(null);
@@ -145,8 +146,11 @@ export default function App() {
     'results', 'connect', 'settings', 'profile', 'verify', 'admin',
   ]);
 
-  // Voting protocol order — steps must be completed in sequence.
-  const PROTOCOL_ORDER: Screen[] = ['home', 'login', 'scan', 'otp', 'ballot', 'sealed'];
+  // Voting protocol order — steps must be completed in sequence. Simple-level
+  // elections skip the environment scan and identity-verification steps.
+  const PROTOCOL_ORDER: Screen[] = securityLevel === 'simple'
+    ? ['home', 'login', 'ballot', 'sealed']
+    : ['home', 'login', 'scan', 'otp', 'ballot', 'sealed'];
   const AUXILIARY_SCREENS: Set<string> = new Set(['results', 'connect', 'settings', 'profile', 'verify', 'admin']);
 
   // Returns true if the voter is allowed to navigate from their current
@@ -258,7 +262,12 @@ export default function App() {
       .catch(() => setCandidatesLoaded(true));
 
     fetchElectionSettings(ELECTION_ID)
-      .then(s => { if (s) setVotingMode(s.voting_mode); })
+      .then(s => {
+        if (s) {
+          setVotingMode(s.voting_mode);
+          setSecurityLevel(s.security_level ?? 'high');
+        }
+      })
       .catch(() => {});
 
     // Auth: restore session + listen for changes
@@ -328,6 +337,8 @@ export default function App() {
   function handleLogin(name: string, id: string) {
     setVoterName(name);
     setVoterId(id);
+    // Simple-level elections skip the environment scan + identity steps.
+    const nextStep: Screen = securityLevel === 'simple' ? 'ballot' : 'scan';
     // Registration gate for signed-in voters: username must be on the roster
     if (session && profile) {
       checkVoterEligibility(ELECTION_ID, profile.username).then(eligibility => {
@@ -336,11 +347,11 @@ export default function App() {
           navigate('no-elections');
           return;
         }
-        navigate('scan');
+        navigate(nextStep);
       });
       return;
     }
-    navigate('scan');
+    navigate(nextStep);
   }
 
   function handleOtpDone() { navigate('ballot'); }

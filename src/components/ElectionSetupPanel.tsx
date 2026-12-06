@@ -3,7 +3,7 @@ import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle, U
 import {
   fetchElectionSettings, saveElectionSettings, triggerDataWipe, triggerReminders,
 } from '@/lib/supabase';
-import { parseRosterCsv, TIER_INFO, FREE_TIER_VOTER_CAP, type ElectionTier, type EligibilityMode, type VotingMode } from '@/lib/rcv';
+import { parseRosterCsv, TIER_INFO, FREE_TIER_VOTER_CAP, type ElectionTier, type EligibilityMode, type VotingMode, type SecurityLevel } from '@/lib/rcv';
 
 const ELECTION_ID = 'student-council-2026';
 
@@ -21,6 +21,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     roster_wiped: boolean;
     sso_enabled: boolean;
     sso_provider: 'google' | null;
+    security_level: SecurityLevel;
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -44,9 +45,10 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
         roster_wiped: s.roster_wiped,
         sso_enabled: s.sso_enabled ?? false,
         sso_provider: s.sso_provider ?? null,
+        security_level: s.security_level ?? 'high',
       });
     } else {
-      setSettings({ voting_mode: 'standard', eligibility_mode: 'open', allowed_domain: null, tier: 'free', roster_wiped: false, sso_enabled: false, sso_provider: null });
+      setSettings({ voting_mode: 'standard', eligibility_mode: 'open', allowed_domain: null, tier: 'free', roster_wiped: false, sso_enabled: false, sso_provider: null, security_level: 'high' });
     }
   }, []);
 
@@ -65,6 +67,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
       tier: next.tier,
       sso_enabled: next.sso_enabled,
       sso_provider: next.sso_provider,
+      security_level: next.security_level,
     });
     setSaving(false);
     if (error) {
@@ -187,6 +190,30 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
       </div>
 
       <div className="p-5 space-y-5">
+        {/* Security level */}
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Security level</p>
+          <div className="grid grid-cols-2 gap-2">
+            <SecurityLevelButton
+              active={settings.security_level === 'high'}
+              onClick={() => update({ security_level: 'high' })}
+              title="High Security"
+              subtitle="Camera & mic environment scan, identity checks, live monitoring"
+            />
+            <SecurityLevelButton
+              active={settings.security_level === 'simple'}
+              onClick={() => update({ security_level: 'simple' })}
+              title="Simple Voting"
+              subtitle="Fast & friendly — sign in and vote. Ballots stay encrypted"
+            />
+          </div>
+          <p className="text-xs mt-2 leading-relaxed text-slate-400">
+            {settings.security_level === 'high'
+              ? 'Voters complete the full verification pipeline before their ballot. Best for formal or high-stakes elections.'
+              : 'Voters sign in and vote right away — no camera scan, identity step, or live monitoring. The ballot is still encrypted and double-voting is still prevented. Best for class votes, clubs, and quick polls.'}
+          </p>
+        </div>
+
         {/* Tier / plan */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Plan</p>
@@ -468,6 +495,25 @@ function ModeButton({ active, disabled, onClick, title, subtitle, locked }: {
         {title}{locked ? ' · PRO' : ''}
       </p>
       <p className="text-[11px] mt-0.5 text-slate-400">{subtitle}</p>
+    </button>
+  );
+}
+
+function SecurityLevelButton({ active, onClick, title, subtitle }: {
+  active: boolean;
+  onClick: () => void;
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-xl p-3 text-left transition-all border-2 ${
+        active ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300'
+      }`}
+    >
+      <p className={`text-xs font-bold tracking-wide ${active ? 'text-primary-700' : 'text-slate-600'}`}>{title}</p>
+      <p className="text-[11px] mt-0.5 text-slate-400 leading-snug">{subtitle}</p>
     </button>
   );
 }

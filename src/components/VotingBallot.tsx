@@ -29,11 +29,12 @@ interface Props {
   onRankedSubmit?: (rankings: string[], onProgress?: (step: string, percent: number) => void) => void;
   ballotError?: string | null;
   onRetry?: () => void;
+  simpleSecurity?: boolean;
 }
 
 type BallotStep = 'select' | 'review' | 'submitting';
 
-export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo, votingMode = 'standard', onRankedSubmit, ballotError, onRetry }: Props) {
+export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo, votingMode = 'standard', onRankedSubmit, ballotError, onRetry, simpleSecurity = false }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [ranking, setRanking] = useState<string[]>([]);
   const [step, setStep] = useState<BallotStep>('select');
@@ -288,14 +289,8 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
               </p>
             </div>
 
-            <SecureVotingViewport ref={viewportRef} content="Confidential Ballot" userInfo={voterInfo}>
+            {simpleSecurity ? (
               <div className="relative space-y-3">
-                {/* Anti-capture overlays */}
-                <div className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-100"
-                  style={{ opacity: blinkPhase ? 0.72 : 0, background: blinkPhase ? 'linear-gradient(135deg, rgba(255,255,255,0.85), rgba(0,102,255,0.15))' : 'transparent', mixBlendMode: 'screen' }} />
-                <div className="pointer-events-none absolute inset-0 z-30 transition-opacity duration-75"
-                  style={{ opacity: blinkPhase ? 0.25 : 0, backgroundImage: 'repeating-linear-gradient(90deg, transparent 0px, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 3px)' }} />
-
                 {isRanked
                   ? candidates.slice().sort((a, b) => {
                       const ia = ranking.indexOf(a.id), ib = ranking.indexOf(b.id);
@@ -305,7 +300,26 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                     }).map(c => <RankedCandidateRow key={c.id} c={c} idx={0} />)
                   : candidates.map(c => <CandidateCard key={c.id} c={c} />)}
               </div>
-            </SecureVotingViewport>
+            ) : (
+              <SecureVotingViewport ref={viewportRef} content="Confidential Ballot" userInfo={voterInfo}>
+                <div className="relative space-y-3">
+                  {/* Anti-capture overlays */}
+                  <div className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-100"
+                    style={{ opacity: blinkPhase ? 0.72 : 0, background: blinkPhase ? 'linear-gradient(135deg, rgba(255,255,255,0.85), rgba(0,102,255,0.15))' : 'transparent', mixBlendMode: 'screen' }} />
+                  <div className="pointer-events-none absolute inset-0 z-30 transition-opacity duration-75"
+                    style={{ opacity: blinkPhase ? 0.25 : 0, backgroundImage: 'repeating-linear-gradient(90deg, transparent 0px, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 3px)' }} />
+
+                  {isRanked
+                    ? candidates.slice().sort((a, b) => {
+                        const ia = ranking.indexOf(a.id), ib = ranking.indexOf(b.id);
+                        if (ia === -1 && ib === -1) return 0;
+                        if (ia === -1) return 1; if (ib === -1) return -1;
+                        return ia - ib;
+                      }).map(c => <RankedCandidateRow key={c.id} c={c} idx={0} />)
+                    : candidates.map(c => <CandidateCard key={c.id} c={c} />)}
+                </div>
+              </SecureVotingViewport>
+            )}
 
             <button onClick={handleProceedToReview} disabled={!canProceed}
               className="cp-btn-primary w-full mt-6 flex items-center justify-center gap-2">

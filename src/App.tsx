@@ -129,9 +129,10 @@ export default function App() {
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
 
-  // Capture prohibition is active on EVERY screen — screenshots and
-  // screen sharing are never allowed anywhere in the app.
-  const captureProhibitionActive = screen !== 'security-failure';
+  // Capture prohibition is active on EVERY screen in high-security
+  // elections. Simple (no-security) elections allow screenshots and
+  // screen sharing — only the ballot encryption stays.
+  const captureProhibitionActive = securityLevel === 'high' && screen !== 'security-failure';
 
   // The voice assistant is intentionally OFF during the environment scan
   // (the scan uses the microphone for audio analysis — the assistant's
@@ -674,6 +675,7 @@ export default function App() {
           onSubmit={handleBallotSubmit}
           onRankedSubmit={handleRankedBallotSubmit}
           votingMode={votingMode}
+          simpleSecurity={securityLevel === 'simple'}
           onLogout={handleLogout}
           ballotError={ballotError}
           onRetry={() => setBallotError(null)}

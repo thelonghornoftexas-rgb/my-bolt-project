@@ -5,6 +5,7 @@
 - Voting/election platform with admin dashboard (tally/decrypt → audit chain log), 3D bull intro animation, and social features ("Find Your Friends" directory + chat).
 - Audience includes election admins and student voters; tiered plans (Free / Pro / Campus) target different org sizes.
 - Plan tiers: Free (≤300 voters), Pro and Campus both add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus additionally adds custom branding (logo/colors). No other functional difference between Pro and Campus.
+- Election creator chooses a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting** (no security scans). Choice is switchable anytime during the election's life; changes apply to voters on next load.
 
 ## Brand personality & voice
 
@@ -13,7 +14,7 @@
 
 ## Visual design & UX direction
 
-- Admin dashboard is section-based with sequential flow (tally/decrypt → audit chain log).
+- Admin dashboard is section-based with sequential flow (tally/decrypt → audit chain log) plus election setup panel containing the Security Level choice (High Security / Simple Voting).
 - 3D intro uses provided bull assets as a hero animation.
 - Social/chat screens use a cohesive premium theme:
   - Soft slate backgrounds, white glassmorphic panels, blue accent gradients.
@@ -21,20 +22,22 @@
   - Directory cards: white, soft shadows, hover-lift. Message bubbles: outgoing = blue gradient with glow; incoming = white with subtle borders.
   - Consistent hover/transition micro-interactions (avatar scale, button glow, hover-lift).
   - Proper text contrast — avoid white text on light surfaces.
-  - Components: ConnectPeople (directory), chat screen with typing indicator, attachment sheet, upload overlay, date separators.
-- Login screen conditionally shows a "Sign in with Google" button only when SSO is enabled for that election (SSO toggle with Google provider in election setup).
+- Voter flow branches on security level: Simple Voting = sign in → pick candidate → submit (no camera scan, identity check, capture guard, blur-to-reveal overlay, watermarks, or anti-capture layers). High Security keeps all of these. Encryption and double-vote prevention remain in both modes.
+- Login screen conditionally shows "Sign in with Google" only when SSO is enabled for that election.
 
 ## Decisions, constraints & rationale
 
 - vite-react stack with JSX, Tailwind CSS, React hooks, Lucide React icons; `@/` alias maps to `src/`.
 - Candidate Management section removed; no remaining references, build clean. Admin flow goes directly tally/decrypt → audit chain log.
 - Supabase backend; all tables have RLS. Tables: election_settings, voter_roster, voter_reminders_sent, ballot_races, ranked_ballots, reminder_log. Deployed `vote-tally` function.
+- RLS policy recursion between `elections` and `election_admins` (each checking the other) was breaking settings saves; fixed with security-definer helper functions.
 - Auth model for student voting via Google SSO:
-  - Election setup has an SSO toggle (Google provider) gating the Google sign-in button on the voter login screen.
+  - SSO toggle (Google provider) in election setup gates the Google sign-in button on voter login.
   - First Google sign-in auto-creates a voter profile; Google email is the identity, no separate registration.
-  - Eligibility modes checked against that email: domain mode (email suffix, e.g. `@school.edu`), roster mode (email/student ID vs uploaded list), open mode (any signed-in user).
-  - Ballots remain anonymous — stored against a receipt hash, never tied to email.
-- Google OAuth provider must be enabled in Supabase auth settings (client ID + secret) for sign-in to work.
+  - Eligibility modes: domain (email suffix), roster (email/student ID vs uploaded list), open (any signed-in user). Eligibility checks are independent of security level — Simple Voting still requires sign-in + list membership.
+  - Ballots anonymous — stored against a receipt hash, never tied to email.
+- Google OAuth provider must be enabled in Supabase auth settings (client ID + secret).
+- Security level lives in election settings so creators can flip it anytime; "security scans" vs "who can vote" kept as separate concerns.
 - ConnectPeople/chat redesigned to fix contrast issues and unify visual language.
 
 ## Open questions & assumptions
@@ -44,4 +47,4 @@
 - Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.
 - Open: whether eligibility checks are fully wired end-to-end for SSO users (unverified).
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
-- Open: exact end-user roles and deployment context for the election domain.
+- Open: whether Simple mode should also relax monitoring/audit logging on the admin side (currently only voter-facing scans removed).

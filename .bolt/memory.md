@@ -2,10 +2,11 @@
 
 ## Product intent & audience
 
-- Voting/election platform with admin dashboard (tally/decrypt → audit chain log), 3D bull (Nandi) intro animation, and social features ("Find Your Friends" directory + chat with Nandi assistant).
+- Voting/election platform with admin dashboard (tally/decrypt → audit chain log), 3D bull (Nandi/Ijay) intro animation, and social features ("Find Your Friends" directory + chat with Nandi assistant).
 - Audience includes election admins and student voters; tiered plans (Free / Pro / Campus) target different org sizes.
 - Plan tiers: Free (≤300 voters), Pro and Campus both add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus additionally adds custom branding (logo/colors). No other functional difference between Pro and Campus.
 - Election creator chooses a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting** (no security scans). Switchable anytime during the election's life; changes apply to voters on next load.
+- API documentation now exists at `docs/API.md`, covering all six edge functions (requested and delivered).
 
 ## Brand personality & voice
 
@@ -28,23 +29,27 @@
 ## Decisions, constraints & rationale
 
 - vite-react stack with JSX, Tailwind CSS, React hooks, Lucide React icons; `@/` alias maps to `src/`.
-- Candidate Management UI removed; build clean. Admin flow goes directly tally/decrypt → audit chain log (a candidate admin edge function still exists).
-- Architecture: frontend talks directly to Supabase DB (no traditional REST API); six Supabase edge functions act as the de facto API: vote tallying, fraud detection, Nandi chat/voice assistant, passkeys, candidate admin.
-- As of last check, no API documentation exists (no README or docs folder). Offer made to generate per-function docs (purpose, request/response, auth/permissions).
-- Supabase backend; all tables have RLS. Tables: election_settings, voter_roster, voter_reminders_sent, ballot_races, ranked_ballots, reminder_log. Deployed `vote-tally` function.
-- RLS policy recursion between `elections` and `election_admins` fixed with security-definer helper functions.
+- Candidate Management UI removed; admin flow goes directly tally/decrypt → audit chain log (a candidate admin edge function still exists).
+- Architecture: frontend talks directly to Supabase DB (no traditional REST API); six Supabase edge functions act as the de facto API: vote tallying, fraud detection, Nandi chat/voice assistant, passkeys, candidate admin, TTS.
+- `docs/API.md` created documenting all six functions: purpose, request/response formats, error cases, and permissions.
+- Security finding (documented in API.md, flagged to user): admin actions — roster upload, roster wipe, reminders — do not verify the caller's auth token server-side; only hidden in UI. User offered fix; awaiting go-ahead.
+- Build is clean; only performance warnings about bundle size (unrelated to docs).
+- Supabase backend; all tables have RLS. Tables: election_settings, voter_roster, voter_reminders_sent, ballot_races, ranked_ballots, reminder_log. RLS policy recursion between `elections` and `election_admins` fixed with security-definer helper functions.
 - Auth model for student voting via Google SSO:
-  - SSO toggle (Google provider) in election setup gates the Google sign-in button.
+  - SSO toggle in election setup gates the Google sign-in button.
   - First Google sign-in auto-creates a voter profile; Google email is the identity, no separate registration.
-  - Eligibility modes: domain (email suffix), roster (email/student ID), open (any signed-in user). Independent of security level — Simple Voting still requires sign-in + list membership.
+  - Eligibility modes: domain (email suffix), roster (email/student ID), open (any signed-in user). Independent of security level.
   - Ballots anonymous — stored against a receipt hash, never tied to email.
 - Google OAuth provider must be enabled in Supabase auth settings (client ID + secret).
 - Security level lives in election settings so creators can flip it anytime; "security scans" vs "who can vote" kept as separate concerns.
-- ConnectPeople/chat redesigned to fix contrast issues and unify visual language.
+- Key ceremony detail from vote-tally function: election private key is split among 5 trustees.
+- Fraud detection raises four alert types: brute-force logins, impossible travel, votes from new devices after password reset, device fan-out across accounts.
+- Passkey flow: device registration + sign-in verification with single-use 5-minute-expiry challenges.
+- Nandi assistant rule: can never skip voting steps for the user.
 
 ## Open questions & assumptions
 
-- Open: whether to generate API documentation for the edge functions (offered, awaiting user decision).
+- Open: whether to lock down the ungated admin actions (roster upload, wipe, reminders) server-side — offered, awaiting user decision.
 - Assumption: Candidate Management will not be needed again; rationale unclear.
 - Open: source/format of the 3D bull assets and integration approach (Three.js, model loader).
 - Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.

@@ -2,13 +2,9 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Loader2, Lock, ShieldCheck, KeyRound, FileCheck2,
   ChevronUp, ChevronDown, Check, Vote, ArrowLeft, ArrowRight,
-  Eye, AlertCircle, Beaker, BadgeCheck, XCircle, X,
+  Eye, AlertCircle,
 } from 'lucide-react';
 import { SecureVotingViewport, SecureViewportHandle } from '@/components/SecureVotingViewport';
-import { fetchElgamalPublicY } from '@/lib/supabase';
-import { createLockedBallot, spoilAndAuditBallot, type LockedBallot } from '@/lib/elgamalVoting';
-
-const ELECTION_ID = 'student-council-2026';
 
 export interface Candidate {
   id: string;
@@ -45,56 +41,6 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
   const [cryptoStep, setCryptoStep] = useState('');
   const [cryptoProgress, setCryptoProgress] = useState(0);
   const viewportRef = useRef<SecureViewportHandle>(null);
-
-  // ── Test your election (cast-or-spoil practice ballot) ──
-  type TestPhase = 'working' | 'locked' | 'revealed';
-  const [testOpen, setTestOpen] = useState(false);
-  const [testPhase, setTestPhase] = useState<TestPhase>('working');
-  const [testY, setTestY] = useState<bigint | null>(null);
-  const [testLocked, setTestLocked] = useState<LockedBallot | null>(null);
-  const [testResult, setTestResult] = useState<boolean | null>(null);
-  const [testError, setTestError] = useState<string | null>(null);
-
-  function closeTest() {
-    setTestOpen(false);
-    setTestPhase('working');
-    setTestY(null);
-    setTestLocked(null);
-    setTestResult(null);
-    setTestError(null);
-  }
-
-  async function handleStartTest() {
-    setTestOpen(true);
-    setTestPhase('working');
-    setTestResult(null);
-    setTestLocked(null);
-    setTestError(null);
-    try {
-      const y = await fetchElgamalPublicY(ELECTION_ID);
-      if (!y) {
-        setTestError('This election is using the standard encrypted ballot engine, so practice testing is not available here.');
-        setTestPhase('revealed');
-        setTestResult(null);
-        return;
-      }
-      const Y = BigInt(y);
-      setTestY(Y);
-      await new Promise(resolve => setTimeout(resolve, 700));
-      setTestLocked(createLockedBallot(Y, 1));
-      setTestPhase('locked');
-    } catch {
-      setTestError('Could not prepare a practice ballot right now. Please try again.');
-      setTestPhase('revealed');
-      setTestResult(null);
-    }
-  }
-
-  function handleRevealAndVerify() {
-    if (!testLocked || !testY) return;
-    setTestResult(spoilAndAuditBallot(testY, testLocked));
-    setTestPhase('revealed');
-  }
 
   const isRanked = votingMode === 'ranked_choice' && !!onRankedSubmit;
 
@@ -418,22 +364,6 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
               </div>
             </div>
 
-            <button
-              onClick={handleStartTest}
-              disabled={isRanked}
-              className="mt-3 w-full rounded-2xl bg-white border border-slate-200 p-4 flex items-start gap-3 text-left hover:border-accent-300 hover:shadow-sm transition-all disabled:opacity-50 disabled:pointer-events-none"
-            >
-              <Beaker size={18} className="text-accent-500 flex-shrink-0 mt-0.5" />
-              <span className="text-sm">
-                <span className="font-semibold text-slate-800 block">Test your election</span>
-                <span className="text-xs text-slate-500 leading-relaxed">
-                  {isRanked
-                    ? 'Practice testing is available for standard (single-choice) elections only.'
-                    : 'Encrypt a practice ballot and watch the app prove it sealed your real choice. The practice ballot is spoiled and never counted.'}
-                </span>
-              </span>
-            </button>
-
             <div className="flex gap-3 mt-6">
               <button onClick={() => setStep('select')} className="cp-btn-secondary flex items-center gap-2">
                 <ArrowLeft size={16} /> Back
@@ -491,96 +421,6 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             <p className="text-center text-xs text-slate-400 mt-4 leading-relaxed">
               Your vote is being encrypted on your device. Neither the server nor anyone else can see your choice.
             </p>
-          </div>
-        </div>
-      )}
-
-      {/* ── Test your election overlay ──────────────────── */}
-      {testOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/95 backdrop-blur-md">
-          <div className="w-full max-w-sm mx-4 rounded-2xl bg-white border border-slate-200 shadow-xl p-6 sm:p-8">
-            <div className="flex items-center justify-between mb-5">
-              <p className="text-sm font-bold text-primary-900 flex items-center gap-2">
-                <Beaker size={16} className="text-accent-500" /> Test your election
-              </p>
-              <button onClick={closeTest} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Close test">
-                <X size={16} />
-              </button>
-            </div>
-
-            {testPhase === 'working' && (
-              <div className="flex flex-col items-center gap-4 py-6">
-                <Loader2 size={28} className="animate-spin text-accent-500" />
-                <p className="text-sm text-slate-600 text-center leading-relaxed">
-                  Encrypting a practice ballot on your device — the same way your real vote will be sealed…
-                </p>
-              </div>
-            )}
-
-            {testPhase === 'locked' && testLocked && (
-              <div className="space-y-4">
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sealed ballot receipt</p>
-                    <p className="text-xs font-mono text-slate-600 break-all">{testLocked.receipt}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Secret randomness (hidden on your device)</p>
-                    <p className="text-xs font-mono text-slate-400">k = ••••••••••••••••••••••••••••••••</p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Right now, not even this screen can show you what is inside the sealed ballot. Reveal the
-                  secret randomness to check — with plain math — that the app encrypted exactly your choice.
-                </p>
-                <div className="flex gap-2">
-                  <button onClick={closeTest} className="cp-btn-secondary flex-1 justify-center">Discard</button>
-                  <button onClick={handleRevealAndVerify} className="cp-btn-primary flex-1 justify-center flex items-center gap-2">
-                    <Eye size={15} /> Reveal &amp; verify
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {testPhase === 'revealed' && (
-              <div className="space-y-4">
-                {testError ? (
-                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
-                    <AlertCircle size={18} className="text-slate-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-slate-600 leading-relaxed">{testError}</p>
-                  </div>
-                ) : testResult ? (
-                  <>
-                    <div className="rounded-xl bg-success-50 border border-success-200 p-4 flex items-start gap-3">
-                      <BadgeCheck size={18} className="text-success-600 flex-shrink-0 mt-0.5" />
-                      <p className="text-sm text-success-700 font-medium leading-relaxed">
-                        Verified — the app encrypted exactly your choice. No hidden vote swapping is possible.
-                      </p>
-                    </div>
-                    {testLocked && (
-                      <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Revealed secret randomness</p>
-                        <p className="text-xs font-mono text-slate-600 break-all">k = {testLocked.deviceSecretK.slice(0, 48)}…</p>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="rounded-xl bg-error-50 border border-error-200 p-4 flex items-start gap-3">
-                    <XCircle size={18} className="text-error-500 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-error-600 font-medium leading-relaxed">
-                      Verification FAILED — the sealed ballot does not match the claimed choice. Do not cast a real ballot.
-                    </p>
-                  </div>
-                )}
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  This practice ballot was spoiled — it was never sent anywhere and will never be counted.
-                  Your real ballot is encrypted with fresh randomness at the moment you seal it.
-                </p>
-                <button onClick={closeTest} className="cp-btn-primary w-full flex items-center justify-center gap-2">
-                  <ArrowLeft size={15} /> Back to my ballot
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}

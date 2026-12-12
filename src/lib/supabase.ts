@@ -456,6 +456,22 @@ export async function fetchBallotByReceipt(receiptHash: string): Promise<{
       verified: encData.verified,
     };
   }
+
+  // Check the ElGamal public receipt ledger
+  const { data: egData } = await supabase
+    .from('elgamal_ballot_receipts')
+    .select('receipt_hash, receipt_code, cast_at, verified')
+    .eq('receipt_hash', receiptHash)
+    .maybeSingle();
+  if (egData) {
+    return {
+      receipt_hash: egData.receipt_hash,
+      encrypted_vote_payload: 'elgamal-sealed',
+      cast_at: egData.cast_at,
+      receipt_code: egData.receipt_code,
+      verified: egData.verified,
+    };
+  }
   if (!encErr) {
     // Fall back to legacy table
     const { data, error } = await supabase
@@ -518,6 +534,23 @@ export async function fetchBallotByReceiptCode(code: string): Promise<{
         verified: encData2.verified,
       };
     }
+  }
+
+  // Try the ElGamal public receipt ledger (tracker code = first4-last4 of
+  // the receipt hash, computed in the view)
+  const { data: egData } = await supabase
+    .from('elgamal_ballot_receipts')
+    .select('receipt_hash, receipt_code, cast_at, verified')
+    .in('receipt_code', [withHyphen, withoutHyphen])
+    .maybeSingle();
+  if (egData) {
+    return {
+      receipt_hash: egData.receipt_hash,
+      encrypted_vote_payload: 'elgamal-sealed',
+      cast_at: egData.cast_at,
+      receipt_code: egData.receipt_code,
+      verified: egData.verified,
+    };
   }
 
   // Fall back to legacy table

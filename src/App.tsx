@@ -641,6 +641,12 @@ export default function App() {
   }
 
   function handleOpenSettings() {
+    // Settings is account-based; signed-out visitors get the sign-in modal
+    // instead of a silent bounce-back.
+    if (!session) {
+      setAccountModalOpen(true);
+      return;
+    }
     setPrevScreen('home');
     navigate('settings');
   }

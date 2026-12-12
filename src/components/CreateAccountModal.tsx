@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote, ShieldAlert } from 'lucide-react';
 import { signUp, signIn, lookupUserIdByUsername, fetchSsoEnabled, signInWithGoogle } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
 import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
@@ -24,6 +24,27 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [ageBand, setAgeBand] = useState<'under-13' | '13-17' | '18+' | null>(null);
   const [ssoEnabled, setSsoEnabled] = useState(false);
   const [ssoLoading, setSsoLoading] = useState(false);
+  const failedAttempts = useRef(0);
+  const [lockoutUntil, setLockoutUntil] = useState(0);
+  const [now, setNow] = useState(Date.now());
+
+  // Sign-in rate limiting: after 5 failed attempts, lock submissions for
+  // 60 seconds. The countdown re-renders every second while active.
+  const lockoutActive = now < lockoutUntil;
+  useEffect(() => {
+    if (!lockoutActive) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [lockoutActive]);
+  const lockoutSecondsLeft = Math.max(0, Math.ceil((lockoutUntil - now) / 1000));
+
+  function registerFailedAttempt() {
+    failedAttempts.current += 1;
+    if (failedAttempts.current >= 5) {
+      setLockoutUntil(Date.now() + 60_000);
+      failedAttempts.current = 0;
+    }
+  }
 
   useEffect(() => {
     isFingerprintSignInAvailable().then(setFingerprintAvailable);
@@ -44,6 +65,10 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
 
   async function handleSubmit() {
     setError('');
+    if (lockoutActive) {
+      setError(`Too many failed attempts. Try again in ${lockoutSecondsLeft}s.`);
+      return;
+    }
     const unameErr = validateUsername(username);
     if (unameErr) { setError(unameErr); return; }
     const pwErr = validatePassword(password);
@@ -68,10 +93,12 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
         const { user, error: err } = await signIn(username.trim(), password);
         if (err) {
           setError(translateError(err)); setLoading(false);
+          registerFailedAttempt();
           const uid = await lookupUserIdByUsername(username.trim());
           if (uid) { try { await logSecurityEvent('login_failed', uid); } catch { /* non-blocking */ } }
           return;
         }
+        failedAttempts.current = 0;
         if (user) { try { await logSecurityEvent('login_success', user.id); } catch { /* non-blocking */ } }
         setLoading(false);
         onAuthSuccess();
@@ -303,10 +330,12 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
 
               <button
                 onClick={handleSubmit}
-                disabled={loading}
+                disabled={loading || lockoutActive}
                 className="cp-btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-60"
               >
-                {loading ? (
+                {lockoutActive ? (
+                  <><ShieldAlert size={14} /> Locked — try again in {lockoutSecondsLeft}s</>
+                ) : loading ? (
                   <><Loader2 size={14} className="animate-spin" /> Please wait…</>
                 ) : mode === 'create' ? (
                   <>Create Account <ChevronRight size={14} /></>

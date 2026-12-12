@@ -1,6 +1,10 @@
 {
   "projectId": "69371167",
   "functions": {
+    "account-admin": {
+      "hasChanged": false,
+      "hash": "abab7a7a8343daf6d61ac3634042e2dc5325fd36e1456c0eca569c704a3641dc"
+    },
     "candidate-admin": {
       "hasChanged": false,
       "hash": "b2c45a992c0c8201fc6897c531520a0c0b500fa4633bd042c8667eba1da71927"

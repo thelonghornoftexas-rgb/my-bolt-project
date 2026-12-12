@@ -30,6 +30,7 @@ const RATE_LIMITS: Record<string, { limit: number; windowSec: number }> = {
   submit: { limit: 5, windowSec: 60 },
   tally: { limit: 5, windowSec: 300 },
   'roster-check': { limit: 30, windowSec: 60 },
+  'roster-stats': { limit: 30, windowSec: 60 },
   'voter-eligibility': { limit: 20, windowSec: 60 },
   'upload-roster': { limit: 5, windowSec: 600 },
   'wipe-roster': { limit: 2, windowSec: 600 },

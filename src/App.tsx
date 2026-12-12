@@ -29,10 +29,12 @@ import { loadDeviceModel } from '@/lib/deviceModel';
 import type { Candidate } from '@/components/VotingBallot';
 import {
   fetchCandidates, submitEncryptedBallot, fetchActivePollId,
+  fetchElgamalPublicY, submitElGamalBallot,
   type CandidateRow,
   getCurrentProfile, signOutAccount, markHasVoted, type Profile,
   ensureSsoProfile,
 } from '@/lib/supabase';
+import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 import { supabase } from '@/lib/supabase';
 import { computeNullifier } from '@/lib/paillierVoting';
 import { generateBallotReceipt } from '@/lib/ballotReceipt';
@@ -85,6 +87,11 @@ function mapCandidates(rows: CandidateRow[]): Candidate[] {
 }
 
 const ELECTION_ID = 'student-council-2026';
+
+function sha256Hex(input: string): string {
+  return Array.from(nobleSha256(new TextEncoder().encode(input)))
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 function generateCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -396,6 +403,48 @@ export default function App() {
 
       // Fetch the active poll ID
       const pollId = await fetchActivePollId();
+
+      // ElGamal path: when the election has an ElGamal public key, submit
+      // through the Chaum-Pedersen engine (0/1 proof verified server-side,
+      // ballot stamped into the tamper-evident chain).
+      const elgamalY = await fetchElgamalPublicY(ELECTION_ID);
+      const candidateIndex = candidates.findIndex(c => c.id === safeCandidateId);
+      if (elgamalY && candidateIndex >= 0) {
+        onProgress?.('Preparing receipt', 15);
+        const ballotNullifier = nullifier;
+        const receiptHash = await sha256Hex(`${ballotNullifier}:${candidateIndex}:${Date.now()}`);
+        const trackerCode = `${receiptHash.slice(0, 4)}-${receiptHash.slice(-4)}`.toUpperCase();
+        const result = await submitElGamalBallot({
+          electionId: ELECTION_ID,
+          pollId,
+          candidateIndex,
+          publicY: elgamalY,
+          nullifier: ballotNullifier,
+          receiptHash,
+          trackerCode,
+          vote: 1,
+          onProgress,
+        });
+        saveReceipt(result.trackerCode);
+
+        if (session) await markHasVoted();
+        if (session) {
+          const { alerts_raised } = await logSecurityEvent('vote_cast', session.user.id);
+          if (alerts_raised.includes('new_device_vote')) {
+            setSecurityFailureKey('identity');
+            setScreen('security-failure');
+            return;
+          }
+        }
+
+        await logAuditEvent('ballot_cast', session?.user.id ?? 'anonymous',
+          `ElGamal ballot cast with receipt ${result.trackerCode}`,
+          { receiptHash, nullifier, verified: result.verified, scheme: 'elgamal' });
+        setConfirmationCode(result.trackerCode);
+        navigate('sealed');
+        if (session) refreshProfile();
+        return;
+      }
 
       // Submit the encrypted Paillier ballot with ZK proof
       const result = await submitEncryptedBallot({

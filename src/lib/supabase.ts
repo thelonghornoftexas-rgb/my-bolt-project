@@ -5,6 +5,7 @@ import {
   type BallotPackage,
 } from '@/lib/paillierVoting';
 import {
+  encryptVoteWithZkp,
   encryptVoteWithZkpK,
   verifyTallyDecryption,
   type ElGamalBallot,

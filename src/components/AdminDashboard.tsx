@@ -9,7 +9,7 @@ import {
   fetchDecryptedTally, triggerTallyDecryption, fetchActivePollId,
   fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout, fetchRosterStats,
   fetchMyElectionAccess, createElection, fetchElectionAdmins, addElectionAdmin, removeElectionAdmin,
-  getCurrentProfile,
+  getCurrentProfile, fetchChainAudit,
   fetchShareStatus, runKeyCeremony, submitTrusteeShare, certifyElection,
   type TallyRow, type CandidateRow, type ElectionAccessRow, type ElectionAdminRow, type Profile, type ShareStatus,
 } from '@/lib/supabase';
@@ -68,6 +68,7 @@ export default function AdminDashboard({ onBack }: Props) {
   const [shareStatus, setShareStatus] = useState<ShareStatus | null>(null);
   const [ceremonyError, setCeremonyError] = useState<string | null>(null);
   const [certified, setCertified] = useState(false);
+  const [ballotChain, setBallotChain] = useState<{ ok: boolean; message: string; ballotsChecked: number } | null>(null);
 
   const candidatesRef = useRef<CandidateRow[]>([]);
 
@@ -95,14 +96,16 @@ export default function AdminDashboard({ onBack }: Props) {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      const [t, to, auditData, settings, rankedCount, rosterStats] = await Promise.all([
+      const [t, to, auditData, settings, rankedCount, rosterStats, elgamalChain] = await Promise.all([
         fetchLiveTally().catch(() => [] as TallyRow[]),
         fetchVoterTurnout().catch(() => ({ totalRegistered: 0, totalVoted: 0, turnoutPercent: 0 })),
         fetchAuditLog(50).catch(() => [] as unknown[]),
         fetchElectionSettings(electionId).catch(() => null),
         fetchRankedTurnout(electionId).catch(() => 0),
         fetchRosterStats(electionId).catch(() => ({ eligible: 0, cast: 0 })),
+        fetchChainAudit(electionId).catch(() => null),
       ]);
+      setBallotChain(elgamalChain);
       setTally(t);
       setTurnout(to);
       setAuditEntries(auditData as unknown as AuditEntry[]);
@@ -653,6 +656,22 @@ export default function AdminDashboard({ onBack }: Props) {
                     </span>
                   )}
                 </div>
+                {ballotChain && (
+                  <div className={`px-5 py-3 border-b border-slate-100 flex items-start gap-3 ${ballotChain.ok ? 'bg-success-50/60' : 'bg-error-50'}`}>
+                    {ballotChain.ok
+                      ? <ShieldCheck size={16} className="text-success-600 flex-shrink-0 mt-0.5" />
+                      : <AlertTriangle size={16} className="text-error-500 flex-shrink-0 mt-0.5" />}
+                    <div className="text-xs leading-relaxed min-w-0">
+                      {ballotChain.ok ? (
+                        <p className="text-success-700 font-medium">
+                          Encrypted ballot chain intact — all {ballotChain.ballotsChecked} sealed ballot{ballotChain.ballotsChecked === 1 ? '' : 's'} verified against the tamper-evident hash chain.
+                        </p>
+                      ) : (
+                        <p className="text-error-600 font-medium">{ballotChain.message}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
                 <div className="px-5 py-3 border-b border-slate-100">
                   <div className="relative">
                     <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

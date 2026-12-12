@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
-import { TrendingUp, RefreshCw, ArrowLeft, Vote, ShieldCheck } from 'lucide-react';
-import { fetchLiveTally, supabase, type TallyRow } from '@/lib/supabase';
+import { TrendingUp, RefreshCw, ArrowLeft, Vote, ShieldCheck, BadgeCheck, Loader2, XCircle } from 'lucide-react';
+import { fetchLiveTally, verifyPublishedTally, fetchElgamalPublicY, supabase, type TallyRow } from '@/lib/supabase';
+
+const ELECTION_ID = 'student-council-2026';
 
 interface Props {
   highlightedCandidateId?: string;
@@ -22,6 +24,7 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
   const [totalVotes, setTotalVotes] = useState(0);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [livePulse, setLivePulse] = useState(false);
+  const [proofState, setProofState] = useState<'checking' | 'valid' | 'invalid' | 'none' | 'unavailable'>('checking');
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +42,13 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
 
   useEffect(() => {
     load();
+    // Public audit: verify the published ElGamal tally decryption proofs.
+    fetchElgamalPublicY(ELECTION_ID).then(y => {
+      if (!y) { setProofState('none'); return; }
+      verifyPublishedTally(ELECTION_ID, y)
+        .then(r => setProofState(r.rows.length === 0 ? 'none' : r.allValid ? 'valid' : 'invalid'))
+        .catch(() => setProofState('unavailable'));
+    }).catch(() => setProofState('none'));
     const ch = supabase
       .channel('live-results')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'anonymous_ballot_box' }, () => {
@@ -149,6 +159,25 @@ export default function LiveResults({ highlightedCandidateId, onBack }: Props) {
             )}
           </div>
         </div>
+
+        {/* Public decryption-proof audit badge */}
+        {proofState !== 'none' && (
+          <div className={`mt-6 rounded-2xl border p-4 flex items-start gap-3 ${proofState === 'valid' ? 'bg-success-50 border-success-200' : proofState === 'invalid' ? 'bg-error-50 border-error-200' : 'bg-slate-50 border-slate-200'}`}>
+            {proofState === 'checking' ? (
+              <Loader2 size={18} className="text-slate-400 flex-shrink-0 mt-0.5 animate-spin" />
+            ) : proofState === 'valid' ? (
+              <BadgeCheck size={18} className="text-success-600 flex-shrink-0 mt-0.5" />
+            ) : (
+              <XCircle size={18} className="text-error-500 flex-shrink-0 mt-0.5" />
+            )}
+            <div className="text-xs leading-relaxed">
+              {proofState === 'checking' && <p className="text-slate-500">Verifying the published tally against its cryptographic decryption proof…</p>}
+              {proofState === 'valid' && <p className="text-success-700 font-medium">Cryptographic audit proof valid — this published tally is mathematically bound to the real ballots. Any voter can re-verify it.</p>}
+              {proofState === 'invalid' && <p className="text-error-600 font-medium">Tally verification FAILED — the published count does not match its decryption proof. Do not trust these results.</p>}
+              {proofState === 'unavailable' && <p className="text-slate-500">Tally proofs could not be checked right now.</p>}
+            </div>
+          </div>
+        )}
 
         {/* Disclaimer */}
         <div className="mt-6 rounded-2xl bg-primary-50 border border-primary-100 p-4 flex items-start gap-3">

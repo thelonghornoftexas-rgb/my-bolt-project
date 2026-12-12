@@ -10,7 +10,7 @@ import {
   fetchElectionSettings, fetchRankedBallots, fetchRankedTurnout, fetchRosterStats,
   fetchMyElectionAccess, createElection, fetchElectionAdmins, addElectionAdmin, removeElectionAdmin,
   getCurrentProfile, fetchChainAudit,
-  fetchShareStatus, runKeyCeremony, submitTrusteeShare, certifyElection,
+  fetchShareStatus, runKeyCeremony, submitTrusteeShare, certifyElection, issuePasswordResetCode,
   type TallyRow, type CandidateRow, type ElectionAccessRow, type ElectionAdminRow, type Profile, type ShareStatus,
 } from '@/lib/supabase';
 import { tabulateIRV } from '@/lib/rcv';
@@ -69,6 +69,13 @@ export default function AdminDashboard({ onBack }: Props) {
   const [ceremonyError, setCeremonyError] = useState<string | null>(null);
   const [certified, setCertified] = useState(false);
   const [ballotChain, setBallotChain] = useState<{ ok: boolean; message: string; ballotsChecked: number } | null>(null);
+
+  // Password reset code issuing (admins)
+  const [showResetIssuer, setShowResetIssuer] = useState(false);
+  const [resetUsername, setResetUsername] = useState('');
+  const [issuingCode, setIssuingCode] = useState(false);
+  const [issuedCode, setIssuedCode] = useState<string | null>(null);
+  const [issueError, setIssueError] = useState<string | null>(null);
 
   const candidatesRef = useRef<CandidateRow[]>([]);
 
@@ -245,6 +252,34 @@ export default function AdminDashboard({ onBack }: Props) {
       setCertified(true);
     } catch (err) {
       setCeremonyError(err instanceof Error ? err.message : 'Certification failed');
+    }
+  }
+
+  // Generates a one-time reset code, hashes it, stores the hash via the
+  // admin-only RPC, and shows the plaintext code exactly once.
+  async function handleIssueResetCode() {
+    if (!resetUsername.trim()) return;
+    setIssuingCode(true);
+    setIssueError(null);
+    setIssuedCode(null);
+    try {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      let code = '';
+      for (let i = 0; i < 8; i++) code += chars[bytes[i] % chars.length];
+      const formatted = `${code.slice(0, 4)}-${code.slice(4)}`;
+
+      const codeHash = Array.from(
+        new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(formatted))),
+      ).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      const { error: err } = await issuePasswordResetCode(resetUsername.trim(), codeHash);
+      if (err) { setIssueError(err); return; }
+      setIssuedCode(formatted);
+      setResetUsername('');
+    } finally {
+      setIssuingCode(false);
     }
   }
 
@@ -814,6 +849,59 @@ export default function AdminDashboard({ onBack }: Props) {
                     </p>
                   </div>
                 )}
+
+                {/* Password reset code issuer (all admins) */}
+                <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+                  <div className="px-5 py-4 flex items-center justify-between border-b border-slate-100">
+                    <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                      <KeyRound size={16} className="text-primary-600" /> Password Reset Codes
+                    </p>
+                    <button
+                      onClick={() => { setShowResetIssuer(s => !s); setIssuedCode(null); setIssueError(null); }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors"
+                    >
+                      {showResetIssuer ? <X size={14} /> : <Plus size={14} />}
+                      {showResetIssuer ? 'Close' : 'Issue Code'}
+                    </button>
+                  </div>
+                  <div className="px-5 py-4 border-b border-slate-100">
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                      Accounts don't use real email, so password resets work with one-time codes
+                      instead of email links. Give a code to a voter who is locked out — they enter
+                      it on the sign-in screen together with a new password. Codes expire after
+                      30 minutes and work only once.
+                    </p>
+                  </div>
+                  {showResetIssuer && (
+                    <div className="px-5 py-4 bg-slate-50" style={{ animation: 'fade-in-up 0.2s ease' }}>
+                      <div className="flex gap-2">
+                        <input
+                          value={resetUsername}
+                          onChange={e => setResetUsername(e.target.value)}
+                          placeholder="Voter's username…"
+                          className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-700 outline-none focus:border-accent-400"
+                          onKeyDown={e => { if (e.key === 'Enter') handleIssueResetCode(); }}
+                        />
+                        <button
+                          onClick={handleIssueResetCode}
+                          disabled={issuingCode || !resetUsername.trim()}
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary-900 text-white hover:bg-primary-800 transition-colors disabled:opacity-50"
+                        >
+                          {issuingCode ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+                          Generate
+                        </button>
+                      </div>
+                      {issueError && <p className="text-xs text-error-600 mt-2">{issueError}</p>}
+                      {issuedCode && (
+                        <div className="mt-3 rounded-xl bg-success-50 border border-success-200 p-4" style={{ animation: 'fade-in-up 0.25s ease' }}>
+                          <p className="text-xs font-semibold text-success-700 mb-1.5">One-time code for @{resetUsername || 'this voter'} — show it to them now, it won't be shown again:</p>
+                          <p className="font-mono text-2xl font-bold tracking-[0.2em] text-success-800 select-all">{issuedCode}</p>
+                          <p className="text-[11px] text-success-600 mt-2">Valid for 30 minutes, single use.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </>

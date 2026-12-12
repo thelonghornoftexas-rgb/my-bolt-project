@@ -291,7 +291,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
           <div className="flex flex-col items-center mb-5">
             <div className="w-16 h-16 rounded-full flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${ACCENT}40` }}>
               {otherUser.avatar_url ? (
-                <img src={otherUser.avatar_url} alt={displayName} className="rounded-full object-cover" style={{ width: 52, height: 52 }} />
+                <img src={otherUser.avatar_url} alt={displayName} loading="lazy" decoding="async" className="rounded-full object-cover" style={{ width: 52, height: 52 }} />
               ) : (
                 <span className="text-lg font-bold" style={{ color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</span>
               )}
@@ -366,6 +366,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
                             return (
                               <a href={att.url} target="_blank" rel="noopener noreferrer" className="block">
                                 <img src={att.url} alt={att.fileName}
+                                  loading="lazy" decoding="async"
                                   className="rounded-xl max-w-full" style={{ maxWidth: 240, maxHeight: 200, objectFit: 'cover' }}
                                   onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                               </a>

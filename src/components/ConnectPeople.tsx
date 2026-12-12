@@ -180,8 +180,14 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
   async function handleConnect(uid: string) {
     setActionLoading(uid);
     setActionError(null);
+    // Optimistic: show the pending state immediately, roll back on failure.
+    setConnections(prev => [
+      ...prev,
+      { id: `optimistic-${uid}`, requester_id: currentUserId ?? '', receiver_id: uid, status: 'pending', created_at: new Date().toISOString() },
+    ]);
     const { error } = await sendConnectionRequest(uid);
     if (error) {
+      setConnections(prev => prev.filter(c => c.id !== `optimistic-${uid}`));
       setActionError(error);
     } else {
       await loadData();
@@ -192,8 +198,17 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
   async function handleRespond(connId: string, status: 'accepted' | 'declined') {
     setActionLoading(connId);
     setActionError(null);
+    // Optimistic: apply the status change immediately, roll back on failure.
+    const prevConnections = connections;
+    if (connId.startsWith('optimistic-')) {
+      // Optimistic rows have no server id yet — nothing to reconcile.
+      setActionLoading(null);
+      return;
+    }
+    setConnections(prev => prev.map(c => (c.id === connId ? { ...c, status } : c)));
     const { error } = await respondToConnection(connId, status);
     if (error) {
+      setConnections(prevConnections);
       setActionError(error);
     } else {
       await loadData();
@@ -652,6 +667,7 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
           <button onClick={onOpenProfile} className="flex-shrink-0 transition-transform hover:scale-105">
             {profile.avatar_url ? (
               <img src={profile.avatar_url} alt={displayName}
+                loading="lazy" decoding="async"
                 className="rounded-full object-cover"
                 style={{ width: 46, height: 46, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
             ) : (
@@ -788,7 +804,7 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
                 <div className="flex-1 p-3.5 flex items-center gap-3">
                   <button onClick={() => onOpenProfile(requester)} className="flex-shrink-0 transition-transform hover:scale-105">
                     {requester.avatar_url ? (
-                      <img src={requester.avatar_url} alt={displayName} className="rounded-full object-cover" style={{ width: 44, height: 44, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
+                      <img src={requester.avatar_url} alt={displayName} loading="lazy" decoding="async" className="rounded-full object-cover" style={{ width: 44, height: 44, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
                     ) : (
                       <div className="rounded-full flex items-center justify-center font-bold text-sm" style={{ width: 44, height: 44, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}80`, color: '#ffffff', fontFamily: MONO }}>
                         {displayName.slice(0, 2).toUpperCase()}
@@ -887,7 +903,7 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
             <button key={p.id} onClick={() => onOpenChat(p)} className="group flex w-full items-center gap-3 px-4 sm:px-6 py-4 text-left transition-colors hover:bg-slate-50"
               style={{ borderBottom: `1px solid ${BORDER}`, animation: `cc-fade-in 0.3s ease ${Math.min(i * 0.04, 0.3)}s both` }}>
               <div className="relative flex-shrink-0">
-                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} className="h-14 w-14 rounded-full object-cover" style={{ border: `2px solid ${clearanceColor}90`, padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}90`, color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
+                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" style={{ border: `2px solid ${clearanceColor}90`, padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}90`, color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
                 <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full" style={{ background: GREEN, border: '3px solid #ffffff' }} />
               </div>
               <div className="min-w-0 flex-1">

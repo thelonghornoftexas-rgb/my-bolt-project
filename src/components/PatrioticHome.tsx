@@ -579,6 +579,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
                   <img
                     src={fig.img}
                     alt={fig.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                     style={{
                       filter: activeFigure === i ? 'none' : 'grayscale(40%) brightness(0.75)',
@@ -640,6 +642,8 @@ export default function PatrioticHome({ onBeginVoting, onViewResults, onOpenAcco
           <img
             src="https://images.pexels.com/photos/5851949/pexels-photo-5851949.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
             alt="Mount Rushmore"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             style={{ objectPosition: 'center 40%', opacity: 0.7 }}
           />

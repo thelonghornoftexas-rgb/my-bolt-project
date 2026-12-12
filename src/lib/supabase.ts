@@ -200,15 +200,37 @@ export interface TallyRow {
   vote_count: number;
 }
 
-export async function fetchCandidates(): Promise<CandidateRow[]> {
-  const { data, error } = await supabase
-    .from('ballot_candidates')
-    .select('candidate_id, candidate_name, party, contest_name, precinct_scope, description')
-    .eq('contest_name', 'Presidential Election')
-    .order('candidate_name');
+// ── Small TTL caches for rarely-changing reads ──────────────────────────────
 
-  if (error) throw error;
-  return data ?? [];
+interface CacheEntry<T> { value: T; expiresAt: number }
+const cacheStore = new Map<string, CacheEntry<unknown>>();
+
+function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+  const hit = cacheStore.get(key);
+  if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.value as T);
+  return load().then(value => {
+    cacheStore.set(key, { value, expiresAt: Date.now() + ttlMs });
+    return value;
+  });
+}
+
+function invalidateCache(prefix: string): void {
+  for (const key of cacheStore.keys()) {
+    if (key.startsWith(prefix)) cacheStore.delete(key);
+  }
+}
+
+export async function fetchCandidates(): Promise<CandidateRow[]> {
+  return cached('candidates', 60_000, async () => {
+    const { data, error } = await supabase
+      .from('ballot_candidates')
+      .select('candidate_id, candidate_name, party, contest_name, precinct_scope, description')
+      .eq('contest_name', 'Presidential Election')
+      .order('candidate_name');
+
+    if (error) throw error;
+    return data ?? [];
+  });
 }
 
 export async function fetchLiveTally(): Promise<TallyRow[]> {
@@ -396,7 +418,7 @@ export async function fetchVoterTurnout(): Promise<{
 
 // ── Election Settings (RCV / eligibility / tiers) ───────────────────────────
 
-export async function fetchElectionSettings(electionId: string): Promise<{
+type ElectionSettingsResult = {
   voting_mode: 'standard' | 'ranked_choice';
   eligibility_mode: 'open' | 'domain' | 'roster';
   allowed_domain: string | null;
@@ -406,24 +428,18 @@ export async function fetchElectionSettings(electionId: string): Promise<{
   sso_enabled: boolean;
   sso_provider: 'google' | null;
   security_level: 'high' | 'simple';
-} | null> {
-  const { data, error } = await supabase
-    .from('election_settings')
-    .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped, sso_enabled, sso_provider, security_level')
-    .eq('election_id', electionId)
-    .maybeSingle();
-  if (error) return null;
-  return data as {
-    voting_mode: 'standard' | 'ranked_choice';
-    eligibility_mode: 'open' | 'domain' | 'roster';
-    allowed_domain: string | null;
-    tier: 'free' | 'pro' | 'campus';
-    max_voters: number | null;
-    roster_wiped: boolean;
-    sso_enabled: boolean;
-    sso_provider: 'google' | null;
-    security_level: 'high' | 'simple';
-  } | null;
+} | null;
+
+export async function fetchElectionSettings(electionId: string): Promise<ElectionSettingsResult> {
+  return cached(`settings:${electionId}`, 10_000, async () => {
+    const { data, error } = await supabase
+      .from('election_settings')
+      .select('voting_mode, eligibility_mode, allowed_domain, tier, max_voters, roster_wiped, sso_enabled, sso_provider, security_level')
+      .eq('election_id', electionId)
+      .maybeSingle();
+    if (error) return null;
+    return data as ElectionSettingsResult;
+  });
 }
 
 export async function saveElectionSettings(settings: {
@@ -436,6 +452,7 @@ export async function saveElectionSettings(settings: {
   sso_provider?: 'google' | null;
   security_level?: 'high' | 'simple';
 }): Promise<{ error: string | null }> {
+  invalidateCache('settings:');
   const { error } = await supabase
     .from('election_settings')
     .upsert({ ...settings, updated_at: new Date().toISOString() }, { onConflict: 'election_id' });

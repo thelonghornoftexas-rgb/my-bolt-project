@@ -355,7 +355,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 <div className="text-sm text-primary-800">
                   <p className="font-semibold mb-1">Your ballot will be:</p>
                   <ul className="space-y-1 text-xs text-primary-700">
-                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Encrypted on your device with 2048-bit Paillier</li>
+                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Encrypted on your device with 2048-bit homomorphic encryption</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Verified with a zero-knowledge proof</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Recorded in the tamper-evident audit chain</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Never linkable to your identity</li>
@@ -416,7 +416,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 style={{ width: `${cryptoProgress}%`, background: 'linear-gradient(90deg, #0066ff, #3385ff)' }} />
             </div>
             <p className="text-center text-xs text-slate-400 mt-2 font-mono">
-              {cryptoProgress}% · Paillier 2048-bit Homomorphic Encryption
+              {cryptoProgress}% · 2048-bit Homomorphic Encryption with Zero-Knowledge Proof
             </p>
             <p className="text-center text-xs text-slate-400 mt-4 leading-relaxed">
               Your vote is being encrypted on your device. Neither the server nor anyone else can see your choice.

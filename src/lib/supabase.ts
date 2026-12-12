@@ -4,6 +4,12 @@ import {
   type ElectionPublicKey,
   type BallotPackage,
 } from '@/lib/paillierVoting';
+import {
+  encryptVoteWithZkpK,
+  verifyTallyDecryption,
+  type ElGamalBallot,
+  type TallyDecryptionProof,
+} from '@/lib/elgamalVoting';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -22,6 +28,153 @@ export async function fetchElectionPublicKey(electionId: string): Promise<Electi
     .maybeSingle();
   if (error || !data) throw new Error('Election public key not found');
   return { n: data.n, g: data.g, bits: data.bits };
+}
+
+// ── ElGamal voting engine (Chaum-Pedersen ZK + public tally proofs) ─────────
+
+export interface ElGamalSubmitResult {
+  success: boolean;
+  receiptHash: string;
+  trackerCode: string;
+  chainHash: string;
+  verified: boolean;
+  ballot: ElGamalBallot;
+}
+
+/**
+ * Encrypt and submit a single-selection ballot through the ElGamal engine.
+ * candidateIndex is the one-hot slot; the server verifies the 0/1 proof and
+ * stamps the ballot into the tamper-evident chain before confirming.
+ */
+export async function submitElGamalBallot(params: {
+  electionId: string;
+  pollId: string;
+  candidateIndex: number;
+  publicY: string;
+  nullifier: string;
+  receiptHash: string;
+  trackerCode: string;
+  vote: 0 | 1;
+  randomnessK?: string;
+  onProgress?: (step: string, percent: number) => void;
+}): Promise<ElGamalSubmitResult> {
+  const { electionId, pollId, candidateIndex, publicY, nullifier,
+    receiptHash, trackerCode, vote, randomnessK, onProgress } = params;
+
+  onProgress?.('Encrypting vote with ElGamal', 25);
+  const ballot = randomnessK
+    ? encryptVoteWithZkpK(BigInt(publicY), vote, BigInt(randomnessK))
+    : encryptVoteWithZkp(BigInt(publicY), vote);
+
+  onProgress?.('Submitting to secure server', 80);
+  const res = await fetch(`${VOTE_TALLY_URL}/submit`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${supabaseAnonKey}`,
+    },
+    body: JSON.stringify({
+      scheme: 'elgamal',
+      electionId,
+      pollId,
+      candidateIndex,
+      nullifier,
+      receiptHash,
+      trackerCode,
+      elgamal: {
+        c1: ballot.c1,
+        c2: ballot.c2,
+        proof: ballot.proof,
+        receipt: ballot.receipt,
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: 'Submission failed' }));
+    throw new Error(err.error || `Server rejected ballot (${res.status})`);
+  }
+  const result = await res.json();
+  if (!result.success) throw new Error(result.error || 'Ballot submission failed');
+
+  onProgress?.('Vote confirmed', 100);
+  return {
+    success: true,
+    receiptHash: result.receiptHash,
+    trackerCode: result.trackerCode,
+    chainHash: result.chainHash,
+    verified: result.verified,
+    ballot,
+  };
+}
+
+/** Public audit: verify the tamper-evident ballot chain server-side. */
+export async function fetchChainAudit(electionId: string): Promise<{ ok: boolean; message: string; ballotsChecked: number }> {
+  try {
+    const res = await fetch(`${VOTE_TALLY_URL}/elgamal-audit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${supabaseAnonKey}` },
+      body: JSON.stringify({ electionId }),
+    });
+    if (!res.ok) return { ok: false, message: `Audit unavailable (${res.status})`, ballotsChecked: 0 };
+    return await res.json();
+  } catch {
+    return { ok: false, message: 'Audit unavailable — could not reach the server.', ballotsChecked: 0 };
+  }
+}
+
+export interface TallyProofRow {
+  candidateIndex: number;
+  candidateName: string | null;
+  claimedCount: number;
+  totalC1: string;
+  totalC2: string;
+  proof: TallyDecryptionProof;
+}
+
+/** Fetch published tally decryption proofs and verify them in the browser. */
+export async function verifyPublishedTally(
+  electionId: string,
+  elgamalPublicY: string,
+): Promise<{ allValid: boolean; rows: { candidateIndex: number; candidateName: string | null; claimedCount: number; valid: boolean }[] }> {
+  const { data, error } = await supabase
+    .from('elgamal_tally_proofs')
+    .select('candidate_index, candidate_name, claimed_count, total_c1, total_c2, proof')
+    .eq('election_id', electionId)
+    .order('candidate_index');
+  if (error || !data) return { allValid: false, rows: [] };
+
+  const publicY = BigInt(elgamalPublicY);
+  const rows = data.map(row => {
+    try {
+      const valid = verifyTallyDecryption(
+        publicY,
+        BigInt(row.total_c1),
+        BigInt(row.total_c2),
+        row.claimed_count,
+        row.proof as TallyDecryptionProof,
+      );
+      return {
+        candidateIndex: row.candidate_index,
+        candidateName: row.candidate_name,
+        claimedCount: row.claimed_count,
+        valid,
+      };
+    } catch {
+      return { candidateIndex: row.candidate_index, candidateName: row.candidate_name, claimedCount: row.claimed_count, valid: false };
+    }
+  });
+  return { allValid: rows.every(r => r.valid) && rows.length > 0, rows };
+}
+
+export async function fetchElgamalPublicY(electionId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('election_public_keys')
+    .select('elgamal_public_y')
+    .eq('election_id', electionId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data.elgamal_public_y ?? null;
 }
 
 export async function checkHasVoted(electionId: string, nullifier: string): Promise<boolean> {

@@ -169,6 +169,14 @@ export default function CivicPulseHome({
               <Vote size={15} /> Cast Ballot
             </button>
             <button
+              onClick={onOpenSettings}
+              aria-label="Settings"
+              title="Settings"
+              className="w-9 h-9 rounded-full flex items-center justify-center transition-all border border-slate-200 hover:border-slate-300 bg-white text-slate-600 hover:text-primary-700"
+            >
+              <SettingsIcon size={17} />
+            </button>
+            <button
               onClick={() => profile ? setAccountMenuOpen(o => !o) : onOpenAccount()}
               className="flex items-center gap-2 px-2 py-1.5 rounded-full transition-all border border-slate-200 hover:border-slate-300 bg-white"
             >

@@ -807,7 +807,7 @@ Deno.serve(async (req: Request) => {
           const a = modPow(ELGAMAL_G, w, ELGAMAL_P);
           const bb = modPow(totalC1, w, ELGAMAL_P);
           const cChallenge = await elgamalChallenge([publicY, totalC1, decryptionFactor, a, bb]);
-          const r = (w - cChallenge * privateX) % ELGAMAL_Q;
+          const r = (((w - cChallenge * privateX) % ELGAMAL_Q) + ELGAMAL_Q) % ELGAMAL_Q;
           const proof = {
             decryptionFactor: decryptionFactor.toString(),
             a: a.toString(), b: bb.toString(),

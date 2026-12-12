@@ -176,8 +176,8 @@ export function encryptVoteWithZkpK(publicY: bigint, vote: 0 | 1, k: bigint): El
     b1 = (modPow(publicY, r1, P) * modPow(c2DivG, d1, P)) % P;
 
     const challenge = fiatShamirChallenge(publicY, c1, c2, a0, b0, a1, b1);
-    d0 = (challenge - d1) % Q;
-    r0 = (w0 - d0 * k) % Q;
+    d0 = (((challenge - d1) % Q) + Q) % Q;
+    r0 = (((w0 - d0 * k) % Q) + Q) % Q;
   } else {
     // Simulated proof for 0; real proof for 1
     d0 = randomBelow(Q - 1n) + 1n;
@@ -190,8 +190,8 @@ export function encryptVoteWithZkpK(publicY: bigint, vote: 0 | 1, k: bigint): El
     b1 = modPow(publicY, w1, P);
 
     const challenge = fiatShamirChallenge(publicY, c1, c2, a0, b0, a1, b1);
-    d1 = (challenge - d0) % Q;
-    r1 = (w1 - d1 * k) % Q;
+    d1 = (((challenge - d0) % Q) + Q) % Q;
+    r1 = (((w1 - d1 * k) % Q) + Q) % Q;
   }
 
   const receipt = sha256(`${c1}:${c2}:${a0}:${a1}`);
@@ -269,7 +269,7 @@ export function decryptAndProveTally(
   const a = modPow(G, w, P);
   const b = modPow(totalC1, w, P);
   const c = fiatShamirChallenge(publicY, totalC1, decryptionFactor, a, b);
-  const r = (w - c * privateX) % Q;
+  const r = (((w - c * privateX) % Q) + Q) % Q;
 
   const gToSum = (totalC2 * modInverse(decryptionFactor, P)) % P;
   for (let count = 0; count <= maxVoters; count++) {

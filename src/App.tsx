@@ -396,8 +396,7 @@ export default function App() {
         .eq('nullifier', nullifier)
         .maybeSingle();
       if (existing) {
-        setSecurityFailureKey('identity');
-        setScreen('security-failure');
+        setBallotError('This voter profile has already cast a ballot in this election. Each voter may vote only once — check the results screen or verify your receipt code.');
         return;
       }
 
@@ -428,14 +427,7 @@ export default function App() {
         saveReceipt(result.trackerCode);
 
         if (session) await markHasVoted();
-        if (session) {
-          const { alerts_raised } = await logSecurityEvent('vote_cast', session.user.id);
-          if (alerts_raised.includes('new_device_vote')) {
-            setSecurityFailureKey('identity');
-            setScreen('security-failure');
-            return;
-          }
-        }
+        if (session) await logSecurityEvent('vote_cast', session.user.id);
 
         await logAuditEvent('ballot_cast', session?.user.id ?? 'anonymous',
           `ElGamal ballot cast with receipt ${result.trackerCode}`,
@@ -460,14 +452,7 @@ export default function App() {
       saveReceipt(result.trackerCode);
 
       if (session) await markHasVoted();
-      if (session) {
-        const { alerts_raised } = await logSecurityEvent('vote_cast', session.user.id);
-        if (alerts_raised.includes('new_device_vote')) {
-          setSecurityFailureKey('identity');
-          setScreen('security-failure');
-          return;
-        }
-      }
+      if (session) await logSecurityEvent('vote_cast', session.user.id);
 
       // Audit log: record the ballot cast event
       await logAuditEvent('ballot_cast', session?.user.id ?? 'anonymous',
@@ -513,8 +498,7 @@ export default function App() {
         .insert({ election_id: ELECTION_ID, nullifier });
       if (nullErr) {
         if (nullErr.code === '23505') {
-          setSecurityFailureKey('identity');
-          setScreen('security-failure');
+          setBallotError('This voter profile has already cast a ballot in this election. Each voter may vote only once — check the results screen or verify your receipt code.');
           return;
         }
         throw new Error('Failed to record ballot — please try again.');

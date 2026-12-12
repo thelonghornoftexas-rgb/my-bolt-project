@@ -899,6 +899,92 @@ export async function signOutAccount(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+// ── Password reset (admin-issued codes — accounts use platform mail) ──
+
+export async function issuePasswordResetCode(
+  username: string,
+  codeHash: string,
+): Promise<{ expiresAt: string | null; error: string | null }> {
+  const { data, error } = await supabase.rpc('issue_password_reset_code', {
+    p_username: username.toLowerCase(),
+    p_code_hash: codeHash,
+  });
+  if (error) return { expiresAt: null, error: error.message };
+  return { expiresAt: data as string, error: null };
+}
+
+export async function consumePasswordResetCode(
+  username: string,
+  code: string,
+): Promise<boolean> {
+  const { data, error } = await supabase.rpc('consume_password_reset_code', {
+    p_username: username.toLowerCase(),
+    p_code: code,
+  });
+  if (error) return false;
+  return data === true;
+}
+
+/** Changes the password for the currently signed-in user. */
+export async function changePassword(
+  newPassword: string,
+): Promise<{ error: string | null }> {
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  return { error: error?.message ?? null };
+}
+
+// ── Account administration (edge function) ──────────────────────────
+
+const ACCOUNT_ADMIN_URL = `${supabaseUrl}/functions/v1/account-admin`;
+
+/**
+ * Self-service password reset with an admin-issued code. The server
+ * consumes the code atomically and updates the password in one step.
+ */
+export async function resetPasswordWithCode(
+  username: string,
+  code: string,
+  newPassword: string,
+): Promise<{ error: string | null }> {
+  let res: Response;
+  try {
+    res = await fetch(`${ACCOUNT_ADMIN_URL}/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${supabaseAnonKey}` },
+      body: JSON.stringify({ username, code, newPassword }),
+    });
+  } catch {
+    return { error: 'Could not reach the server. Check your connection and try again.' };
+  }
+  const body = await res.json().catch(() => ({ error: 'Unexpected server response.' }));
+  if (!res.ok) return { error: body.error || `Reset failed (${res.status}).` };
+  return { error: null };
+}
+
+/**
+ * Permanently deletes the signed-in user's account: messages, profile,
+ * and sign-in credentials. Requires the caller's own session token.
+ */
+export async function deleteMyAccount(): Promise<{ error: string | null }> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: 'Sign in first to delete your account.' };
+
+  let res: Response;
+  try {
+    res = await fetch(`${ACCOUNT_ADMIN_URL}/delete-account`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    return { error: 'Could not reach the server. Check your connection and try again.' };
+  }
+  const body = await res.json().catch(() => ({ error: 'Unexpected server response.' }));
+  if (!res.ok) return { error: body.error || `Deletion failed (${res.status}).` };
+  await supabase.auth.signOut();
+  return { error: null };
+}
+
 export async function getCurrentProfile(): Promise<Profile | null> {
   const { data: authData } = await supabase.auth.getUser();
   if (!authData.user) return null;

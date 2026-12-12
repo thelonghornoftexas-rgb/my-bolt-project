@@ -1,0 +1,133 @@
+interface LegalPageProps {
+  kind: 'privacy' | 'terms';
+  onBack: () => void;
+}
+
+const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; sections: { heading: string; body: string[] }[] }> = {
+  privacy: {
+    title: 'Privacy Policy',
+    updated: 'December 12, 2026',
+    sections: [
+      {
+        heading: 'What we collect',
+        body: [
+          'CivicPulse collects the minimum information needed to run a secure election: a username you choose, a nickname, a password (stored only as an irreversible hash), your self-declared age range, and anonymous usage statistics such as which screens are visited.',
+          'We never store your birthdate — only a coarse age range, used solely to apply minor-privacy protections. We do not collect phone numbers, addresses, or government identification.',
+        ],
+      },
+      {
+        heading: 'Ballot secrecy',
+        body: [
+          'Your vote is encrypted on your own device before it is sent anywhere. Ballots are stored anonymously: no record connects your account to your vote. Each ballot is sealed with 2048-bit homomorphic encryption and counted without ever being decrypted individually.',
+          'A tamper-evident receipt code lets you confirm your ballot was recorded — without revealing what it says.',
+        ],
+      },
+      {
+        heading: 'What we do NOT do',
+        body: [
+          'No advertising. No selling of data. No third-party tracking or advertising cookies. No sharing of voter information with data brokers.',
+        ],
+      },
+      {
+        heading: 'Security camera and device checks (high-security elections)',
+        body: [
+          'In elections with the High Security setting, the app may use your camera and microphone during voting to verify you are voting alone and unassisted. Camera frames and audio are analyzed on your device and are never uploaded or stored. Administrators see only pass/fail outcomes, never the recordings.',
+        ],
+      },
+      {
+        heading: 'Your choices',
+        body: [
+          'You may delete your account at any time from Settings. Deleting your account removes your profile, messages, and connections. Anonymous ballots already cast remain counted but stay permanently disconnected from any identity.',
+        ],
+      },
+      {
+        heading: 'Contact',
+        body: [
+          'Questions about this policy can be sent to your election administrator, who manages this CivicPulse deployment.',
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: 'Terms of Service',
+    updated: 'December 12, 2026',
+    sections: [
+      {
+        heading: 'Acceptance',
+        body: [
+          'By creating a CivicPulse account or casting a ballot, you agree to these terms. CivicPulse is an independent platform for schools and private organizations — it is not affiliated with any government election authority.',
+        ],
+      },
+      {
+        heading: 'One voter, one ballot',
+        body: [
+          'You may vote only once per election, only from your own account, and only if you are eligible under the election\'s rules. Attempting to vote multiple times, share accounts, or interfere with the election may result in removal and reporting to your election administrator.',
+        ],
+      },
+      {
+        heading: 'Acceptable use',
+        body: [
+          'Do not attempt to break, probe, or circumvent the platform\'s security controls. Do not upload malicious content, harass other voters in chat, or impersonate other people. Content you post in chat must follow your school or organization\'s code of conduct.',
+        ],
+      },
+      {
+        heading: 'Accounts',
+        body: [
+          'Keep your password private. You are responsible for activity under your account. You may delete your account at any time; we may suspend accounts that violate these terms.',
+        ],
+      },
+      {
+        heading: 'Election results',
+        body: [
+          'Results are produced by cryptographic tallying with public verification proofs. CivicPulse provides the tally as recorded by the system; your election administrator is responsible for the election\'s official outcome.',
+        ],
+      },
+      {
+        heading: 'No warranty; liability',
+        body: [
+          'The service is provided "as is." To the fullest extent permitted by law, CivicPulse is not liable for indirect or consequential damages. Nothing in these terms limits liability that cannot be limited by law.',
+        ],
+      },
+      {
+        heading: 'Changes',
+        body: [
+          'We may update these terms; significant changes will be announced in the app before they take effect.',
+        ],
+      },
+    ],
+  },
+};
+
+export default function LegalPage({ kind, onBack }: LegalPageProps) {
+  const page = CONTENT[kind];
+  return (
+    <div className="fixed inset-0 overflow-y-auto bg-slate-50 cd-scroll">
+      <header
+        className="sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-5 py-3 bg-white/90 backdrop-blur border-b border-slate-200"
+      >
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 rounded-full px-3 py-1.5 text-slate-600 hover:bg-slate-100 transition-colors text-xs font-semibold"
+        >
+          ← Back
+        </button>
+        <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-accent-600">
+          {page.title}
+        </span>
+      </header>
+
+      <article className="max-w-2xl mx-auto px-4 sm:px-5 py-8 pb-24">
+        <h1 className="text-3xl font-bold text-primary-900 mb-1">{page.title}</h1>
+        <p className="text-xs text-slate-400 mb-8">Last updated {page.updated}</p>
+        {page.sections.map(section => (
+          <section key={section.heading} className="mb-7">
+            <h2 className="text-sm font-bold text-primary-900 mb-2">{section.heading}</h2>
+            {section.body.map((para, i) => (
+              <p key={i} className="text-sm text-slate-600 leading-relaxed mb-2">{para}</p>
+            ))}
+          </section>
+        ))}
+      </article>
+    </div>
+  );
+}

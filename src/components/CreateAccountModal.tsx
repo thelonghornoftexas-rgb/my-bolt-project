@@ -3,14 +3,16 @@ import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, Lo
 import { signUp, signIn, lookupUserIdByUsername, fetchSsoEnabled, signInWithGoogle } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
 import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
+import { validateUsername, validatePassword, validateNickname } from '@/lib/formValidation';
 
 interface Props {
   open: boolean;
   onClose: () => void;
   onAuthSuccess: () => void;
+  onForgotPassword?: () => void;
 }
 
-export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Props) {
+export default function CreateAccountModal({ open, onClose, onAuthSuccess, onForgotPassword }: Props) {
   const [mode, setMode] = useState<'create' | 'login'>('create');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -42,21 +44,17 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
 
   async function handleSubmit() {
     setError('');
-    if (!username.trim() || !password.trim()) {
-      setError('Username and password are required.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-    if (mode === 'create' && !nickname.trim()) {
-      setError('Please choose a nickname.');
-      return;
-    }
-    if (mode === 'create' && !ageBand) {
-      setError('Please select your age range.');
-      return;
+    const unameErr = validateUsername(username);
+    if (unameErr) { setError(unameErr); return; }
+    const pwErr = validatePassword(password);
+    if (pwErr) { setError(pwErr); return; }
+    if (mode === 'create') {
+      const nickErr = validateNickname(nickname);
+      if (nickErr) { setError(nickErr); return; }
+      if (!ageBand) {
+        setError('Please select your age range.');
+        return;
+      }
     }
 
     setLoading(true);
@@ -210,7 +208,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                   type="text"
                   value={username}
                   onChange={e => setUsername(e.target.value)}
-                  placeholder="Choose any username"
+                  placeholder="3–24 characters: a-z, 0-9, underscore"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                 />
               </div>
@@ -224,7 +222,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="6+ characters"
+                  placeholder="8+ characters, letters and numbers"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                   onKeyDown={e => e.key === 'Enter' && handleSubmit()}
                 />
@@ -277,6 +275,17 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess }: Pro
                     minor-privacy protections. High school elections under 13 require
                     school/parental consent.
                   </p>
+                </div>
+              )}
+
+              {mode === 'login' && (
+                <div className="flex justify-end -mt-2">
+                  <button
+                    onClick={() => onForgotPassword?.()}
+                    className="text-[11px] font-semibold text-accent-600 hover:text-accent-700 transition-colors"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
               )}
 

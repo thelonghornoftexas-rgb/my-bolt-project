@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft, ShieldCheck, Fingerprint, Bell, Eye, Globe, Lock,
   LogOut, ChevronRight, Volume2, Smartphone, KeyRound,
-  AlertCircle, Loader2, FileText, EyeOff, Camera, Edit2, Save, X, Check,
+  AlertCircle, Loader2, FileText, EyeOff, Camera, Edit2, Save, X, Check, Trash2,
 } from 'lucide-react';
 import { supabase, uploadAvatar, updateProfile, type Profile } from '@/lib/supabase';
 import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
@@ -12,6 +12,9 @@ interface Props {
   profile: Profile;
   onSignOut: () => void;
   onProfileUpdate: () => void;
+  onOpenDeleteAccount: () => void;
+  onOpenPrivacy: () => void;
+  onOpenTerms: () => void;
 }
 
 /* ── Patriotic palette (matches ProfilePage) ───────────── */
@@ -73,7 +76,7 @@ const AGENCY_PRESETS = [
   'General Services Administration', 'Election Assistance Commission', 'Federal Bureau of Investigation',
 ];
 
-export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpdate }: Props) {
+export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpdate, onOpenDeleteAccount, onOpenPrivacy, onOpenTerms }: Props) {
   const [settings, setSettings] = useState<UserSettings>(loadSettings);
   const [sessionInfo, setSessionInfo] = useState<{ lastSignIn: string | null; expiresAt: string | null }>({ lastSignIn: null, expiresAt: null });
   const [loadingSignOut, setLoadingSignOut] = useState(false);
@@ -467,6 +470,42 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                 </p>
               )}
             </div>
+          </div>
+
+          {/* Legal + Account */}
+          <div className="us-panel rounded-lg mb-5 overflow-hidden">
+            <div className="px-5 py-3 flex items-center gap-2" style={{ borderBottom: `1px solid ${US.border}` }}>
+              <FileText size={14} style={{ color: US.gold }} />
+              <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
+                Legal &amp; Account
+              </span>
+            </div>
+            <button
+              onClick={onOpenPrivacy}
+              className="w-full px-5 py-4 flex items-center gap-4 text-left transition-colors hover:bg-white/[0.04]"
+              style={{ borderBottom: `1px solid ${US.border}` }}
+            >
+              <FileText size={16} style={{ color: US.gold }} />
+              <span className="flex-1 text-sm font-semibold" style={{ color: '#102a43', fontFamily: INTER }}>Privacy Policy</span>
+              <ChevronRight size={15} style={{ color: US.textDim }} />
+            </button>
+            <button
+              onClick={onOpenTerms}
+              className="w-full px-5 py-4 flex items-center gap-4 text-left transition-colors hover:bg-white/[0.04]"
+              style={{ borderBottom: `1px solid ${US.border}` }}
+            >
+              <FileText size={16} style={{ color: US.gold }} />
+              <span className="flex-1 text-sm font-semibold" style={{ color: '#102a43', fontFamily: INTER }}>Terms of Service</span>
+              <ChevronRight size={15} style={{ color: US.textDim }} />
+            </button>
+            <button
+              onClick={() => onOpenDeleteAccount?.()}
+              className="w-full px-5 py-4 flex items-center gap-4 text-left transition-colors hover:bg-error-50/50"
+            >
+              <Trash2 size={16} className="text-error-600" />
+              <span className="flex-1 text-sm font-semibold text-error-600" style={{ fontFamily: INTER }}>Delete Account</span>
+              <ChevronRight size={15} style={{ color: US.textDim }} />
+            </button>
           </div>
         </div>
 

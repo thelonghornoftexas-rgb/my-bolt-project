@@ -16,3 +16,6 @@ verify_jwt = false
 [functions.candidate-admin]
 verify_jwt = false
 
+[functions.account-admin]
+verify_jwt = false
+

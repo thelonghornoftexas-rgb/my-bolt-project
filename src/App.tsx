@@ -20,6 +20,12 @@ import { Eye, X, ShieldAlert, Vote } from 'lucide-react';
 import SecurityMonitor from '@/components/SecurityMonitor';
 import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
 import SecurityFailure from '@/components/SecurityFailure';
+import NotFound from '@/components/NotFound';
+import LegalPage from '@/components/LegalPage';
+import DeleteAccount from '@/components/DeleteAccount';
+import Onboarding from '@/components/Onboarding';
+import ResetPasswordModal from '@/components/ResetPasswordModal';
+import { initErrorTracking, trackPageView } from '@/lib/analytics';
 import SecurityAlertBanner from '@/components/SecurityAlertBanner';
 import NandiVoiceGuide from '@/components/NandiVoiceGuide';
 import { nandi, nandiConversation, type VotingStep, type ToolCall } from '@/lib/nandiVoice';
@@ -61,6 +67,9 @@ type Screen =
   | 'verify'
   | 'admin'
   | 'no-elections'
+  | 'privacy'
+  | 'terms'
+  | 'delete-account'
   | 'security-failure';
 
 const PARTY_COLORS: Record<string, string> = {
@@ -132,6 +141,10 @@ export default function App() {
   const [navDirection, setNavDirection] = useState<'forward' | 'back'>('forward');
   const [voteGate, setVoteGate] = useState<'no-election' | 'not-on-roster' | null>(null);
   const [isRegistered, setIsRegistered] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(() => {
+    try { return !localStorage.getItem('votenandi_onboarding_done'); } catch { return false; }
+  });
   const deviceAlertedRef = useRef(false);
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
@@ -312,7 +325,24 @@ export default function App() {
     // Initialize RASP and audit chain on app load
     rasp.start();
     initAuditChain().catch(() => {});
+    initErrorTracking();
   }, []);
+
+  // Anonymous page analytics — no user data attached.
+  useEffect(() => {
+    if (screen !== 'intro') trackPageView(screen);
+  }, [screen]);
+
+  function finishOnboarding() {
+    try { localStorage.setItem('votenandi_onboarding_done', '1'); } catch { /* ignore */ }
+    setOnboardingOpen(false);
+  }
+
+  function handleAccountDeleted() {
+    setProfile(null);
+    setSession(null);
+    navigate('home');
+  }
 
   useEffect(() => {
     if (!session || !profile) { setIsRegistered(false); return; }
@@ -659,7 +689,9 @@ export default function App() {
             open={accountModalOpen}
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
+            onForgotPassword={() => setResetModalOpen(true)}
           />
+          <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
       );
     case 'scan':
@@ -689,7 +721,9 @@ export default function App() {
             open={accountModalOpen}
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
+            onForgotPassword={() => setResetModalOpen(true)}
           />
+          <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
       );
     case 'otp':
@@ -810,7 +844,9 @@ export default function App() {
             open={accountModalOpen}
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
+            onForgotPassword={() => setResetModalOpen(true)}
           />
+          <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
       );
     case 'chat':
@@ -843,10 +879,22 @@ export default function App() {
             profile={profile}
             onSignOut={handleSignOut}
             onProfileUpdate={refreshProfile}
+            onOpenDeleteAccount={() => { setPrevScreen('settings'); navigate('delete-account'); }}
+            onOpenPrivacy={() => { setPrevScreen('settings'); navigate('privacy'); }}
+            onOpenTerms={() => { setPrevScreen('settings'); navigate('terms'); }}
           />
         </>
       );
+    case 'privacy':
+      return <LegalPage kind="privacy" onBack={() => navigate(prevScreen)} />;
+    case 'terms':
+      return <LegalPage kind="terms" onBack={() => navigate(prevScreen)} />;
+    case 'delete-account':
+      if (!profile) { setScreen('home'); return null; }
+      return <DeleteAccount onBack={() => navigate(prevScreen)} onDeleted={handleAccountDeleted} />;
   }
+  // Unknown screen — render the 404 page instead of a blank area.
+  return <NotFound onGoHome={() => navigate('home')} />;
   })();
 
   const animClass = navDirection === 'forward' ? 'screen-enter' : 'screen-enter-back';
@@ -885,6 +933,9 @@ export default function App() {
         active={captureProhibitionActive}
       />
       {nandiStep && <NandiVoiceGuide step={nandiStep} />}
+      {onboardingOpen && screen === 'home' && (
+        <Onboarding onFinish={finishOnboarding} isSignedIn={!!session} />
+      )}
     </>
   );
 }

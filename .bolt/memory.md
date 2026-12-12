@@ -3,7 +3,7 @@
 ## Product intent & audience
 
 - Voting/election platform with admin dashboard (tally/decrypt → audit chain log), 3D bull (Nandi/Ijay) intro animation, and social features ("Find Your Friends" directory + chat with Nandi assistant).
-- Audience: election admins and student voters; tiered plans (Free / Pro / Campus). Free ≤300 voters; Pro and Campus both add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus adds custom branding only.
+- Audience: election admins and student voters; tiered plans (Free / Pro / Campus). Free ≤300 voters; Pro and Campus add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus adds custom branding only.
 - Election creators pick a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting**. Switchable anytime; applies on voters' next load.
 - `docs/API.md` documents all six edge functions (delivered).
 
@@ -13,35 +13,31 @@
 
 ## Visual design & UX direction
 
-- Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; new "Public Audit Ledger" integrity card walks the ballot hash chain on each refresh and flags tampering.
+- Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain on each refresh and flags tampering.
 - Live Results shows a public audit badge verifying published tally against its decryption proof in real time (or warning loudly).
-- 3D intro uses provided bull assets as hero animation.
-- Social/chat screens: soft slate backgrounds, white glassmorphic panels, blue accent gradients; frosted-glass headers/tab bars/input docks; directory cards with soft shadows and hover-lift; outgoing bubbles = blue gradient with glow, incoming = white with subtle borders; consistent hover/transition micro-interactions; avoid white text on light surfaces.
+- Social/chat screens: soft slate backgrounds, white glassmorphic panels, blue accent gradients; frosted-glass headers/tab bars/input docks; hover-lift cards; outgoing bubbles = blue gradient with glow, incoming = white with subtle borders; avoid white text on light surfaces.
 - Voter flow branches on security level: Simple = sign in → pick candidate → submit; High Security keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks, anti-capture layers. Encryption and double-vote prevention exist in both modes.
-- Login screen shows "Sign in with Google" only when SSO is enabled for that election.
+- Cast-or-spoil dry-run ("Test your election") is now reachable from the ballot review screen.
 
 ## Decisions, constraints & rationale
 
 - vite-react stack with JSX, Tailwind, React hooks, Lucide React icons; `@/` alias → `src/`.
 - Candidate Management UI removed; admin flow is tally/decrypt → audit chain log (candidate admin edge function still exists).
-- Architecture: frontend talks directly to Supabase DB; six Supabase edge functions: vote tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS.
+- Architecture: frontend talks directly to Supabase DB; six Supabase edge functions: vote tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS. Supabase RLS on all tables; recursion between `elections`/`election_admins` fixed with security-definer helpers.
 - Security finding (documented in API.md, flagged): admin actions — roster upload, roster wipe, reminders — don't verify caller's auth token server-side (UI-hidden only). Fix offered; awaiting go-ahead.
-- Supabase backend, RLS on all tables (election_settings, voter_roster, voter_reminders_sent, ballot_races, ranked_ballots, reminder_log). RLS recursion between `elections`/`election_admins` fixed with security-definer helpers.
-- Auth: Google SSO gated by election setup toggle; first sign-in auto-creates voter profile (email = identity). Eligibility modes: domain / roster / open — independent of security level. Ballots anonymous, stored against receipt hash.
-- Google OAuth provider must be enabled in Supabase auth settings.
-- Crypto engine (newly integrated, verified end-to-end):
-  - Ballots encrypted on-device with **ElGamal** plus a zero-knowledge-style proof that the vote is a valid 0-or-1 choice; server rejects ballots without valid proof (anti-ballot-stuffing).
+- Auth: Google SSO gated by election setup toggle; first sign-in auto-creates voter profile (email = identity). Eligibility modes: domain / roster / open — independent of security level. Ballots anonymous, stored against receipt hash. Google OAuth provider must be enabled in Supabase auth settings.
+- Crypto engine (ElGamal, integrated and verified end-to-end; permissions bug fixed, server deployed):
+  - Ballots encrypted on-device with ElGamal plus a zero-knowledge-style 0-or-1 validity proof; server rejects invalid ballots (anti-stuffing).
   - Every sealed ballot stamped into a tamper-evident hash chain.
-  - Election private key split **3-of-5** across trustees (replaces earlier 5-split description); key destroyed after ceremony.
-  - Per-election activation: elections that ran the ElGamal key ceremony use the new engine; others keep the legacy Paillier path. Old votes remain readable either way.
-- Cast-or-spoil audit (dry-run ballot before real cast) is built into the crypto library but not yet reachable from the ballot screen.
+  - Election private key split **3-of-5** across trustees; key destroyed after ceremony. Key ceremony not yet run for the active test election.
+  - Per-election activation: ceremonies-completed elections use ElGamal; others keep legacy Paillier path.
+- Live-test environment set up and verified clean: old test ballots/tally proofs/used voter slots cleared, active poll through Dec 31, single-choice voting, open eligibility, clean build.
 - Known leftover: ballot screen security text still references the old encryption scheme.
-- Build is clean (only bundle-size warnings).
 
 ## Open questions & assumptions
 
+- Open: run the trustee key ceremony so tally decryption can be tested (3-of-5 shares setup offered).
 - Open: server-side lock-down of ungated admin actions (roster upload, wipe, reminders) — offered, awaiting decision.
-- Open: add cast-or-spoil option to the ballot screen? (built, not wired).
 - Open: fix outdated encryption copy on the ballot screen (pending).
 - Open: source/format of 3D bull assets and integration approach.
 - Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.

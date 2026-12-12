@@ -501,22 +501,10 @@ export async function fetchRosterCount(electionId: string): Promise<number> {
 }
 
 export async function fetchRosterStats(electionId: string): Promise<{ eligible: number; cast: number }> {
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/roster-stats`;
-  try {
-    const res = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ electionId }),
-    });
-    if (!res.ok) return { eligible: 0, cast: 0 };
-    const body = await res.json();
-    return { eligible: body.eligible ?? 0, cast: body.cast ?? 0 };
-  } catch {
-    return { eligible: 0, cast: 0 };
-  }
+  const { data, error } = await supabase.rpc('get_roster_stats', { p_election_id: electionId }).maybeSingle();
+  if (error || !data) return { eligible: 0, cast: 0 };
+  const row = data as { eligible: number; ballots_cast: number };
+  return { eligible: Number(row.eligible ?? 0), cast: Number(row.ballots_cast ?? 0) };
 }
 
 export async function triggerDataWipe(electionId: string): Promise<{ error: string | null }> {

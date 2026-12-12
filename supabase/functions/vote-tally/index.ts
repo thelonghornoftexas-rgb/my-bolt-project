@@ -342,7 +342,7 @@ async function elgamalVerifyBallotZkp(
 }
 
 /** Generate the election's ElGamal key pair if it does not exist yet. */
-async function ensureElgamalKeys(electionId: string): Promise<string> {
+async function ensureElgamalKeys(supabase: ReturnType<typeof createClient>, electionId: string): Promise<string> {
   const { data: existing } = await supabase
     .from('election_keys')
     .select('elgamal_public_y')
@@ -475,7 +475,7 @@ Deno.serve(async (req: Request) => {
             { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
           );
         }
-        const publicY = await ensureElgamalKeys(payload.electionId);
+        const publicY = await ensureElgamalKeys(supabase, payload.electionId);
 
         // Nullifier double-vote gate (same registry as Paillier ballots)
         const { data: dup } = await supabase

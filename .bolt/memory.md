@@ -6,7 +6,7 @@
 - Audience: election admins and student voters; tiered plans (Free / Pro / Campus). Free ≤300 voters; Pro and Campus add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus adds custom branding only.
 - Election creators pick a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting**. Switchable anytime; applies on voters' next load.
 - Completed hardening plan: forgot-password via admin-issued one-time reset codes, Delete Account flow, onboarding slides, custom 404, anonymous analytics + error tracking, Privacy/Terms/Cookie Policy pages, ops doc, HTTP security headers/CSP, and SRI fingerprinting (build-time).
-- **Recent compliance/accessibility pass (done):** Refund Policy page (voting free for voters; organizer refunds if canceled pre-invite or platform failure), About CivicPulse page (mission, contacts, open credits for Lucide/Inter/JetBrains Mono), required sign-up consent checkbox linking Terms + Privacy (blocks account creation), full form labeling for screen readers, visible focus rings, reduced-motion support, and corrected outdated encryption wording in the privacy policy. All verified via typecheck + production build.
+- Compliance/accessibility pass done: Refund Policy page (voting free for voters; organizer refunds if canceled pre-invite or platform failure), About CivicPulse page (mission, contacts, open credits for Lucide/Inter/JetBrains Mono), required sign-up consent checkbox linking Terms + Privacy, full form labeling, visible focus rings, reduced-motion support, corrected encryption wording in privacy policy.
 - Age handling: ranges instead of birthdates; no tracking/ads; camera analysis never uploaded. COPPA parental-consent note exists on sign-up.
 
 ## Brand personality & voice
@@ -23,8 +23,9 @@
 - Live Results shows a public audit badge verifying published tally against its decryption proof in real time (or warning loudly).
 - Social/chat: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders.
 - Voter flow branches on security level: Simple = sign in → pick candidate → submit; High Security keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks.
-- All screens have loading/empty/error states; responsive throughout. Onboarding: four skippable slides (ballot secrecy, security levels, receipts, Nandi), shown once. Delete Account requires typing DELETE. Legal pages live in Settings under "Legal & account" (now includes Refund Policy and About).
+- All screens have loading/empty/error states; responsive throughout. Onboarding: four skippable slides (ballot secrecy, security levels, receipts, Nandi), shown once. Delete Account requires typing DELETE. Legal pages live in Settings under "Legal & account".
 - Accessibility: labeled forms, visible blue focus rings, reduced-motion support; slate-on-white text passes contrast.
+- Old patriotic backdrop file (used by sign-in, verification, scan, error screens) is decorative drawn shapes only — its external flag photo fetch was removed and replaced with a local placeholder.
 
 ## Decisions, constraints & rationale
 
@@ -40,20 +41,18 @@
 - Admin gate (deployed): roster upload, roster wipe, reminders verify caller is a signed-in election admin server-side.
 - **Cookie policy (no cookies by design):** sign-in persistence via private on-device session storage clearing on sign-out; no third-party trackers — no cookie banner required.
 - **HTTP security hardening:** CSP with no `unsafe-inline`/`data:` in script-src; `nosniff`, frame-blocking, referrer headers via `_headers`; COEP `credentialless`; build-time SRI. **style-src lesson:** full lockdown broke appearance; one `unsafe-inline` in style-src accepted — always verify rendering after CSP changes.
-- Fonts self-hosted; app loads nothing outside its origin and Supabase.
+- Fonts self-hosted; app loads nothing outside its origin and Supabase (enforced — an external flag-photo fetch was found and removed from the sign-in backdrop).
 - Section components should receive saved flags via props rather than reaching into parent state.
-- **Image licensing assessment (done):** user-uploaded avatars fine; bull intro image loads from own storage but provenance unconfirmed (risk only if sourced without license); 9 WhatsApp-named photos flagged as potential copyright + privacy concern (identifiable people) and eagle image flagged as resembling the US Great Seal (impersonation-of-authority risk) — all unused/unreachable so practical risk near zero. Recommended deleting the 10 unused images + 2 legacy screens that reference them; awaiting user go-ahead.
+- **Image cleanup (done, user-approved):** deleted all 10 flagged image files (9 WhatsApp-named photos + eagle seal image) and the unused legacy home screen that displayed them. Old patriotic file kept (its drawn shapes are reused by 4 live screens). Only remaining image: bull intro picture in own storage.
 
 ## Open questions & assumptions
 
 - Open: run the trustee key ceremony so tally decryption can be tested (3-of-5 shares setup offered).
-- Open: source/provenance of the bull intro image (and 3D bull asset integration approach).
+- Open: source/provenance of the bull intro image (and 3D bull asset integration approach) — user should confirm they hold rights to it.
 - Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.
 - Open: whether eligibility checks are fully wired end-to-end for SSO users.
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
 - Open: whether Simple mode should also relax admin-side monitoring/audit logging.
 - Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish.
-- Open: user approval to delete the 10 unused images (WhatsApp-named photos + eagle) and 2 legacy screens — recommended for copyright/privacy/impersonation risk.
 - Open: real operator contact email / entity name for privacy policy + About page placeholder; legal review of liability wording and EU/UK data-processing needs if selling to schools.
 - Assumption: Candidate Management not needed again; rationale unclear.
-- Open: audit remaini…

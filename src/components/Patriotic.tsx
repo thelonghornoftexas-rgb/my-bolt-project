@@ -73,8 +73,9 @@ export function FlagPhotoBackdrop({ stars = 40 }: { stars?: number }) {
   return (
     <>
       <img
-        src="https://images.pexels.com/photos/15084216/pexels-photo-15084216.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
-        alt="American flag"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23f0f4f8'/%3E%3C/svg%3E"
+        alt=""
+        aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover"
         style={{ opacity: 0.1 }}
       />

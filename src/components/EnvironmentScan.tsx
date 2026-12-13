@@ -593,12 +593,11 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
               <ScanFace size={20} />
             </div>
             <div className="flex-1">
-              <p className="font-cinzel text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em]"
-                style={{ color: '#0052cc' }}>
-                PRE-BALLOT SECURITY
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] font-semibold text-accent-600">
+                Before you vote
               </p>
-              <h2 className="font-playfair font-bold text-lg sm:text-xl" style={{ color: '#102a43' }}>
-                Environment Scan
+              <h2 className="font-bold text-lg sm:text-xl" style={{ color: '#102a43' }}>
+                Quick Check
               </h2>
             </div>
             {/* Progress badge */}

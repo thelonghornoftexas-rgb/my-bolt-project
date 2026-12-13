@@ -144,7 +144,7 @@ export default function BullIntro({ onComplete }: Props) {
         className="absolute left-1/2 bottom-[8vh] w-[92%] -translate-x-1/2 text-center z-10 flex flex-col items-center"
         style={{ transform: `translate(-50%,0) scale(${titleActive ? 1 : 0.72})`, opacity: titleActive ? 1 : 0, transition: 'all 0.7s cubic-bezier(0.175,0.885,0.32,1.275)' }}
       >
-        <p className="mb-2 font-mono font-bold uppercase text-accent-600 tracking-[0.15em] sm:tracking-[0.5em] text-[10px] sm:text-[14px] md:text-[18px]">Student Council Election Authority</p>
+        <p className="mb-2 font-mono font-bold uppercase text-accent-600 tracking-[0.15em] sm:tracking-[0.5em] text-[10px] sm:text-[14px] md:text-[18px]">Welcome to</p>
         <h1 className="font-display text-[clamp(2.4rem,8vw,5.5rem)] font-black uppercase leading-none text-primary-900" style={{ letterSpacing: '0.12em' }}>CivicPulse</h1>
 
         <div className="mx-auto my-3 flex items-center justify-center gap-3">
@@ -153,7 +153,7 @@ export default function BullIntro({ onComplete }: Props) {
           <div className="h-[2px] w-16 rounded-full" style={{ background: 'linear-gradient(90deg,#102a43,transparent)' }} />
         </div>
 
-        <p className="font-mono uppercase tracking-[0.2em] sm:tracking-[0.35em] text-[8px] sm:text-[10px] md:text-[12px] text-slate-500">Strength · Courage · We The Students</p>
+        <p className="font-mono uppercase tracking-[0.2em] sm:tracking-[0.35em] text-[8px] sm:text-[10px] md:text-[12px] text-slate-500">Private · Fair · Verifiable</p>
 
         <button
           onClick={finish}

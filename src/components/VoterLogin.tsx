@@ -68,11 +68,10 @@ export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount,
             </div>
           </div>
 
-          <p className="font-cinzel text-[10px] tracking-[0.3em] text-center mb-1"
-            style={{ color: '#0052cc' }}>
-            STUDENT COUNCIL ELECTION AUTHORITY
+          <p className="text-[10px] uppercase tracking-[0.2em] text-center mb-1 font-semibold text-accent-600">
+            CivicPulse
           </p>
-          <h2 className="font-playfair font-bold text-center mb-1" style={{ fontSize: '1.7rem', color: '#102a43' }}>
+          <h2 className="font-bold text-center mb-1" style={{ fontSize: '1.7rem', color: '#102a43' }}>
             Voter Sign-In
           </h2>
           <p className="text-xs text-center mb-7" style={{ color: '#64748b' }}>

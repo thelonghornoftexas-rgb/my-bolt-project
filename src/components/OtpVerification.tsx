@@ -85,11 +85,10 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
             ))}
           </div>
 
-          <p className="font-cinzel text-[10px] tracking-[0.35em] text-center mb-1"
-            style={{ color: '#0052cc' }}>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-center mb-1 font-semibold text-accent-600">
             STEP 2 OF 3
           </p>
-          <h1 className="font-playfair font-bold text-center mb-1"
+          <h1 className="font-bold text-center mb-1"
             style={{ fontSize: '1.9rem', color: '#102a43', letterSpacing: '0.01em' }}>
             Verify Your Identity
           </h1>
@@ -117,19 +116,6 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
                 <circle cx="12" cy="5.5" r="0.6" fill="#0066ff" />
               </svg>
             </div>
-          </div>
-
-          {/* Security notice */}
-          <div
-            className="rounded-sm px-3 py-2 mb-5 text-center"
-            style={{
-              background: 'rgba(0,170,122,0.07)',
-              border: '1px solid rgba(0,170,122,0.3)',
-            }}
-          >
-            <p className="font-cinzel text-[9px] tracking-[0.18em]" style={{ color: '#008864' }}>
-              ENCRYPTED · VERIFIED BY SCHOOL AUTHORITY
-            </p>
           </div>
 
           {/* OTP digits */}

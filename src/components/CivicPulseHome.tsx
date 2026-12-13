@@ -269,14 +269,14 @@ export default function CivicPulseHome({
           <div className="relative max-w-3xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 border border-primary-100 mb-6">
               <Sparkles size={14} className="text-primary-600" />
-              <span className="text-xs font-medium text-primary-700">Cryptographically secure elections for every organization</span>
+              <span className="text-xs font-medium text-primary-700">Voting your community can trust</span>
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-primary-900 leading-[1.1] tracking-tight mb-5">
               Trustworthy elections.<br />
               <span className="text-accent-500">Built for your community.</span>
             </h1>
             <p className="text-lg text-slate-600 max-w-xl mx-auto mb-8 leading-relaxed">
-              Run secure, anonymous, verifiable elections for high schools, colleges, organizations, and national races — with end-to-end encryption and a public audit ledger.
+              Run safe, private, verifiable elections for high schools, colleges, and organizations — with a paper-trail receipt for every voter.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button onClick={onBeginVoting}
@@ -294,10 +294,10 @@ export default function CivicPulseHome({
             {/* Trust badges */}
             <div className="flex flex-wrap justify-center gap-4 mt-10">
               {[
-                { icon: <Lock size={14} />, label: 'Paillier 2048-bit Encryption' },
-                { icon: <ShieldCheck size={14} />, label: 'Zero-Knowledge Proofs' },
-                { icon: <FileCheck2 size={14} />, label: 'Public Audit Ledger' },
-                { icon: <Fingerprint size={14} />, label: 'Biometric Verification' },
+                { icon: <Lock size={14} />, label: 'Private ballot' },
+                { icon: <ShieldCheck size={14} />, label: 'One person, one vote' },
+                { icon: <FileCheck2 size={14} />, label: 'Verifiable receipt' },
+                { icon: <Fingerprint size={14} />, label: 'Quick sign-in' },
               ].map(badge => (
                 <div key={badge.label} className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                   <span className="text-primary-500">{badge.icon}</span>
@@ -459,17 +459,17 @@ export default function CivicPulseHome({
         <section className="px-5 py-14 reveal">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-primary-900 mb-2">Enterprise-grade security, simplified</h2>
-              <p className="text-slate-500">Every ballot is protected by the same cryptography used in national elections.</p>
+              <h2 className="text-3xl font-bold text-primary-900 mb-2">Voting that just works</h2>
+              <p className="text-slate-500">Simple for voters, tamper-proof for organizers.</p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
-                { icon: <Lock size={20} />, title: 'Homomorphic Encryption', desc: 'Votes are encrypted on your device. The server tallies without ever decrypting individual ballots.' },
-                { icon: <ShieldCheck size={20} />, title: 'Zero-Knowledge Proofs', desc: 'Prove your ballot is valid without revealing your choice. Mathematically impossible to trace.' },
-                { icon: <FileCheck2 size={20} />, title: 'Public Audit Ledger', desc: 'A tamper-evident chain logs every action. Anyone can verify the election was conducted fairly.' },
-                { icon: <Users size={20} />, title: 'One Voter, One Vote', desc: 'Nullifier deduplication prevents double voting — without linking your identity to your ballot.' },
-                { icon: <Fingerprint size={20} />, title: 'RASP Security', desc: 'Runtime protection blocks injection, replay attacks, and screenshot capture in real time.' },
-                { icon: <Clock size={20} />, title: 'Live Turnout Tracking', desc: 'Watch voter turnout in real time with quorum progress bars and time-remaining counters.' },
+                { icon: <Lock size={20} />, title: 'Private by default', desc: 'Your choice stays yours. No one can connect your name to your ballot.' },
+                { icon: <ShieldCheck size={20} />, title: 'One person, one vote', desc: 'Only eligible voters can vote, and no one can vote twice.' },
+                { icon: <FileCheck2 size={20} />, title: 'Receipt you can check', desc: 'Every voter gets a code to confirm their ballot was counted.' },
+                { icon: <Users size={20} />, title: 'Open to your community', desc: 'Eligibility is checked automatically against the election roster.' },
+                { icon: <Fingerprint size={20} />, title: 'Fast sign-in', desc: 'Optional fingerprint or Face ID sign-in on your own device.' },
+                { icon: <Clock size={20} />, title: 'Live turnout', desc: 'Watch participation grow in real time while polls are open.' },
               ].map(item => (
                 <div key={item.title} className="rounded-2xl bg-white border border-slate-200 p-5 cp-card-lift">
                   <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-600 mb-3">
@@ -506,7 +506,7 @@ export default function CivicPulseHome({
                 <span className="font-bold text-sm text-primary-900">CivicPulse</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-400">
-                <Lock size={12} /> Secured with end-to-end encryption
+                <Lock size={12} /> Private and verifiable
               </div>
             </div>
           </div>

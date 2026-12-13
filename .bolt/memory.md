@@ -42,18 +42,18 @@
 - **HTTP security hardening:** CSP with no `unsafe-inline`/`data:` in script-src; `nosniff`, frame-blocking, referrer headers via `_headers`; COEP `credentialless`; build-time SRI. **style-src lesson:** full lockdown broke appearance; one `unsafe-inline` in style-src accepted — always verify rendering after CSP changes.
 - Fonts self-hosted; app loads nothing outside its origin and Supabase.
 - Section components should receive saved flags via props rather than reaching into parent state.
-- **Unreachable assets flagged:** 9 personal (WhatsApp-named) photos + an eagle image from old screens, plus two legacy home-screen files referencing them — user hasn't yet approved deletion.
+- **Image licensing assessment (done):** user-uploaded avatars fine; bull intro image loads from own storage but provenance unconfirmed (risk only if sourced without license); 9 WhatsApp-named photos flagged as potential copyright + privacy concern (identifiable people) and eagle image flagged as resembling the US Great Seal (impersonation-of-authority risk) — all unused/unreachable so practical risk near zero. Recommended deleting the 10 unused images + 2 legacy screens that reference them; awaiting user go-ahead.
 
 ## Open questions & assumptions
 
 - Open: run the trustee key ceremony so tally decryption can be tested (3-of-5 shares setup offered).
-- Open: source/format of 3D bull assets and integration approach.
+- Open: source/provenance of the bull intro image (and 3D bull asset integration approach).
 - Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.
 - Open: whether eligibility checks are fully wired end-to-end for SSO users.
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
 - Open: whether Simple mode should also relax admin-side monitoring/audit logging.
 - Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish.
-- Open: user approval to delete unused legacy screens + leftover image files.
+- Open: user approval to delete the 10 unused images (WhatsApp-named photos + eagle) and 2 legacy screens — recommended for copyright/privacy/impersonation risk.
 - Open: real operator contact email / entity name for privacy policy + About page placeholder; legal review of liability wording and EU/UK data-processing needs if selling to schools.
 - Assumption: Candidate Management not needed again; rationale unclear.
-- Open: audit remaining screens for leftover ceremonial copy/dark banners now that Profile and Connect are migrated to the Settings look.
+- Open: audit remaini…

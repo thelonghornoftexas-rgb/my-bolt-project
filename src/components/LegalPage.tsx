@@ -1,5 +1,5 @@
 interface LegalPageProps {
-  kind: 'privacy' | 'terms' | 'cookies';
+  kind: 'privacy' | 'terms' | 'cookies' | 'refund' | 'about';
   onBack: () => void;
 }
 
@@ -75,6 +75,76 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
         heading: 'No third-party trackers',
         body: [
           'No advertising networks, no analytics profiling, no cross-site tracking of any kind. Our usage statistics are anonymous screen-visit counts with no identifiers, and they live in our own database — not with a tracking company.',
+        ],
+      },
+    ],
+  },
+  refund: {
+    title: 'Refund Policy',
+    updated: 'December 13, 2026',
+    sections: [
+      {
+        heading: 'Voting is free for voters',
+        body: [
+          'CivicPulse never charges voters. Creating an account, verifying your identity, and casting a ballot are free in every election, on every plan. If anyone asks you to pay to vote, report it to your election administrator — it is not us.',
+        ],
+      },
+      {
+        heading: 'Plans for election organizers',
+        body: [
+          'Organizers pay for the plan that runs their election (Free, Pro, or Campus), billed through the app store or our billing provider under the agreement shown at checkout.',
+          'Free plan elections cost nothing and can be stopped at any time.',
+        ],
+      },
+      {
+        heading: 'When a refund is offered',
+        body: [
+          'If a paid election cannot be held because of a CivicPulse platform failure, the organizer receives a refund of the unused portion or a free re-run, at their choice.',
+          'If an organizer cancels a paid election before any voter has been invited, they receive a full refund. Requests go through your election administrator or the billing contact shown on the receipt.',
+        ],
+      },
+      {
+        heading: 'How refunds are paid',
+        body: [
+          'Approved refunds are returned through the original payment method. Depending on your bank or app store, the money can take five to ten business days to appear.',
+        ],
+      },
+    ],
+  },
+  about: {
+    title: 'About CivicPulse',
+    updated: 'December 13, 2026',
+    sections: [
+      {
+        heading: 'Who we are',
+        body: [
+          'CivicPulse is an independent voting platform for high schools, colleges, and private organizations. We are not a government agency and we are not affiliated with any government election authority.',
+        ],
+      },
+      {
+        heading: 'What this website is',
+        body: [
+          'This site is the CivicPulse voting app: voters sign in, cast encrypted ballots, verify their receipts, and connect with other verified voters. Election organizers use the admin side to set up elections and publish results.',
+        ],
+      },
+      {
+        heading: 'Who to contact',
+        body: [
+          'For questions about a specific election — eligibility, candidates, or results — contact your election administrator, who runs this deployment.',
+          'For platform questions, privacy requests, or legal notices, contact the CivicPulse team through the support address listed on your organization\'s receipt or welcome email.',
+        ],
+      },
+      {
+        heading: 'Content and trademarks',
+        body: [
+          'CivicPulse, the CivicPulse name, and the app\'s original design and code are the property of their creator. Candidate names, party names, and election titles on this deployment belong to the organizing school or organization.',
+          'Icons in the interface are from the open-source Lucide set (ISC license). Interface fonts are Inter and JetBrains Mono, self-hosted under their open-source licenses.',
+        ],
+      },
+      {
+        heading: 'App details',
+        body: [
+          'Version: see the build stamp in Settings. Platform: web (installable on phones through your browser\'s "Add to Home Screen"). Data storage: our own Supabase database in the region selected at deployment.',
         ],
       },
     ],

@@ -16,6 +16,8 @@ interface Props {
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
   onOpenCookies: () => void;
+  onOpenRefund: () => void;
+  onOpenAbout: () => void;
 }
 
 const SETTINGS_KEY = 'votenandi_settings';
@@ -57,7 +59,7 @@ const AGENCY_PRESETS = [
   'General Services Administration', 'Election Assistance Commission', 'Federal Bureau of Investigation',
 ];
 
-export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpdate, onOpenDeleteAccount, onOpenPrivacy, onOpenTerms, onOpenCookies }: Props) {
+export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpdate, onOpenDeleteAccount, onOpenPrivacy, onOpenTerms, onOpenCookies, onOpenRefund, onOpenAbout }: Props) {
   const [settings, setSettings] = useState<UserSettings>(loadSettings);
   const [sessionInfo, setSessionInfo] = useState<{ lastSignIn: string | null; expiresAt: string | null }>({ lastSignIn: null, expiresAt: null });
   const [loadingSignOut, setLoadingSignOut] = useState(false);
@@ -394,6 +396,22 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                 <Cookie size={15} />
               </div>
               <span className="flex-1 text-sm font-semibold text-slate-800">Cookie policy</span>
+              <ChevronRight size={15} className="text-slate-300" />
+            </button>
+            <button onClick={onOpenRefund}
+              className="w-full px-5 py-4 flex items-center gap-4 text-left transition-colors hover:bg-primary-50/50 border-t border-slate-100">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary-50 text-primary-600">
+                <Receipt size={15} />
+              </div>
+              <span className="flex-1 text-sm font-semibold text-slate-800">Refund policy</span>
+              <ChevronRight size={15} className="text-slate-300" />
+            </button>
+            <button onClick={onOpenAbout}
+              className="w-full px-5 py-4 flex items-center gap-4 text-left transition-colors hover:bg-primary-50/50 border-t border-slate-100">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-primary-50 text-primary-600">
+                <Info size={15} />
+              </div>
+              <span className="flex-1 text-sm font-semibold text-slate-800">About CivicPulse</span>
               <ChevronRight size={15} className="text-slate-300" />
             </button>
             <button onClick={() => onOpenDeleteAccount?.()}

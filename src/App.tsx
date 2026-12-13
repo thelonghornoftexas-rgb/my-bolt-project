@@ -70,6 +70,8 @@ type Screen =
   | 'privacy'
   | 'terms'
   | 'cookies'
+  | 'refund'
+  | 'about'
   | 'delete-account'
   | 'security-failure';
 
@@ -899,6 +901,10 @@ export default function App() {
       return <LegalPage kind="terms" onBack={() => navigate(prevScreen)} />;
     case 'cookies':
       return <LegalPage kind="cookies" onBack={() => navigate(prevScreen)} />;
+    case 'refund':
+      return <LegalPage kind="refund" onBack={() => navigate(prevScreen)} />;
+    case 'about':
+      return <LegalPage kind="about" onBack={() => navigate(prevScreen)} />;
     case 'delete-account':
       if (!profile) { setScreen('home'); return null; }
       return <DeleteAccount onBack={() => navigate(prevScreen)} onDeleted={handleAccountDeleted} />;

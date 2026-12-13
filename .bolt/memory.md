@@ -14,6 +14,7 @@
 ## Visual design & UX direction
 
 - App-wide light glassmorphic style: soft slate backgrounds, white frosted cards/headers/tab bars, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Red reserved for destructive actions only. Avoid dark ceremonial styling.
+- Typography: Inter (UI) and a code font — both self-hosted as local variable font files (one file per family covers all weights).
 - Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain and flags tampering.
 - Live Results shows a public audit badge verifying published tally against its decryption proof in real time (or warning loudly).
 - Social/chat: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders.
@@ -36,9 +37,11 @@
 - `docs/API.md` documents all six edge functions; `docs/OPERATIONS.md` covers backups, API-key policy (only public key ships to browsers), rate limits, analytics reading.
 - Admin gate (deployed): roster upload, roster wipe, reminders verify caller is a signed-in election admin server-side. Public browser API key is by design; real protection via DB rules + server-side checks.
 - **Cookie policy (no cookies by design):** app sets no cookies; Cookie Policy page explains this, sign-in persistence via private on-device session storage that clears on sign-out, device-kept display preferences, and absence of third-party trackers — hence no cookie banner. No actual credentials are stored in memory or code.
-- **HTTP security hardening:** CSP tightened to remove `unsafe-inline`/`data:` from script-src (no inline scripts or runtime style injection; one external bundle); `X-Content-Type-Options: nosniff`, frame-blocking, and referrer headers added via a `_headers` file (Netlify-style, `/*` rule). CSP fix lives in the page and works everywhere; header delivery depends on host.
-- **Subresource Integrity (added):** build step stamps integrity hashes (SRI) onto the bundled app and stylesheet files so browsers refuse tampered files. SRI + headers take effect on republish; headers require a host serving custom headers (Netlify via Bolt one-click).
-- Security posture: SRI was previously optional/bonus (single-origin scripts) — now implemented for real. Existing protections (Supabase, camera access, encrypted ballots) kept intact.
+- **HTTP security hardening (complete):** CSP with no `unsafe-inline`/`data:` in script-src (no inline scripts or runtime style injection; one external bundle); `X-Content-Type-Options: nosniff`, frame-blocking, referrer headers via `_headers` file (`/*` rule). CSP fix lives in the page and works everywhere; header delivery depends on host.
+- **style-src locked down:** removed the last `unsafe-inline` plus `data:` and broad sources; verified all styling goes through the one compiled stylesheet and React's style property. Google Fonts import replaced with self-hosted local fonts (also a privacy win — no third-party font fetches). App confirmed to load nothing from outside its origin and Supabase.
+- **COEP set to `credentialless`** (page + headers file): cross-origin isolation against side-channel attacks like Spectre; safe because no external resources are loaded.
+- **Subresource Integrity (implemented):** build step stamps integrity hashes onto bundled app and stylesheet; confirmed present in built page. SRI + headers + COEP take effect on republish; headers require a host serving custom headers (Netlify via Bolt one-click).
+- Security posture: SRI was previously optional/bonus — now fully implemented; Supabase, camera access, and encrypted ballot protections kept intact.
 - Section components should receive saved flags via props rather than reaching into parent state.
 
 ## Open questions & assumptions
@@ -50,5 +53,5 @@
 - Open: whether eligibility checks are fully wired end-to-end for SSO users.
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
 - Open: whether Simple mode should also relax admin-side monitoring/audit logging.
-- Open: confirm target hosting (Netlify?) so security headers ship; rescan after republish to verify Observatory score (SRI + headers + Cookie Policy expected to score).
+- Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish to verify Observatory score.
 - Assumption: Candidate Management not needed again; rationale unclear.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote, ShieldAlert } from 'lucide-react';
+import { UserPlus, X, Lock, User, Smile, ChevronRight, Loader2, CheckCircle2, LogIn, Fingerprint, Vote, ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import { signUp, signIn, lookupUserIdByUsername, fetchSsoEnabled, signInWithGoogle } from '@/lib/supabase';
 import { logSecurityEvent } from '@/lib/security';
 import { signInWithFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
@@ -24,6 +24,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
   const [ageBand, setAgeBand] = useState<'under-13' | '13-17' | '18+' | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [ssoEnabled, setSsoEnabled] = useState(false);
   const [ssoLoading, setSsoLoading] = useState(false);
   const failedAttempts = useRef(0);
@@ -253,16 +254,27 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
                 <label htmlFor="ca-password" className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
                   <Lock size={12} /> Password
                 </label>
+                <div className="relative">
                 <input
                   id="ca-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="8+ characters, letters and numbers"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
+                  className="w-full pl-4 pr-12 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 outline-none transition-all focus:border-accent-400 focus:bg-white"
                   onKeyDown={e => e.key === 'Enter' && handleSubmit()}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+                </div>
               </div>
 
               {/* Nickname (create mode only) */}

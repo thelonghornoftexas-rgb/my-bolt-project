@@ -25,6 +25,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [ageBand, setAgeBand] = useState<'under-13' | '13-17' | '18+' | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [ssoEnabled, setSsoEnabled] = useState(false);
   const [ssoLoading, setSsoLoading] = useState(false);
   const failedAttempts = useRef(0);
@@ -97,7 +98,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
         setSuccess(true);
         setTimeout(() => { setLoading(false); onAuthSuccess(); handleClose(); }, 1200);
       } else {
-        const { user, error: err } = await signIn(username.trim(), password);
+        const { user, error: err } = await signIn(username.trim(), password, rememberMe);
         if (err) {
           setError(translateError(err)); setLoading(false);
           registerFailedAttempt();
@@ -277,6 +278,28 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
                 </div>
               </div>
 
+              {/* Remember me + forgot password row (sign-in only) */}
+              {mode === 'login' && (
+                <div className="flex items-center justify-between -mt-1">
+                  <label htmlFor="ca-remember" className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      id="ca-remember"
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={e => setRememberMe(e.target.checked)}
+                      className="w-4 h-4 accent-primary-600"
+                    />
+                    <span className="text-xs text-slate-600">Remember me</span>
+                  </label>
+                  <button
+                    onClick={() => onForgotPassword?.()}
+                    className="text-[11px] font-semibold text-accent-600 hover:text-accent-700 transition-colors"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+
               {/* Nickname (create mode only) */}
               {mode === 'create' && (
                 <div style={{ animation: 'fade-in-up 0.25s ease' }}>
@@ -350,16 +373,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
                 </label>
               )}
 
-              {mode === 'login' && (
-                <div className="flex justify-end -mt-2">
-                  <button
-                    onClick={() => onForgotPassword?.()}
-                    className="text-[11px] font-semibold text-accent-600 hover:text-accent-700 transition-colors"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-              )}
+              {mode === 'create' && agreedToTerms === false && null}
 
               {error && (
                 <p className="text-xs text-error-600">{error}</p>

@@ -3,7 +3,7 @@ import {
   Camera, Mic, Wifi, CheckCircle, AlertCircle, Loader2,
   Video, ShieldAlert, X, RefreshCw, ScanFace, MonitorOff,
 } from 'lucide-react';
-import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
+import { ScanFace } from 'lucide-react';
 import { detectFaces, getLargestFaceRatio, getFaceModel } from '@/lib/faceDetection';
 import { AudioAnalyzer, type AudioThreat } from '@/lib/audioAnalysis';
 import { loadDeviceModel, detectDevicesInVideo } from '@/lib/deviceModel';
@@ -583,15 +583,16 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto py-3 sm:py-4">
-      <FlagPhotoBackdrop stars={45} />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-blue-50/70" />
 
       <div className="relative z-10 w-full max-w-[22rem] sm:max-w-md mx-2 sm:mx-4 rounded-2xl overflow-hidden us-panel">
-        <TricolorStripe />
 
         <div className="p-3 sm:p-5">
           {/* Header */}
           <div className="flex items-center gap-3 mb-4">
-            <EagleSeal size={40} />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-primary-500/25">
+              <ScanFace size={20} />
+            </div>
             <div className="flex-1">
               <p className="font-cinzel text-[9px] sm:text-[10px] tracking-[0.25em] sm:tracking-[0.3em]"
                 style={{ color: '#0052cc' }}>

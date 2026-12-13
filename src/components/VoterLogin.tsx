@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, UserPlus, Loader2, ShieldCheck, Fingerprint, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
+import { EnvironmentScanIcon } from '@/components/votePlaceholders';
 import { registerFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
 import { fetchSsoEnabled, signInWithGoogle } from '@/lib/supabase';
 
@@ -53,11 +53,9 @@ export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount,
 
   return (
     <div className="fixed inset-0 flex items-center justify-center pb-14">
-      <FlagPhotoBackdrop stars={50} />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-blue-50/70" />
 
       <div className="relative z-10 w-full max-w-sm mx-3 sm:mx-4 rounded-2xl overflow-hidden us-panel">
-        <TricolorStripe />
-
         <button onClick={onBack}
           className="absolute top-3 left-3 z-20 flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
           aria-label="Go back">
@@ -66,7 +64,9 @@ export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount,
 
         <div className="p-5 sm:p-8 pt-12">
           <div className="flex justify-center mb-5">
-            <EagleSeal size={64} />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-600 to-sky-400 flex items-center justify-center shadow-lg shadow-primary-500/25">
+              <EnvironmentScanIcon />
+            </div>
           </div>
 
           <p className="font-cinzel text-[10px] tracking-[0.3em] text-center mb-1"

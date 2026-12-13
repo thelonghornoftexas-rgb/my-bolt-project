@@ -1,5 +1,4 @@
 import { ShieldAlert, AlertOctagon, RotateCcw, Lock, Fingerprint, Mic, Camera, Wifi, Radio, Video, Eye } from 'lucide-react';
-import { FlagPhotoBackdrop, TricolorStripe, EagleSeal } from '@/components/Patriotic';
 
 interface Props {
   failedScan: string;
@@ -47,13 +46,13 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
 
   return (
     <div className="fixed inset-0 flex items-center justify-center" style={{ zIndex: 9999 }}>
-      <FlagPhotoBackdrop stars={40} />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-red-50" />
 
       {/* Red warning overlay */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at 50% 45%, rgba(179,25,66,0.18) 0%, rgba(3,7,18,0.92) 70%)',
+          background: 'radial-gradient(ellipse at 50% 45%, rgba(179,25,66,0.10) 0%, rgba(3,7,18,0.55) 70%)',
         }}
       />
 
@@ -76,7 +75,6 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
           boxShadow: '0 0 0 1px rgba(224,85,85,0.15), 0 32px 80px rgba(0,0,0,0.8), 0 0 60px rgba(224,85,85,0.15)',
         }}
       >
-        <TricolorStripe />
 
         <div className="p-6 sm:p-10 text-center">
           {/* Warning icon */}
@@ -92,11 +90,6 @@ export default function SecurityFailure({ failedScan, reason, onAbort }: Props) 
             >
               <Icon size={40} style={{ color: '#cc3300' }} />
             </div>
-          </div>
-
-          {/* Eagle seal — dimmed */}
-          <div className="flex justify-center mb-4" style={{ opacity: 0.25 }}>
-            <EagleSeal size={40} />
           </div>
 
           <p

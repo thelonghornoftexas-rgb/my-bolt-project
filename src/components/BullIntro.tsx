@@ -5,8 +5,6 @@ interface Props {
   onComplete: () => void;
 }
 
-const bullFace = 'https://cxukwedsntkirckddosw.supabase.co/storage/v1/object/public/bull/bull-face.png';
-
 export default function BullIntro({ onComplete }: Props) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -97,20 +95,18 @@ export default function BullIntro({ onComplete }: Props) {
 
         <div
           ref={(el) => { layerRefs.current[0] = el; }}
-          className="absolute inset-0 overflow-hidden rounded-full"
+          className="absolute inset-0 overflow-hidden rounded-full flex items-center justify-center"
           style={{
-            background: '#ffffff',
+            background: 'linear-gradient(135deg, #0066ff 0%, #3385ff 50%, #66a3ff 100%)',
             border: '3px solid rgba(0,102,255,0.35)',
             boxShadow: '0 24px 60px rgba(15,23,42,0.15), inset 0 0 50px rgba(15,23,42,0.05)',
             transition: 'transform 0.3s ease',
           }}
         >
-          <img
-            src={bullFace}
-            alt="Bull"
-            className="h-full w-full object-cover"
-            style={{ mixBlendMode: 'multiply', objectPosition: 'center center' }}
-          />
+          <svg width="46%" height="46%" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 3v4M16 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
+            <path d="M9 15l2 2 4-4" />
+          </svg>
           <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 42%, transparent 55%, rgba(15,23,42,0.10) 100%)' }} />
         </div>
 

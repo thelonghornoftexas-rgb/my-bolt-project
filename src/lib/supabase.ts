@@ -836,6 +836,7 @@ export async function signUp(
 export async function signIn(
   username: string,
   password: string,
+  remember = true,
 ): Promise<{ user: { id: string } | null; error: string | null }> {
   const fakeEmail = `${username.toLowerCase()}@votenandi.us`;
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -843,6 +844,12 @@ export async function signIn(
     password,
   });
   if (error) return { user: null, error: error.message };
+  if (!remember && data.session) {
+    // Unchecked "remember me": drop persistence so the session lives only in
+    // memory and ends when the tab closes. Supabase keeps its storage key, so
+    // remove it explicitly; the in-memory session keeps the user signed in now.
+    try { localStorage.removeItem('sb-' + new URL(supabaseUrl).hostname.split('.')[0] + '-auth-token'); } catch { /* ignore */ }
+  }
   return { user: data.user ? { id: data.user.id } : null, error: null };
 }
 

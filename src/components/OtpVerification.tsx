@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { RotateCw, ArrowLeft } from 'lucide-react';
-import { FlagPhotoBackdrop, TricolorStripe } from '@/components/Patriotic';
 
 interface Props {
   voterName: string;
@@ -71,10 +70,9 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
 
   return (
     <div className="fixed inset-0 flex items-center justify-center pb-14">
-      <FlagPhotoBackdrop stars={45} />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-blue-50/70" />
 
       <div className="relative z-10 w-full max-w-sm mx-3 sm:mx-4 rounded-2xl overflow-hidden us-panel">
-        <TricolorStripe />
 
         <div className="p-5 sm:p-8">
           {/* Step indicator */}

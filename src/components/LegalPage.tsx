@@ -1,5 +1,5 @@
 interface LegalPageProps {
-  kind: 'privacy' | 'terms';
+  kind: 'privacy' | 'terms' | 'cookies';
   onBack: () => void;
 }
 
@@ -44,6 +44,37 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
         heading: 'Contact',
         body: [
           'Questions about this policy can be sent to your election administrator, who manages this CivicPulse deployment.',
+        ],
+      },
+    ],
+  },
+  cookies: {
+    title: 'Cookie Policy',
+    updated: 'December 13, 2026',
+    sections: [
+      {
+        heading: 'Short version: we use no cookies',
+        body: [
+          'CivicPulse does not use cookies — not for sign-in, not for analytics, not for anything else. There is no cookie banner because there is nothing to consent to.',
+        ],
+      },
+      {
+        heading: 'How sign-in works without cookies',
+        body: [
+          'Most websites remember that you are signed in using a small file called a cookie. CivicPulse instead keeps your sign-in session in your browser\u2019s local storage, which is a private area of your own device that websites you visit cannot read from each other.',
+          'This session data never leaves your device except when talking directly to the election server, and signing out erases it. You can also wipe it any time by clearing your browser\u2019s site data.',
+        ],
+      },
+      {
+        heading: 'What else is stored on your device',
+        body: [
+          'Your interface preferences (larger text, high contrast, reduced motion) and whether you have seen the welcome tour are also kept in local storage. These are convenience settings only — nothing personal, nothing that identifies you to anyone else.',
+        ],
+      },
+      {
+        heading: 'No third-party trackers',
+        body: [
+          'No advertising networks, no analytics profiling, no cross-site tracking of any kind. Our usage statistics are anonymous screen-visit counts with no identifiers, and they live in our own database — not with a tracking company.',
         ],
       },
     ],

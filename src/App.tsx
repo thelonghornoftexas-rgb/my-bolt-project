@@ -69,6 +69,7 @@ type Screen =
   | 'no-elections'
   | 'privacy'
   | 'terms'
+  | 'cookies'
   | 'delete-account'
   | 'security-failure';
 
@@ -888,6 +889,7 @@ export default function App() {
             onOpenDeleteAccount={() => { setPrevScreen('settings'); navigate('delete-account'); }}
             onOpenPrivacy={() => { setPrevScreen('settings'); navigate('privacy'); }}
             onOpenTerms={() => { setPrevScreen('settings'); navigate('terms'); }}
+            onOpenCookies={() => { setPrevScreen('settings'); navigate('cookies'); }}
           />
         </>
       );
@@ -895,6 +897,8 @@ export default function App() {
       return <LegalPage kind="privacy" onBack={() => navigate(prevScreen)} />;
     case 'terms':
       return <LegalPage kind="terms" onBack={() => navigate(prevScreen)} />;
+    case 'cookies':
+      return <LegalPage kind="cookies" onBack={() => navigate(prevScreen)} />;
     case 'delete-account':
       if (!profile) { setScreen('home'); return null; }
       return <DeleteAccount onBack={() => navigate(prevScreen)} onDeleted={handleAccountDeleted} />;

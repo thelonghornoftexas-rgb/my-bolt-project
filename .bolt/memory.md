@@ -6,6 +6,7 @@
 - Audience: election admins and student voters; tiered plans (Free / Pro / Campus). Free ≤300 voters; Pro and Campus add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus adds custom branding only.
 - Election creators pick a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting**. Switchable anytime; applies on voters' next load.
 - Completed hardening plan (19 items): forgot-password via admin-issued one-time reset codes, Delete Account flow, onboarding slides, custom 404, anonymous analytics + error tracking, Privacy/Terms pages, ops doc.
+- Security hardening extends to HTTP security headers/CSP (see Decisions).
 
 ## Brand personality & voice
 
@@ -13,31 +14,30 @@
 
 ## Visual design & UX direction
 
-- App-wide style is light glassmorphic: soft slate backgrounds, white frosted cards/headers/tab bars/input docks, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Reserve red for destructive actions only (Delete Account); avoid dark ceremonial styling (old dark settings screen was redesigned away).
-- Settings screen (redesigned): blue-gradient welcome card with photo + friendly status line ("Ready to vote" / "Ballot cast & sealed"), animated toggles, gentle red only for Delete Account; keeps profile edit, photo upload, notifications, accessibility, session info, legal links.
-- Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain on each refresh and flags tampering.
+- App-wide light glassmorphic style: soft slate backgrounds, white frosted cards/headers/tab bars, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Red reserved for destructive actions only. Avoid dark ceremonial styling.
+- Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain and flags tampering.
 - Live Results shows a public audit badge verifying published tally against its decryption proof in real time (or warning loudly).
-- Social/chat screens: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders.
-- Voter flow branches on security level: Simple = sign in → pick candidate → submit; High Security keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks, anti-capture layers.
-- All screens have loading/empty/error states (spinners, retry buttons, "no conversations yet"); responsive patterns (viewport meta, responsive grids, mobile-friendly modals).
-- Onboarding: four short slides (ballot secrecy, security levels, receipts, Nandi), shown once, skippable. Delete Account requires typing DELETE to confirm.
-- Password Reset Codes card in Team & Access tab: one-time code shown once in green, never retrievable again (stored as irreversible hashes).
+- Social/chat: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders.
+- Voter flow branches on security level: Simple = sign in → pick candidate → submit; High Security keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks.
+- All screens have loading/empty/error states; responsive patterns throughout.
+- Onboarding: four short slides (ballot secrecy, security levels, receipts, Nandi), shown once, skippable. Delete Account requires typing DELETE.
 
 ## Decisions, constraints & rationale
 
-- vite-react stack with JSX, Tailwind, React hooks, Lucide React icons; `@/` alias → `src/`. Global design/global instructions live in `.bolt/prompt`.
-- Candidate Management UI removed; admin flow is tally/decrypt → audit chain log. "Test your election" dry-run removed; practice-ballot code stripped.
-- Architecture: frontend talks directly to Supabase DB; six Supabase edge functions: vote tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS. Supabase RLS on all tables; recursion between `elections`/`election_admins` fixed with security-definer helpers.
-- Receipt verification: new-engine ballots live in their own table (locked for secrecy); tracker code is a short slice of the receipt hash. Minimal public receipt view exposes only tracker code, timestamp, verified flag — never ballot contents. Verified end-to-end with a real cast ballot.
-- Auth: Google SSO gated by election setup toggle; first sign-in auto-creates voter profile. Eligibility modes: domain / roster / open — independent of security level. Ballots anonymous, stored against receipt hash. Accounts don't use real emails; password resets use admin-issued one-time codes (30-min expiry, single-use, hashed server-side).
-- Sign-in rate limiting: 5 failed attempts → 60s lockout with countdown. Validation: usernames 3–24 chars, passwords 8+ with letters and numbers.
+- vite-react stack with JSX, Tailwind, React hooks, Lucide icons; `@/` alias → `src/`. Global instructions live in `.bolt/prompt`.
+- Architecture: frontend talks directly to Supabase DB; six edge functions (vote tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS). Supabase RLS on all tables; recursion fixed with security-definer helpers.
+- Receipt verification: new-engine ballots in a locked table; tracker code is a slice of the receipt hash; public receipt view exposes only tracker code, timestamp, verified flag. Verified end-to-end.
+- Auth: Google SSO gated by election setup toggle; first sign-in auto-creates voter profile. Eligibility modes: domain / roster / open — independent of security level. Ballots anonymous, stored against receipt hash. Password resets use admin-issued one-time codes (30-min expiry, single-use, hashed server-side).
+- Sign-in rate limiting: 5 failed attempts → 60s lockout. Usernames 3–24 chars; passwords 8+ with letters and numbers.
 - Delete Account removes profile, messages, connections; cast ballots remain anonymous and counted.
-- Analytics/error tracking: admin-read-only, anonymous (screens visited, never identities).
-- Crypto engine (ElGamal, integrated and verified end-to-end): on-device encryption with 0-or-1 validity proof (anti-stuffing); every sealed ballot stamped into a tamper-evident hash chain; election private key split **3-of-5** across trustees, key destroyed after ceremony (ceremony not yet run for active test election). Per-election activation: ElGamal when ceremonies complete, otherwise legacy Paillier.
-- Live-test election: real vote cast with new engine (recorded and verified in ledger); poll through Dec 31, single-choice, open eligibility, clean build.
-- `docs/API.md` documents all six edge functions; `docs/OPERATIONS.md` covers backups, API-key policy (only public key ships to browsers), rate limits, reading analytics/error reports.
-- **Admin gate fix (completed & deployed):** the three previously ungated admin actions (roster upload, roster wipe, reminders) now verify caller is a signed-in election admin server-side. Public browser API key is by design; real protection comes from DB rules + these server-side checks.
-- Section components should receive saved flags via props rather than reaching into parent state (fix applied in settings rewrite).
+- Analytics/error tracking: admin-read-only, anonymous.
+- Crypto engine (ElGamal, verified end-to-end): on-device encryption with 0-or-1 validity proof; ballots stamped into a tamper-evident hash chain; election private key split **3-of-5** across trustees, destroyed after ceremony (ceremony not yet run). Per-election activation: ElGamal when ceremonies complete, else legacy Paillier.
+- Live-test election: real vote cast and verified in ledger; poll through Dec 31, single-choice, open eligibility, clean build.
+- `docs/API.md` documents all six edge functions; `docs/OPERATIONS.md` covers backups, API-key policy (only public key ships to browsers), rate limits, analytics reading.
+- Admin gate fix (deployed): roster upload, roster wipe, reminders now verify caller is a signed-in election admin server-side. Public browser API key is by design; real protection via DB rules + server-side checks.
+- **HTTP security hardening (done):** Mozilla Observatory scan drove fixes — CSP tightened to remove `unsafe-inline`/`data:` from script-src (confirmed app has no inline scripts or runtime style injection; app loads from one external bundle); `X-Content-Type-Options: nosniff` plus frame-blocking and referrer headers added via a `_headers` file (Netlify-style format, `/*` rule). Note: header delivery depends on hosting — Bolt hosting doesn't document custom headers; publishing to Netlify (one-click in Bolt) makes them take effect. CSP fix lives in the page and works everywhere.
+- Security posture notes: app sets no cookies (by design, good); all scripts from own origin so SRI is optional/bonus. Existing protections kept intact while tightening CSP: Supabase, camera access, encrypted ballots.
+- Section components should receive saved flags via props rather than reaching into parent state.
 
 ## Open questions & assumptions
 
@@ -48,4 +48,5 @@
 - Open: whether eligibility checks are fully wired end-to-end for SSO users.
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
 - Open: whether Simple mode should also relax admin-side monitoring/audit logging.
+- Open: confirm target hosting (Netlify?) so the new security headers actually ship; rescan after publish to verify Observatory score.
 - Assumption: Candidate Management not needed again; rationale unclear.

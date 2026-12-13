@@ -135,13 +135,15 @@ export default function OtpVerification({ voterName, voterId, onNext, onBack }: 
           </div>
 
           {/* OTP digits */}
-          <div className="flex gap-1.5 sm:gap-2 justify-between mb-5" onPaste={handlePaste}>
+          <div className="flex gap-1.5 sm:gap-2 justify-between mb-5" onPaste={handlePaste} role="group" aria-label="6-digit access code">
             {digits.map((d, i) => (
               <input
                 key={i}
                 ref={el => { inputsRef.current[i] = el; }}
                 type="text"
                 inputMode="numeric"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                aria-label={`Digit ${i + 1} of 6`}
                 maxLength={1}
                 value={d}
                 onChange={e => handleChange(i, e.target.value)}

@@ -10,9 +10,10 @@ interface Props {
   onClose: () => void;
   onAuthSuccess: () => void;
   onForgotPassword?: () => void;
+  onOpenLegal?: (kind: 'privacy' | 'terms') => void;
 }
 
-export default function CreateAccountModal({ open, onClose, onAuthSuccess, onForgotPassword }: Props) {
+export default function CreateAccountModal({ open, onClose, onAuthSuccess, onForgotPassword, onOpenLegal }: Props) {
   const [mode, setMode] = useState<'create' | 'login'>('create');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +23,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [success, setSuccess] = useState(false);
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
   const [ageBand, setAgeBand] = useState<'under-13' | '13-17' | '18+' | null>(null);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [ssoEnabled, setSsoEnabled] = useState(false);
   const [ssoLoading, setSsoLoading] = useState(false);
   const failedAttempts = useRef(0);
@@ -78,6 +80,10 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
       if (nickErr) { setError(nickErr); return; }
       if (!ageBand) {
         setError('Please select your age range.');
+        return;
+      }
+      if (!agreedToTerms) {
+        setError('Please agree to the Terms of Service and Privacy Policy to continue.');
         return;
       }
     }
@@ -228,11 +234,13 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
 
               {/* Username */}
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="ca-username" className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
                   <User size={12} /> Username
                 </label>
                 <input
+                  id="ca-username"
                   type="text"
+                  autoComplete="username"
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                   placeholder="3–24 characters: a-z, 0-9, underscore"
@@ -242,11 +250,13 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
 
               {/* Password */}
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="ca-password" className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
                   <Lock size={12} /> Password
                 </label>
                 <input
+                  id="ca-password"
                   type="password"
+                  autoComplete={mode === 'create' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="8+ characters, letters and numbers"
@@ -258,11 +268,13 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
               {/* Nickname (create mode only) */}
               {mode === 'create' && (
                 <div style={{ animation: 'fade-in-up 0.25s ease' }}>
-                  <label className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
+                  <label htmlFor="ca-nickname" className="text-xs font-semibold text-slate-600 block mb-1.5 flex items-center gap-1.5">
                     <Smile size={12} /> Nickname
                   </label>
                   <input
+                    id="ca-nickname"
                     type="text"
+                    autoComplete="nickname"
                     value={nickname}
                     onChange={e => setNickname(e.target.value)}
                     placeholder="How others will see you"
@@ -303,6 +315,27 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
                     school/parental consent.
                   </p>
                 </div>
+              )}
+
+              {mode === 'create' && (
+                <label htmlFor="ca-terms" className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    id="ca-terms"
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={e => setAgreedToTerms(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0 accent-primary-600"
+                  />
+                  <span className="text-[11px] text-slate-500 leading-relaxed">
+                    I agree to the{' '}
+                    <button type="button" onClick={() => onOpenLegal?.('terms')} className="font-semibold text-accent-600 underline underline-offset-2 hover:text-accent-700">
+                      Terms of Service
+                    </button>{' '}and{' '}
+                    <button type="button" onClick={() => onOpenLegal?.('privacy')} className="font-semibold text-accent-600 underline underline-offset-2 hover:text-accent-700">
+                      Privacy Policy
+                    </button>, including anonymous ballot storage as described there.
+                  </span>
+                </label>
               )}
 
               {mode === 'login' && (

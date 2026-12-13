@@ -18,7 +18,7 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
       {
         heading: 'Ballot secrecy',
         body: [
-          'Your vote is encrypted on your own device before it is sent anywhere. Ballots are stored anonymously: no record connects your account to your vote. Each ballot is sealed with 2048-bit homomorphic encryption and counted without ever being decrypted individually.',
+          'Your vote is encrypted on your own device before it is sent anywhere. Ballots are stored anonymously: no record connects your account to your vote. Each ballot is sealed with end-to-end public-key encryption and counted without ever being decrypted individually — in elections where the stronger homomorphic engine is active, ballots are even tallied in their encrypted state.',
           'A tamper-evident receipt code lets you confirm your ballot was recorded — without revealing what it says.',
         ],
       },

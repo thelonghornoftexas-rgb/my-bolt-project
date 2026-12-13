@@ -117,8 +117,11 @@ export default function VoteReceipt({ onBack }: Props) {
 
         {/* Search */}
         <div className="flex gap-2 mb-6">
+          <label htmlFor="vr-code" className="sr-only">Tracker code</label>
           <input
+            id="vr-code"
             type="text"
+            autoComplete="off"
             value={code}
             onChange={e => setCode(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && state !== 'checking') verifyCode(code); }}

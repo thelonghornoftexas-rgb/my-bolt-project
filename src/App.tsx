@@ -699,6 +699,7 @@ export default function App() {
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
             onForgotPassword={() => setResetModalOpen(true)}
+            onOpenLegal={kind => { setPrevScreen('home'); navigate(kind); }}
           />
           <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
@@ -731,6 +732,7 @@ export default function App() {
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
             onForgotPassword={() => setResetModalOpen(true)}
+            onOpenLegal={kind => { setPrevScreen('home'); navigate(kind); }}
           />
           <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
@@ -854,6 +856,7 @@ export default function App() {
             onClose={() => setAccountModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
             onForgotPassword={() => setResetModalOpen(true)}
+            onOpenLegal={kind => { setPrevScreen('home'); navigate(kind); }}
           />
           <ResetPasswordModal open={resetModalOpen} onClose={() => setResetModalOpen(false)} />
         </>
@@ -892,6 +895,8 @@ export default function App() {
             onOpenPrivacy={() => { setPrevScreen('settings'); navigate('privacy'); }}
             onOpenTerms={() => { setPrevScreen('settings'); navigate('terms'); }}
             onOpenCookies={() => { setPrevScreen('settings'); navigate('cookies'); }}
+            onOpenRefund={() => { setPrevScreen('settings'); navigate('refund'); }}
+            onOpenAbout={() => { setPrevScreen('settings'); navigate('about'); }}
           />
         </>
       );

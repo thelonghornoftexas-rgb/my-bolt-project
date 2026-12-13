@@ -63,11 +63,13 @@ export default function DeleteAccount({ onBack, onDeleted }: Props) {
               </p>
             </div>
 
-            <label className="text-xs font-semibold text-slate-600 block mb-1.5">
+            <label htmlFor="da-confirm" className="text-xs font-semibold text-slate-600 block mb-1.5">
               Type <span className="font-mono font-bold text-error-600">DELETE</span> to confirm
             </label>
             <input
+              id="da-confirm"
               type="text"
+              autoComplete="off"
               value={confirmText}
               onChange={e => setConfirmText(e.target.value)}
               placeholder="DELETE"

@@ -86,9 +86,11 @@ export default function ResetPasswordModal({ open, onClose }: Props) {
           {step === 'identify' && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5">Username</label>
+                <label htmlFor="rp-username" className="text-xs font-semibold text-slate-600 block mb-1.5">Username</label>
                 <input
+                  id="rp-username"
                   type="text"
+                  autoComplete="username"
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                   placeholder="your-username"
@@ -96,8 +98,9 @@ export default function ResetPasswordModal({ open, onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5">Reset code</label>
+                <label htmlFor="rp-code" className="text-xs font-semibold text-slate-600 block mb-1.5">Reset code</label>
                 <input
+                  id="rp-code"
                   type="text"
                   value={code}
                   onChange={e => setCode(e.target.value)}
@@ -106,9 +109,11 @@ export default function ResetPasswordModal({ open, onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1.5">New password</label>
+                <label htmlFor="rp-new-password" className="text-xs font-semibold text-slate-600 block mb-1.5">New password</label>
                 <input
+                  id="rp-new-password"
                   type="password"
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={e => setNewPassword(e.target.value)}
                   placeholder="8+ characters, letters and numbers"

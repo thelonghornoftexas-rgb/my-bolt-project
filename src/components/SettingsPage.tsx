@@ -3,7 +3,7 @@ import {
   ArrowLeft, ShieldCheck, Fingerprint, Bell, Eye, Globe, Lock,
   LogOut, ChevronRight, Volume2, Smartphone, KeyRound,
   Loader2, FileText, EyeOff, Camera, Edit2, Save, X, Check, Trash2,
-  Sparkles, BadgeCheck, Cookie,
+  Sparkles, BadgeCheck, Cookie, Receipt, Info,
 } from 'lucide-react';
 import { supabase, uploadAvatar, updateProfile, type Profile } from '@/lib/supabase';
 

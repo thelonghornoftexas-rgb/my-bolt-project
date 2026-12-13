@@ -248,7 +248,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-success-600 font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" /> Encrypted
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" /> Private
             </div>
             <button onClick={onLogout} className="text-sm font-medium text-slate-500 hover:text-error-600 transition-colors">
               Sign out
@@ -285,7 +285,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
               <p className="text-sm text-slate-500 max-w-md mx-auto">
                 {isRanked
                   ? 'Order candidates by preference: 1st choice at the top. You can rank as many or as few as you like.'
-                  : 'Choose one candidate below. Your selection is encrypted the moment it is made.'}
+                  : 'Choose one candidate below. Your choice stays private the moment you make it.'}
               </p>
             </div>
 
@@ -355,8 +355,8 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 <div className="text-sm text-primary-800">
                   <p className="font-semibold mb-1">Your ballot will be:</p>
                   <ul className="space-y-1 text-xs text-primary-700">
-                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Encrypted on your device with 2048-bit homomorphic encryption</li>
-                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Verified with a zero-knowledge proof</li>
+                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Locked in privately on your device</li>
+                    <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Checked for validity automatically</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Recorded in the tamper-evident audit chain</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-success-600" /> Never linkable to your identity</li>
                   </ul>
@@ -378,7 +378,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
         {/* ── Footer note ──────────────────────────────── */}
         {step !== 'submitting' && (
           <p className="text-center text-xs text-slate-400 mt-6 max-w-md mx-auto">
-            Once sealed, your ballot is cryptographically signed and cannot be modified. No one — not even system administrators — can link your identity to your vote.
+            Once submitted, your ballot is locked in and cannot be modified. No one — not even system administrators — can link your identity to your vote.
           </p>
         )}
       </main>
@@ -391,7 +391,7 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
             <div className="flex items-center justify-center gap-3 mb-6">
               {[
                 { icon: <KeyRound size={20} />, label: 'Key', threshold: 5 },
-                { icon: <Lock size={20} />, label: 'Encrypt', threshold: 15 },
+                { icon: <Lock size={20} />, label: 'Private', threshold: 15 },
                 { icon: <ShieldCheck size={20} />, label: 'Proof', threshold: 40 },
                 { icon: <FileCheck2 size={20} />, label: 'Seal', threshold: 85 },
               ].map((s, i) => (
@@ -416,10 +416,10 @@ export default function VotingBallot({ candidates, onSubmit, onLogout, voterInfo
                 style={{ width: `${cryptoProgress}%`, background: 'linear-gradient(90deg, #0066ff, #3385ff)' }} />
             </div>
             <p className="text-center text-xs text-slate-400 mt-2 font-mono">
-              {cryptoProgress}% · 2048-bit Homomorphic Encryption with Zero-Knowledge Proof
+              {cryptoProgress}% · Securing your ballot
             </p>
             <p className="text-center text-xs text-slate-400 mt-4 leading-relaxed">
-              Your vote is being encrypted on your device. Neither the server nor anyone else can see your choice.
+              Your vote is being locked in on your device. Neither the server nor anyone else can see your choice.
             </p>
           </div>
         </div>

@@ -56,9 +56,7 @@ export default function ComplianceNotice({ compact = false }: { compact?: boolea
         <div>
           <p className="text-sm font-semibold text-slate-800">Verifiable &amp; anonymous</p>
           <p className="text-xs text-slate-500 leading-relaxed mt-1">
-            Ballots are encrypted on your device and can only be counted as a
-            combined total — never opened individually. You receive a receipt
-            to confirm your ballot was included.
+            Ballots are locked in privately on your device and only ever counted as a combined total — never opened individually. You receive a receipt to confirm your ballot was included.
           </p>
         </div>
       </div>

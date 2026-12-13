@@ -9,7 +9,7 @@ interface Props {
 }
 
 const BADGES = [
-  { icon: <KeyRound size={14} />, label: 'Zero-Knowledge Proof' },
+  { icon: <KeyRound size={14} />, label: 'Validity Checked' },
   { icon: <Fingerprint size={14} />, label: 'Biometrics Verified' },
   { icon: <ShieldCheck size={14} />, label: 'Fraud Monitored' },
   { icon: <Lock size={14} />, label: 'One Vote Per Voter' },
@@ -64,7 +64,7 @@ export default function VoteSealed({ candidateName, receiptCode, onProceed, onBa
 
           <p className="text-sm text-slate-500 mb-6"
             style={{ opacity: phase === 'sealed' ? 1 : 0, transition: 'opacity 0.4s 0.2s' }}>
-            Cryptographically sealed. Anonymous. Irreversible.
+            Privately sealed. Anonymous. Irreversible.
           </p>
         </div>
 

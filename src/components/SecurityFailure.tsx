@@ -13,7 +13,7 @@ const FAILURE_REASONS: Record<string, string> = {
   camera: 'An external camera was detected in your vicinity. Visual surveillance of the ballot is prohibited.',
   audio: 'Speech or significant sound was detected during voting. You must vote alone in silence.',
   identity: 'Ballot security check failed. The submission could not be verified as authentic and was rejected.',
-  network: 'Encrypted session was compromised. Network security could not be guaranteed.',
+  network: 'A secure connection could not be confirmed. Please try again on a trusted network.',
   proximity: 'An electronic device was detected within 5 meters. Remove all phones, tablets, and devices from the area.',
   gaze: 'You looked away from the screen too many times. Keep your eyes on the ballot while voting.',
 };

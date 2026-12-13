@@ -2,8 +2,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   ArrowLeft, UserPlus, Check, Clock, X,
   Search, Loader2, Vote as VoteIcon, MessageCircle, Bell, UserCircle, Settings as SettingsIcon,
-  Lock, Building2, ChevronRight, ShieldCheck, Fingerprint,
-  Filter, ArrowUpDown, AlertCircle, Sparkles,
+  ChevronRight, AlertCircle, Sparkles,
 } from 'lucide-react';
 import {
   supabase,
@@ -36,20 +35,8 @@ const MONO = "'JetBrains Mono', monospace";
 const SERIF = "'Playfair Display', serif";
 const RED = '#b31942';
 const GREEN = '#10b981';
-const CYAN = '#0ea5e9';
-const AMBER = '#f59e0b';
-
-const CLEARANCE_LEVELS = ['Public Trust', 'Confidential', 'Secret', 'Top Secret'];
-
-const CLEARANCE_ORDER: Record<string, number> = {  'Top Secret': 4, 'Secret': 3, 'Confidential': 2, 'Public Trust': 1,
-};
-
-const CLEARANCE_COLORS: Record<string, string> = {
-  'Public Trust': GREEN, 'Confidential': CYAN, 'Secret': ACCENT, 'Top Secret': AMBER,
-};
 
 type Tab = 'directory' | 'requests' | 'comms';
-type SortKey = 'name' | 'clearance' | 'agency' | 'date';
 
 interface Toast {
   id: number;
@@ -75,12 +62,6 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
   const [actionError, setActionError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-
-  const [filterClearance, setFilterClearance] = useState<string>('');
-  const [filterAgency, setFilterAgency] = useState<string>('');
-  const [filterEncryption, setFilterEncryption] = useState<string>('');
-  const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [showFilters, setShowFilters] = useState(false);
 
   const prevPendingIds = useRef<Set<string>>(new Set());
   const prevAcceptedIds = useRef<Set<string>>(new Set());
@@ -213,7 +194,6 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
   }
 
   const otherProfiles = profiles.filter(p => p.id !== currentUserId);
-  const agencies = Array.from(new Set(otherProfiles.map(p => p.agency_id).filter(Boolean))) as string[];
 
   const filtered = otherProfiles.filter(p => {
     if (search) {
@@ -221,24 +201,8 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
       if (!p.nickname.toLowerCase().includes(q) && !p.username.toLowerCase().includes(q) &&
           !(p.full_legal_name ?? '').toLowerCase().includes(q)) return false;
     }
-    if (filterClearance && p.clearance_level !== filterClearance) return false;
-    if (filterAgency && p.agency_id !== filterAgency) return false;
-    if (filterEncryption === 'verified' && !p.key_fingerprint) return false;
-    if (filterEncryption === 'unverified' && p.key_fingerprint) return false;
     return true;
-  }).sort((a, b) => {
-    switch (sortKey) {
-      case 'name': return (a.full_legal_name || a.nickname).localeCompare(b.full_legal_name || b.nickname);
-      case 'agency': return (a.agency_id ?? 'zzz').localeCompare(b.agency_id ?? 'zzz');
-      case 'date': return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      case 'clearance': {
-        const ac = CLEARANCE_ORDER[a.clearance_level ?? ''] ?? 0;
-        const bc = CLEARANCE_ORDER[b.clearance_level ?? ''] ?? 0;
-        return bc - ac;
-      }
-      default: return 0;
-    }
-  });
+  }).sort((a, b) => (a.full_legal_name || a.nickname).localeCompare(b.full_legal_name || b.nickname));
 
   const pendingReceived = connections.filter(c => c.status === 'pending' && c.receiver_id === currentUserId);
   const acceptedConns = connections.filter(c => c.status === 'accepted');
@@ -246,8 +210,6 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
     const otherId = c.requester_id === currentUserId ? c.receiver_id : c.requester_id;
     return profiles.find(p => p.id === otherId);
   }).filter(Boolean) as Profile[];
-
-  const activeFilterCount = (filterClearance ? 1 : 0) + (filterAgency ? 1 : 0) + (filterEncryption ? 1 : 0);
 
   return (
     <div className="fixed inset-0 overflow-y-auto cd-scroll relative bg-gradient-to-b from-slate-50 via-white to-blue-50/60">
@@ -372,18 +334,6 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
               actionLoading={actionLoading}
               onOpenProfile={onOpenProfile}
               onOpenChat={onOpenChat}
-              showFilters={showFilters}
-              setShowFilters={setShowFilters}
-              filterClearance={filterClearance}
-              setFilterClearance={setFilterClearance}
-              filterAgency={filterAgency}
-              setFilterAgency={setFilterAgency}
-              filterEncryption={filterEncryption}
-              setFilterEncryption={setFilterEncryption}
-              sortKey={sortKey}
-              setSortKey={setSortKey}
-              agencies={agencies}
-              activeFilterCount={activeFilterCount}
             />
           ) : tab === 'requests' ? (
             <RequestsTab
@@ -465,12 +415,6 @@ function CDTab({ active, onClick, label, badge, alert }: {
 /* ── Directory Tab ────────────────────────────────────── */
 function DirectoryTab({
   profiles, allCount, search, setSearch, connStatus, onConnect, actionLoading, onOpenProfile, onOpenChat,
-  showFilters, setShowFilters,
-  filterClearance, setFilterClearance,
-  filterAgency, setFilterAgency,
-  filterEncryption, setFilterEncryption,
-  sortKey, setSortKey,
-  agencies, activeFilterCount,
 }: {
   profiles: Profile[]; allCount: number;
   search: string; setSearch: (s: string) => void;
@@ -479,114 +423,25 @@ function DirectoryTab({
   actionLoading: string | null;
   onOpenProfile: (p: Profile) => void;
   onOpenChat: (p: Profile) => void;
-  showFilters: boolean; setShowFilters: (v: boolean) => void;
-  filterClearance: string; setFilterClearance: (v: string) => void;
-  filterAgency: string; setFilterAgency: (v: string) => void;
-  filterEncryption: string; setFilterEncryption: (v: string) => void;
-  sortKey: SortKey; setSortKey: (v: SortKey) => void;
-  agencies: string[]; activeFilterCount: number;
 }) {
   return (
     <>
-      {/* Search + filter toggle */}
+      {/* Search */}
       <div className="flex gap-2 mb-4">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: TEXT_MUTED }} />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search people…"
+            aria-label="Search people"
             className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-shadow focus:shadow-md"
             style={{ background: PANEL, border: `1px solid ${BORDER}`, color: TEXT }} />
         </div>
-        <button onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-bold transition-all"
-          style={{
-            background: showFilters || activeFilterCount > 0 ? ACCENT_SOFT : PANEL,
-            border: `1px solid ${showFilters || activeFilterCount > 0 ? BORDER_ACCENT : BORDER}`,
-            color: showFilters || activeFilterCount > 0 ? ACCENT_DARK : TEXT_DIM,
-          }}>
-          <Filter size={14} />
-          {activeFilterCount > 0 && (
-            <span className="min-w-[16px] h-[16px] px-1 text-[9px] font-bold flex items-center justify-center rounded-full"
-              style={{ background: ACCENT, color: '#fff', fontFamily: MONO }}>
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
       </div>
-
-      {/* Filter panel */}
-      {showFilters && (
-        <div className="p-4 mb-4 rounded-2xl transition-all" style={{ background: PANEL, border: `1px solid ${BORDER}`, boxShadow: '0 4px 16px rgba(0,0,0,0.06)' }}>
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: ACCENT, fontFamily: MONO }}>
-              FILTER & SORT
-            </span>
-            {activeFilterCount > 0 && (
-              <button onClick={() => { setFilterClearance(''); setFilterAgency(''); setFilterEncryption(''); }}
-                className="text-[10px] font-medium underline" style={{ color: TEXT_DIM }}>
-                Clear all
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: TEXT_DIM, fontFamily: MONO }}>
-                <Lock size={11} /> Clearance
-              </label>
-              <select value={filterClearance} onChange={e => setFilterClearance(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: PANEL_SOFT, border: '1px solid rgba(15,23,42,0.10)', color: TEXT }}>
-                <option value="">All levels</option>
-                {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: TEXT_DIM, fontFamily: MONO }}>
-                <Building2 size={11} /> Agency
-              </label>
-              <select value={filterAgency} onChange={e => setFilterAgency(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: PANEL_SOFT, border: '1px solid rgba(15,23,42,0.10)', color: TEXT }}>
-                <option value="">All agencies</option>
-                {agencies.map(a => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: TEXT_DIM, fontFamily: MONO }}>
-                <Fingerprint size={11} /> Encryption
-              </label>
-              <select value={filterEncryption} onChange={e => setFilterEncryption(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: PANEL_SOFT, border: '1px solid rgba(15,23,42,0.10)', color: TEXT }}>
-                <option value="">All statuses</option>
-                <option value="verified">Verified (key on file)</option>
-                <option value="unverified">Unverified (no key)</option>
-              </select>
-            </div>
-            <div>
-              <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: TEXT_DIM, fontFamily: MONO }}>
-                <ArrowUpDown size={11} /> Sort
-              </label>
-              <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)}
-                className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                style={{ background: PANEL_SOFT, border: '1px solid rgba(15,23,42,0.10)', color: TEXT }}>
-                <option value="name">Name (A–Z)</option>
-                <option value="clearance">Clearance (highest first)</option>
-                <option value="agency">Agency / Department</option>
-                <option value="date">Date Created (newest)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Result count + status */}
       <div className="flex items-center justify-between mb-3">
         <p className="text-[11px]" style={{ color: TEXT_DIM }}>
           <span style={{ color: ACCENT_DARK, fontWeight: 700 }}>{profiles.length}</span> / {allCount} people
         </p>
-        <span className="flex items-center gap-1.5 text-[10px] font-medium" style={{ color: GREEN, fontFamily: MONO }}>
-          <span className="w-1.5 h-1.5 rounded-full" style={{ background: GREEN, animation: 'cc-pulse-dot 2s infinite' }} /> ONLINE
-        </span>
       </div>
 
       {/* Directory cards */}
@@ -597,7 +452,7 @@ function DirectoryTab({
             <Search size={24} style={{ color: TEXT_DIM }} />
           </div>
           <p className="text-xs" style={{ color: TEXT_DIM }}>
-            {search || activeFilterCount > 0 ? 'No matches found' : 'No people here yet'}
+            {search ? 'No matches found' : 'No people here yet'}
           </p>
         </div>
       ) : (
@@ -611,14 +466,12 @@ function DirectoryTab({
     </>
   );
 }
-
 /* ── Directory Card ── glassmorphic with hover lift ───── */
 function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onOpenChat, index }: {
   profile: Profile; status: string; onConnect: () => void; loading: boolean;
   onOpenProfile: () => void; onOpenChat: () => void; index: number;
 }) {
   const displayName = profile.full_legal_name || profile.nickname;
-  const clearanceColor = profile.clearance_level ? CLEARANCE_COLORS[profile.clearance_level] ?? CYAN : TEXT_DIM;
 
   return (
     <div
@@ -631,8 +484,8 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
       }}
     >
       <div className="flex items-stretch">
-        {/* Left status bar */}
-        <div style={{ width: 4, background: clearanceColor, flexShrink: 0 }} />
+        {/* Left accent bar */}
+        <div style={{ width: 4, background: ACCENT, flexShrink: 0 }} />
 
         <div className="flex-1 p-3.5 flex items-center gap-3">
           {/* Avatar */}
@@ -641,13 +494,13 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
               <img src={profile.avatar_url} alt={displayName}
                 loading="lazy" decoding="async"
                 className="rounded-full object-cover"
-                style={{ width: 46, height: 46, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
+                style={{ width: 46, height: 46, border: '2px solid rgba(0,102,255,0.35)', padding: 2 }} />
             ) : (
               <div className="rounded-full flex items-center justify-center font-bold text-sm"
                 style={{
                   width: 46, height: 46,
                   background: 'linear-gradient(135deg, #102a43, #0066ff)',
-                  border: `2px solid ${clearanceColor}80`,
+                  border: '2px solid rgba(0,102,255,0.35)',
                   color: '#ffffff',
                   fontFamily: MONO,
                 }}>
@@ -663,32 +516,9 @@ function DirectoryCard({ profile, status, onConnect, loading, onOpenProfile, onO
 
             {/* Tags row */}
             <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-              {profile.clearance_level && (
-                <span className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
-                  style={{ background: `${clearanceColor}12`, border: `1px solid ${clearanceColor}30`, color: clearanceColor, fontFamily: MONO }}>
-                  <Lock size={8} /> {profile.clearance_level}
-                </span>
-              )}
-              {profile.agency_id && (
-                <span className="flex items-center gap-1 text-[8px] font-medium px-2 py-0.5 rounded-full truncate max-w-[120px]"
-                  style={{ background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.08)', color: TEXT_DIM, fontFamily: MONO }}>
-                  <Building2 size={8} /> {profile.agency_id}
-                </span>
-              )}
-              {profile.key_fingerprint ? (
-                <span className="flex items-center gap-1 text-[8px] font-bold uppercase px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: GREEN, fontFamily: MONO }}>
-                  <Fingerprint size={8} /> E2EE
-                </span>
-              ) : (
-                <span className="flex items-center gap-1 text-[8px] font-medium uppercase px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', color: AMBER, fontFamily: MONO }}>
-                  <AlertCircle size={8} /> NO-KEY
-                </span>
-              )}
               {profile.has_voted && (
                 <span className="flex items-center gap-1 text-[8px] font-medium px-2 py-0.5 rounded-full"
-                  style={{ background: 'rgba(179,25,66,0.08)', border: '1px solid rgba(179,25,66,0.2)', color: RED, fontFamily: MONO }}>
+                  style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: GREEN, fontFamily: MONO }}>
                   <VoteIcon size={8} /> VOTED
                 </span>
               )}
@@ -767,7 +597,6 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
           const requester = profiles.find(p => p.id === req.requester_id);
           if (!requester) return null;
           const displayName = requester.full_legal_name || requester.nickname;
-          const clearanceColor = requester.clearance_level ? CLEARANCE_COLORS[requester.clearance_level] ?? CYAN : TEXT_DIM;
           return (
             <div key={req.id} className="overflow-hidden rounded-2xl transition-all hover:shadow-lg"
               style={{ background: PANEL, border: '1px solid rgba(0,102,255,0.15)', boxShadow: '0 2px 8px rgba(15,23,42,0.04)', animation: `cc-fade-in 0.3s ease ${Math.min(i * 0.04, 0.3)}s both` }}>
@@ -776,9 +605,9 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
                 <div className="flex-1 p-3.5 flex items-center gap-3">
                   <button onClick={() => onOpenProfile(requester)} className="flex-shrink-0 transition-transform hover:scale-105">
                     {requester.avatar_url ? (
-                      <img src={requester.avatar_url} alt={displayName} loading="lazy" decoding="async" className="rounded-full object-cover" style={{ width: 44, height: 44, border: `2px solid ${clearanceColor}80`, padding: 2 }} />
+                      <img src={requester.avatar_url} alt={displayName} loading="lazy" decoding="async" className="rounded-full object-cover" style={{ width: 44, height: 44, border: '2px solid rgba(0,102,255,0.35)', padding: 2 }} />
                     ) : (
-                      <div className="rounded-full flex items-center justify-center font-bold text-sm" style={{ width: 44, height: 44, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}80`, color: '#ffffff', fontFamily: MONO }}>
+                      <div className="rounded-full flex items-center justify-center font-bold text-sm" style={{ width: 44, height: 44, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.35)', color: '#ffffff', fontFamily: MONO }}>
                         {displayName.slice(0, 2).toUpperCase()}
                       </div>
                     )}
@@ -786,12 +615,6 @@ function RequestsTab({ requests, profiles, onRespond, actionLoading, onOpenProfi
                   <button onClick={() => onOpenProfile(requester)} className="flex-1 min-w-0 text-left">
                     <p className="font-semibold text-sm truncate" style={{ color: TEXT }}>{displayName}</p>
                     <p className="text-[11px] truncate" style={{ color: TEXT_DIM }}>@{requester.username}</p>
-                    {requester.clearance_level && (
-                      <span className="inline-flex items-center gap-1 text-[8px] font-bold uppercase mt-1.5 px-2 py-0.5 rounded-full"
-                        style={{ background: `${clearanceColor}12`, border: `1px solid ${clearanceColor}30`, color: clearanceColor, fontFamily: MONO }}>
-                        <Lock size={8} /> {requester.clearance_level}
-                      </span>
-                    )}
                   </button>
                   <div className="flex gap-1.5 flex-shrink-0">
                     <button onClick={() => onRespond(req.id, 'accepted')} disabled={actionLoading === req.id}
@@ -842,7 +665,7 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
   return (
     <div className="relative overflow-hidden rounded-2xl" style={{ background: PANEL, border: `1px solid ${BORDER}`, boxShadow: '0 8px 32px rgba(15,23,42,0.08)' }}>
       {/* Top accent */}
-      <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #b31942 0 33%, #102a43 33% 66%, #0066ff 66%)' }} />
+      <div className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #0066ff, #3385ff)' }} />
       <div className="px-4 sm:px-6 pt-6 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -870,25 +693,16 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
       <div className="border-t" style={{ borderColor: BORDER }}>
         {visibleConnections.map((p, i) => {
           const displayName = p.full_legal_name || p.nickname;
-          const clearanceColor = p.clearance_level ? CLEARANCE_COLORS[p.clearance_level] ?? CYAN : TEXT_DIM;
           return (
             <button key={p.id} onClick={() => onOpenChat(p)} className="group flex w-full items-center gap-3 px-4 sm:px-6 py-4 text-left transition-colors hover:bg-slate-50"
               style={{ borderBottom: `1px solid ${BORDER}`, animation: `cc-fade-in 0.3s ease ${Math.min(i * 0.04, 0.3)}s both` }}>
               <div className="relative flex-shrink-0">
-                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" style={{ border: `2px solid ${clearanceColor}90`, padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}90`, color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
+                {p.avatar_url ? <img src={p.avatar_url} alt={displayName} loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover" style={{ border: '2px solid rgba(0,102,255,0.35)', padding: 2 }} /> : <div className="flex h-14 w-14 items-center justify-center rounded-full text-sm font-bold" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.35)', color: '#ffffff', fontFamily: MONO }}>{displayName.slice(0, 2).toUpperCase()}</div>}
                 <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full" style={{ background: GREEN, border: '3px solid #ffffff' }} />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold" style={{ color: TEXT }}>{displayName}</p>
-                  {p.key_fingerprint && <ShieldCheck size={13} style={{ color: CYAN, flexShrink: 0 }} />}
-                </div>
+                <p className="truncate text-sm font-semibold" style={{ color: TEXT }}>{displayName}</p>
                 <p className="mt-1 truncate text-xs text-slate-400">{p.official_title || `@${p.username}`}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: clearanceColor }}>{p.clearance_level || 'Voter'}</span>
-                  <span className="h-1 w-1 rounded-full" style={{ background: BORDER }} />
-                  <span className="text-[9px] text-slate-400"><ShieldCheck size={10} className="inline mr-1" />Verified</span>
-                </div>
               </div>
               <ChevronRight size={17} className="flex-shrink-0 transition-transform group-hover:translate-x-1" style={{ color: TEXT_MUTED }} />
             </button>

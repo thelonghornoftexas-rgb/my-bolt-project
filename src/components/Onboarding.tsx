@@ -15,8 +15,8 @@ const SLIDES: {
   {
     icon: Vote,
     title: 'Your vote, sealed on your device',
-    body: 'Every ballot is encrypted before it leaves your screen and counted without ever being opened individually. Nobody — not even election admins — can see how you voted.',
-    points: ['Encrypted on your device', 'Anonymous by design'],
+    body: 'Your ballot is locked in before it leaves your screen and only ever counted as one big total — never opened individually. Nobody — not even election admins — can see how you voted.',
+    points: ['Private on your device', 'Anonymous by design'],
   },
   {
     icon: ShieldCheck,

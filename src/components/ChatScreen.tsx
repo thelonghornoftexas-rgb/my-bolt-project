@@ -40,13 +40,6 @@ const MONO = "'JetBrains Mono', monospace";
 const SANS = "'Inter', sans-serif";
 const SERIF = "'Playfair Display', serif";
 
-const CLEARANCE_COLORS: Record<string, string> = {
-  'Public Trust': GREEN,
-  'Confidential': CYAN,
-  'Secret': ACCENT,
-  'Top Secret': '#f59e0b',
-};
-
 function timeFmt(iso: string): string {
   const d = new Date(iso);
   const now = new Date();
@@ -88,7 +81,6 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
   const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const sessionHash = useRef(fakeHash(12)).current;
-  const channelHash = useRef(fakeHash(8)).current;
 
   const loadMessages = useCallback(async () => {
     try {
@@ -206,18 +198,10 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
     }
   }
 
-  const clearanceColor = otherUser.clearance_level ? CLEARANCE_COLORS[otherUser.clearance_level] ?? CYAN : TEXT_DIM;
   const displayName = otherUser.full_legal_name || otherUser.nickname;
 
   return (
     <div className="fixed inset-0 flex flex-col cd-scroll" style={{ background: BG_GRAD, fontFamily: SANS }}>
-      {/* Tricolor accent line */}
-      <div className="relative z-10 flex h-1 flex-shrink-0">
-        <div className="flex-1" style={{ background: RED }} />
-        <div className="flex-1" style={{ background: '#102a43' }} />
-        <div className="flex-1" style={{ background: ACCENT }} />
-      </div>
-
       {/* ── Header ── glassmorphic with proper contrast ── */}
       <header
         className="relative z-30 flex items-center gap-3 px-3 sm:px-4 py-2.5 flex-shrink-0"
@@ -229,16 +213,16 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
           <ArrowLeft size={20} />
         </button>
 
-        {/* Avatar with clearance ring */}
+        {/* Avatar */}
         <button onClick={() => onOpenProfile(otherUser)}
           className="relative flex-shrink-0 cursor-pointer transition-transform hover:scale-105" title={`View ${otherUser.nickname}'s profile`}>
           {otherUser.avatar_url ? (
             <img src={otherUser.avatar_url} alt={displayName}
               className="rounded-full object-cover"
-              style={{ width: 40, height: 40, border: `2px solid ${clearanceColor}`, padding: 2 }} />
+              style={{ width: 40, height: 40, border: '2px solid rgba(0,102,255,0.4)', padding: 2 }} />
           ) : (
             <div className="rounded-full flex items-center justify-center font-bold text-sm"
-              style={{ width: 40, height: 40, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${clearanceColor}`, color: '#ffffff', fontFamily: MONO }}>
+              style={{ width: 40, height: 40, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: '2px solid rgba(0,102,255,0.4)', color: '#ffffff', fontFamily: MONO }}>
               {displayName.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -254,7 +238,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
             ) : (
               <>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: GREEN }} />
-                <span style={{ fontFamily: MONO }}>{otherUser.key_fingerprint ? 'ENCRYPTED · ACTIVE' : 'UNSECURE'}</span>
+                <span style={{ fontFamily: MONO }}>Online</span>
               </>
             )}
           </p>
@@ -274,12 +258,12 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
         </div>
       </header>
 
-      {/* ── Secure channel badge ── */}
+      {/* ── Privacy badge ── */}
       <div className="relative z-20 flex items-center justify-center py-2 flex-shrink-0" style={{ background: 'rgba(255,255,255,0.5)', borderBottom: `1px solid ${BORDER}` }}>
         <div className="flex items-center gap-2 px-3 py-1 rounded-full" style={{ background: 'rgba(16,185,129,0.06)', border: `1px solid ${GREEN}20` }}>
           <Lock size={11} style={{ color: GREEN }} />
           <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: GREEN, fontFamily: MONO }}>
-            END-TO-END ENCRYPTED · CHN:{channelHash.slice(0, 6).toUpperCase()}
+            Private messages
           </span>
         </div>
       </div>
@@ -287,7 +271,7 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
       {/* ── Messages area ── */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 cd-scroll relative z-10">
         <div className="max-w-2xl mx-auto flex flex-col gap-1">
-          {/* Encryption notice */}
+          {/* Welcome notice */}
           <div className="flex flex-col items-center mb-5">
             <div className="w-16 h-16 rounded-full flex items-center justify-center mb-3" style={{ background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `2px solid ${ACCENT}40` }}>
               {otherUser.avatar_url ? (
@@ -298,15 +282,9 @@ export default function ChatScreen({ onBack, otherUser, currentUserId, onOpenPro
             </div>
             <p className="text-sm font-semibold" style={{ color: TEXT }}>{displayName}</p>
             <p className="text-[10px] mt-0.5" style={{ color: TEXT_DIM, fontFamily: MONO }}>@{otherUser.username}</p>
-            {otherUser.clearance_level && (
-              <span className="mt-2 text-[8px] font-bold uppercase px-2 py-0.5 rounded-full"
-                style={{ background: `${clearanceColor}12`, border: `1px solid ${clearanceColor}30`, color: clearanceColor, fontFamily: MONO }}>
-                {otherUser.clearance_level}
-              </span>
-            )}
             <div className="flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full" style={{ background: 'rgba(16,185,129,0.06)', border: `1px solid ${GREEN}20` }}>
               <ShieldCheck size={11} style={{ color: GREEN }} />
-              <p className="text-[9px]" style={{ color: GREEN, fontFamily: MONO }}>YOUR MESSAGES ARE ENCRYPTED</p>
+              <p className="text-[9px]" style={{ color: GREEN, fontFamily: MONO }}>Only the two of you can read these messages</p>
             </div>
           </div>
 

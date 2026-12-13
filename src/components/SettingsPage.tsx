@@ -52,13 +52,6 @@ function saveSettings(s: UserSettings) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
 }
 
-const CLEARANCE_LEVELS = ['Public Trust', 'Confidential', 'Secret', 'Top Secret'];
-const AGENCY_PRESETS = [
-  'Department of State', 'Department of Defense', 'Department of Justice',
-  'Department of Homeland Security', 'Department of Treasury', 'Department of Veterans Affairs',
-  'General Services Administration', 'Election Assistance Commission', 'Federal Bureau of Investigation',
-];
-
 export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpdate, onOpenDeleteAccount, onOpenPrivacy, onOpenTerms, onOpenCookies, onOpenRefund, onOpenAbout }: Props) {
   const [settings, setSettings] = useState<UserSettings>(loadSettings);
   const [sessionInfo, setSessionInfo] = useState<{ lastSignIn: string | null; expiresAt: string | null }>({ lastSignIn: null, expiresAt: null });
@@ -73,8 +66,6 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
 
   const [draft, setDraft] = useState({
     full_legal_name: profile.full_legal_name ?? '',
-    agency_id: profile.agency_id ?? '',
-    clearance_level: profile.clearance_level ?? '',
     official_title: profile.official_title ?? '',
     bio: profile.bio ?? '',
   });
@@ -120,8 +111,6 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
   function startEditAccount() {
     setDraft({
       full_legal_name: profile.full_legal_name ?? '',
-      agency_id: profile.agency_id ?? '',
-      clearance_level: profile.clearance_level ?? '',
       official_title: profile.official_title ?? '',
       bio: profile.bio ?? '',
     });
@@ -132,8 +121,6 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
     setSavingAccount(true);
     const { error: err } = await updateProfile({
       full_legal_name: draft.full_legal_name.trim() || null,
-      agency_id: draft.agency_id.trim() || null,
-      clearance_level: draft.clearance_level || null,
       official_title: draft.official_title.trim() || null,
       bio: draft.bio.trim() || null,
     });
@@ -248,22 +235,6 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                   <EditField label="Full name" value={draft.full_legal_name} onChange={v => setDraft({ ...draft, full_legal_name: v })} placeholder="Your name" />
                   <EditField label="Official title" value={draft.official_title} onChange={v => setDraft({ ...draft, official_title: v })} placeholder="e.g. Student body candidate" />
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Agency / Department</label>
-                    <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
-                      <option value="">— Select agency —</option>
-                      {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Clearance level</label>
-                    <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
-                      <option value="">— Select level —</option>
-                      {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-                    </select>
-                  </div>
-                  <div>
                     <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Bio</label>
                     <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={2}
                       placeholder="A short introduction (optional, max 280 characters)"
@@ -296,11 +267,9 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
                       {profile.has_voted ? 'Voted' : 'Not voted yet'}
                     </span>
                   </div>
-                  {(profile.official_title || profile.agency_id || profile.clearance_level || profile.bio) && (
+                  {(profile.official_title || profile.bio) && (
                     <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
                       {profile.official_title && <DetailLine label="Title" value={profile.official_title} />}
-                      {profile.agency_id && <DetailLine label="Agency" value={profile.agency_id} />}
-                      {profile.clearance_level && <DetailLine label="Clearance" value={profile.clearance_level} />}
                       {profile.bio && <DetailLine label="Bio" value={profile.bio} />}
                     </div>
                   )}

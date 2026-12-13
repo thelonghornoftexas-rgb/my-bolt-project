@@ -695,9 +695,12 @@ export async function fetchRosterStats(electionId: string): Promise<{ eligible: 
 }
 
 export async function triggerDataWipe(electionId: string): Promise<{ error: string | null }> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: 'Sign in as an election admin to wipe data.' };
   const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/wipe-roster`;
   const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+    Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
   };
   try {
@@ -715,9 +718,12 @@ export async function triggerDataWipe(electionId: string): Promise<{ error: stri
 }
 
 export async function triggerReminders(electionId: string): Promise<{ reminded: number; error: string | null }> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { reminded: 0, error: 'Sign in as an election admin to send reminders.' };
   const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/send-reminders`;
   const headers = {
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+    Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
   };
   try {

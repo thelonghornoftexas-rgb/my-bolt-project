@@ -1081,6 +1081,14 @@ Deno.serve(async (req: Request) => {
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
+      // Server-side admin gate (was UI-only — flagged in API.md)
+      const reminderAdminRole = await requireAdmin(electionId);
+      if (!reminderAdminRole) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — election admin credentials required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
 
       const { data: roster, error: rosterErr } = await supabase
         .from('voter_roster')
@@ -1445,6 +1453,14 @@ Deno.serve(async (req: Request) => {
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
+      // Server-side admin gate (was UI-only — flagged in API.md)
+      const wipeAdminRole = await requireAdmin(electionId);
+      if (!wipeAdminRole || wipeAdminRole === 'collaborator') {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — only the host or a super admin can wipe the roster' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
 
       const { error: delErr } = await supabase
         .from('voter_roster')
@@ -1480,6 +1496,14 @@ Deno.serve(async (req: Request) => {
         return new Response(
           JSON.stringify({ error: 'Missing electionId or voters' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      // Server-side admin gate (was UI-only — flagged in API.md)
+      const uploadAdminRole = await requireAdmin(electionId);
+      if (!uploadAdminRole) {
+        return new Response(
+          JSON.stringify({ error: 'Unauthorized — election admin credentials required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
       if (voters.length > 20000) {

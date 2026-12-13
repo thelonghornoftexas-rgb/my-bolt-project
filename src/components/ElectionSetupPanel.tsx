@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Settings, Upload, Trash2, Bell, Crown, Check, Loader2, AlertTriangle, UserPlus, KeyRound } from 'lucide-react';
 import {
-  fetchElectionSettings, saveElectionSettings, triggerDataWipe, triggerReminders,
+  fetchElectionSettings, saveElectionSettings, triggerDataWipe, triggerReminders, supabase,
 } from '@/lib/supabase';
 import { parseRosterCsv, TIER_INFO, FREE_TIER_VOTER_CAP, type ElectionTier, type EligibilityMode, type VotingMode, type SecurityLevel } from '@/lib/rcv';
 
@@ -90,11 +90,17 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
         setUploadMsg('No voters found — use one "email-or-id,segment" per line.');
         return;
       }
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setUploadMsg('Sign in as an election admin to upload the voter list.');
+        return;
+      }
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/upload-roster`;
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ electionId: ELECTION_ID, voters }),
@@ -119,11 +125,17 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     setAddingVoter(true);
     setUploadMsg(null);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setUploadMsg('Sign in as an election admin to add voters.');
+        return;
+      }
       const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vote-tally/upload-roster`;
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ electionId: ELECTION_ID, voters: [{ voterKey, segment: null }] }),

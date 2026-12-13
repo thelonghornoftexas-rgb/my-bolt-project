@@ -1,12 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import {
   ArrowLeft, Camera, Loader2, Edit2, Check, X, Vote as VoteIcon,
   Calendar, AtSign, ShieldCheck, Fingerprint, Building2, BadgeCheck,
-  KeyRound, FileText, Lock, Save, AlertCircle, Sparkles, Award,
-  CheckCircle2, Circle, ChevronRight, Star, Quote, Landmark, ScrollText,
+  KeyRound, Lock, Save, AlertCircle, Award, CheckCircle2, Circle,
 } from 'lucide-react';
 import { uploadAvatar, updateProfile, type Profile } from '@/lib/supabase';
-import { FlagPhotoBackdrop, TricolorStripe, EagleSeal, StarField } from '@/components/Patriotic';
 
 interface Props {
   onBack: () => void;
@@ -15,39 +13,12 @@ interface Props {
   onProfileUpdate: () => void;
 }
 
-/* ── Patriotic palette ──────────────────────────────────── */
-const US = {
-  red: '#b31942',
-  blue: '#0a3161',
-  blueDeep: '#06203f',
-  blueLight: '#134a8f',
-  white: '#ffffff',
-  gold: '#0066ff',
-  goldLight: '#0052cc',
-  green: '#00aa7a',
-  cyan: '#38bdf8',
-  text: '#334e68',
-  textDim: '#829ab1',
-  border: 'rgba(0,102,255,0.2)',
-};
-
-const CINZEL = "'Cinzel', serif";
-const PLAYFAIR = "'Playfair Display', serif";
-const INTER = "'Inter', sans-serif";
-
 const CLEARANCE_LEVELS = ['Public Trust', 'Confidential', 'Secret', 'Top Secret'];
 const AGENCY_PRESETS = [
   'Department of State', 'Department of Defense', 'Department of Justice',
   'Department of Homeland Security', 'Department of Treasury', 'Department of Veterans Affairs',
   'General Services Administration', 'Election Assistance Commission', 'Federal Bureau of Investigation',
 ];
-
-const CLEARANCE_COLORS: Record<string, string> = {
-  'Public Trust': US.green,
-  'Confidential': US.cyan,
-  'Secret': US.gold,
-  'Top Secret': '#cc3300',
-};
 
 function generateFingerprint(): string {
   const hex = '0123456789ABCDEF';
@@ -57,48 +28,7 @@ function generateFingerprint(): string {
     for (let j = 0; j < 4; j++) part += hex[Math.floor(Math.random() * 16)];
     parts.push(part);
   }
-  return `SHA-256: ${parts.join(':')}`;
-}
-
-function fakeHash(len: number): string {
-  const chars = '0123456789abcdef';
-  let s = '';
-  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
-}
-
-/* ── Animated counter hook ──────────────────────────────── */
-function useCountUp(target: number, duration = 800, start = false) {
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!start) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min((t - t0) / duration, 1);
-      setVal(Math.floor(p * target));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration, start]);
-  return val;
-}
-
-/* ── Reveal-on-mount hook ───────────────────────────────── */
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } }),
-      { threshold: 0.1 },
-    );
-    el.querySelectorAll('.reveal-item').forEach(n => obs.observe(n));
-    return () => obs.disconnect();
-  }, []);
-  return ref;
+  return parts.join(':');
 }
 
 export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }: Props) {
@@ -106,10 +36,8 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
   const [saving, setSaving] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [error, setError] = useState('');
-  const [mounted, setMounted] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const recordHash = useRef(fakeHash(12)).current;
-  const containerRef = useReveal();
 
   const [draft, setDraft] = useState({
     full_legal_name: profile.full_legal_name ?? '',
@@ -120,24 +48,18 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
     bio: profile.bio ?? '',
   });
 
-  useEffect(() => { setMounted(true); }, []);
-
-  const clearanceColor = profile.clearance_level ? CLEARANCE_COLORS[profile.clearance_level] ?? US.cyan : US.textDim;
   const joinDate = new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const displayName = profile.full_legal_name || profile.nickname;
 
-  // Credential score: count filled fields
   const credsFilled = [profile.full_legal_name, profile.agency_id, profile.clearance_level, profile.official_title, profile.key_fingerprint, profile.bio].filter(Boolean).length;
   const credPct = Math.round((credsFilled / 6) * 100);
-  const credCount = useCountUp(credPct, 900, mounted);
 
-  // Verification steps
   const steps = [
-    { label: 'Identity Verified', done: !!profile.full_legal_name, icon: <ShieldCheck size={16} /> },
-    { label: 'Agency Authorized', done: !!profile.agency_id, icon: <Building2 size={16} /> },
-    { label: 'Clearance Active', done: !!profile.clearance_level, icon: <Lock size={16} /> },
-    { label: 'Key Registered', done: !!profile.key_fingerprint, icon: <Fingerprint size={16} /> },
-    { label: 'Ballot Cast', done: profile.has_voted, icon: <VoteIcon size={16} /> },
+    { label: 'Identity added', done: !!profile.full_legal_name },
+    { label: 'Agency connected', done: !!profile.agency_id },
+    { label: 'Clearance set', done: !!profile.clearance_level },
+    { label: 'Encryption key ready', done: !!profile.key_fingerprint },
+    { label: 'Ballot cast', done: profile.has_voted },
   ];
   const completedSteps = steps.filter(s => s.done).length;
 
@@ -169,7 +91,12 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
       bio: draft.bio.trim() || null,
     });
     if (err) setError(err);
-    else { setEditing(false); onProfileUpdate(); }
+    else {
+      setEditing(false);
+      setSavedFlash(true);
+      setTimeout(() => setSavedFlash(false), 2000);
+      onProfileUpdate();
+    }
     setSaving(false);
   }
 
@@ -186,519 +113,283 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
   }
 
   return (
-    <div className="fixed inset-0 overflow-y-auto cd-scroll">
-      <FlagPhotoBackdrop stars={40} />
-
-      <div className="relative z-10 min-h-full flex flex-col" ref={containerRef}>
-        <TricolorStripe />
-
-        {/* ── Header ─────────────────────────────────────── */}
-        <header
-          className="relative flex items-center justify-between px-4 sm:px-5 py-3 sticky top-0 z-30"
-          style={{ background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${US.border}` }}
-        >
+    <div className="fixed inset-0 overflow-y-auto cd-scroll bg-gradient-to-b from-slate-50 via-white to-blue-50/60">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3">
           <button onClick={onBack}
-            className="flex items-center gap-2 rounded-full px-3 py-1.5 transition-colors hover:bg-white/[0.06]"
-            style={{ color: '#102a43' }}>
-            <ArrowLeft size={18} style={{ color: US.gold }} />
-            <span className="text-xs font-medium" style={{ fontFamily: INTER }}>Back</span>
+            className="flex items-center gap-2 rounded-full px-3 py-1.5 text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900">
+            <ArrowLeft size={18} />
+            <span className="text-xs font-medium">Back</span>
           </button>
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={12} style={{ color: US.gold }} />
-            <span className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: US.gold, fontFamily: CINZEL }}>
-              OFFICIAL RECORD
-            </span>
+          <div className="flex items-center gap-1.5 rounded-full bg-primary-50 border border-primary-100 px-3 py-1">
+            <ShieldCheck size={12} className="text-primary-600" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary-700">Profile</span>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* ── Hero identity banner ───────────────────────── */}
-        <div className="relative overflow-hidden" style={{ borderBottom: `1px solid ${US.border}` }}>
-          {/* Gradient backdrop */}
-          <div className="absolute inset-0" style={{
-            background: 'linear-gradient(135deg, rgba(230,240,255,0.6) 0%, rgba(255,255,255,0.4) 50%, rgba(0,102,255,0.06) 100%)',
-          }} />
-          {/* Eagle seal watermark */}
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none" style={{ opacity: 0.07 }}>
-            <EagleSeal size={160} />
-          </div>
-          {/* Decorative stars */}
-          <StarField count={20} className="!absolute" />
+      <div className="max-w-2xl mx-auto w-full px-4 sm:px-5 py-6 pb-24 space-y-5">
 
-          <div className="relative z-10 px-4 sm:px-6 pt-8 pb-7 flex flex-col items-center text-center">
-            {/* Avatar with glow ring */}
-            <div className="relative mb-4" style={{ animation: mounted ? 'fade-in-up 0.6s ease both' : 'none' }}>
-              {/* Pulsing glow ring */}
-              <div className="absolute inset-0 rounded-full" style={{
-                border: `2px solid ${clearanceColor}40`,
-                transform: 'scale(1.15)',
-                animation: 'cc-pulse-dot 3s ease-in-out infinite',
-              }} />
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt={displayName}
-                  className="rounded-full object-cover relative"
-                  style={{ width: 88, height: 88, border: `3px solid ${clearanceColor}80`, padding: 3 }} />
-              ) : (
-                <div className="flex items-center justify-center font-bold text-3xl rounded-full relative"
-                  style={{ width: 88, height: 88, background: 'linear-gradient(135deg, #102a43, #0066ff)', border: `3px solid ${clearanceColor}80`, color: '#ffffff', fontFamily: CINZEL }}>
-                  {displayName.slice(0, 2).toUpperCase()}
-                </div>
-              )}
+        {/* Hero card */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-500 to-sky-400 p-6 sm:p-7 shadow-lg shadow-primary-500/20">
+          <div className="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none" />
+          <div className="absolute right-10 -bottom-14 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
+          <div className="relative flex items-center gap-4">
+            <div className="relative flex-shrink-0">
+              <div className="rounded-full p-[2.5px] bg-white/40">
+                {profile.avatar_url ? (
+                  <img src={profile.avatar_url} alt={displayName}
+                    className="rounded-full object-cover w-16 h-16 ring-2 ring-white/60" />
+                ) : (
+                  <div className="flex items-center justify-center font-bold text-xl rounded-full w-16 h-16 bg-white text-primary-700">
+                    {displayName.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+              </div>
               {isOwn && (
                 <>
                   <button onClick={() => fileInputRef.current?.click()} disabled={avatarUploading}
-                    className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:opacity-50"
-                    style={{ background: '#ffffff', border: '1.5px solid #e2e8f0', boxShadow: '0 2px 8px rgba(15,23,42,0.15)' }}
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center bg-white text-primary-600 border border-slate-200 shadow-sm transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
                     title="Change photo" aria-label="Change photo">
-                    {avatarUploading ? <Loader2 size={14} className="animate-spin" style={{ color: US.gold }} /> : <Camera size={14} style={{ color: US.gold }} />}
+                    {avatarUploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
                   </button>
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
                 </>
               )}
             </div>
 
-            {/* Name + verified badge */}
-            <div className="flex items-center gap-2 mb-1" style={{ animation: mounted ? 'fade-in-up 0.7s ease 0.1s both' : 'none' }}>
-              {editing ? (
-                <input type="text" value={draft.full_legal_name} onChange={e => setDraft({ ...draft, full_legal_name: e.target.value })}
-                  placeholder="Full legal name"
-                  className="px-3 py-1.5 rounded-lg text-lg font-bold outline-none text-center"
-                  style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.3)', color: '#102a43', fontFamily: PLAYFAIR }} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-lg sm:text-xl font-bold text-white truncate">{displayName}</h1>
+                <BadgeCheck size={16} className="text-white/90 flex-shrink-0" />
+              </div>
+              <p className="text-xs text-white/80 mt-0.5">@{profile.username} · Joined {joinDate}</p>
+              {profile.has_voted ? (
+                <span className="inline-flex items-center gap-1.5 mt-2 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-white">
+                  <Check size={10} /> Ballot cast &amp; sealed
+                </span>
               ) : (
-                <h1 className="text-2xl sm:text-3xl font-bold leading-tight truncate" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>
-                  {displayName}
-                </h1>
-              )}
-              <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center"
-                style={{ background: 'rgba(46,204,113,0.15)', border: '1px solid rgba(46,204,113,0.4)' }}>
-                <BadgeCheck size={13} style={{ color: US.green }} />
-              </span>
-            </div>
-
-            {/* @username */}
-            <div className="flex items-center gap-1.5" style={{ animation: mounted ? 'fade-in-up 0.7s ease 0.2s both' : 'none' }}>
-              <AtSign size={12} style={{ color: US.textDim }} />
-              <span className="text-sm" style={{ color: US.textDim, fontFamily: INTER }}>@{profile.username}</span>
-            </div>
-
-            {/* Title + party tags */}
-            <div className="flex items-center gap-2 mt-3 flex-wrap justify-center" style={{ animation: mounted ? 'fade-in-up 0.7s ease 0.3s both' : 'none' }}>
-              {profile.official_title && !editing && (
-                <span className="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full"
-                  style={{ background: 'rgba(56,189,248,0.1)', border: '1px solid rgba(56,189,248,0.25)', color: US.cyan, fontFamily: CINZEL }}>
-                  {profile.official_title}
-                </span>
-              )}
-              {profile.party_affiliation && (
-                <span className="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full"
-                  style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.25)', color: '#b31942', fontFamily: CINZEL }}>
-                  {profile.party_affiliation}
-                </span>
-              )}
-              {profile.clearance_level && !editing && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full"
-                  style={{ background: `${clearanceColor}15`, border: `1px solid ${clearanceColor}30`, color: clearanceColor, fontFamily: CINZEL }}>
-                  <Lock size={9} /> {profile.clearance_level}
+                <span className="inline-flex items-center gap-1.5 mt-2 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-white">
+                  <VoteIcon size={10} /> Ready to vote
                 </span>
               )}
             </div>
+          </div>
+          {profile.official_title && !editing && (
+            <p className="relative mt-4 text-[13px] font-medium text-white/95">{profile.official_title}</p>
+          )}
+          <p className="relative mt-1 text-[12px] leading-relaxed text-white/90">
+            {profile.has_voted
+              ? 'Thanks for making your voice heard — your ballot is anonymous and safely counted.'
+              : 'Complete your profile and your vote will be encrypted on your device the moment you cast it.'}
+          </p>
+        </div>
 
-            {/* Voting status badge */}
-            {!editing && (
-              <div className="mt-4" style={{ animation: mounted ? 'fade-in-up 0.7s ease 0.4s both' : 'none' }}>
-                {profile.has_voted ? (
-                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full"
-                    style={{ background: 'rgba(46,204,113,0.08)', border: '1px solid rgba(46,204,113,0.2)' }}>
-                    <span className="w-2 h-2 rounded-full" style={{ background: US.green, animation: 'cc-pulse-dot 2s infinite' }} />
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.green, fontFamily: CINZEL }}>
-                      Ballot Cast · Civic Duty Fulfilled
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full"
-                    style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.2)' }}>
-                    <span className="w-2 h-2 rounded-full" style={{ background: US.gold, animation: 'cc-pulse-dot 2s infinite' }} />
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
-                      Awaiting First Ballot
-                    </span>
-                  </div>
-                )}
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3">
+          <StatCard icon={<Award size={15} />} label="Profile" value={`${credPct}%`} sub={`${credsFilled}/6 details`} tone="primary" />
+          <StatCard icon={<CheckCircle2 size={15} />} label="Progress" value={`${completedSteps}/${steps.length}`} sub={completedSteps === steps.length ? 'All done' : 'In progress'} tone="success" />
+          <StatCard icon={<Calendar size={15} />} label="Member" value={joinDate.split(' ')[0]} sub={joinDate.split(' ')[1] ?? ''} tone="sky" />
+        </div>
+
+        {/* Verification progress */}
+        <Section icon={<CheckCircle2 size={14} />} title="Your progress"
+          action={<span className="text-[11px] font-semibold text-slate-400">{completedSteps} of {steps.length} done</span>}>
+          <div className="p-5 space-y-4">
+            {steps.map(step => (
+              <div key={step.label} className="flex items-center gap-3">
+                <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${step.done
+                  ? 'bg-success-50 text-success-600'
+                  : 'bg-slate-100 text-slate-300'}`}>
+                  {step.done ? <CheckCircle2 size={15} /> : <Circle size={15} />}
+                </div>
+                <span className={`flex-1 text-sm font-medium ${step.done ? 'text-slate-800' : 'text-slate-400'}`}>{step.label}</span>
+                <span className={`flex-shrink-0 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${step.done
+                  ? 'bg-success-50 text-success-700'
+                  : 'bg-slate-100 text-slate-400'}`}>
+                  {step.done ? 'Done' : 'To do'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {/* Details */}
+        <Section icon={<BadgeCheck size={14} />} title="Details"
+          action={isOwn && !editing ? (
+            <button onClick={startEdit}
+              className="flex items-center gap-1.5 text-xs font-semibold rounded-full px-3 py-1.5 bg-primary-50 text-primary-700 border border-primary-100 transition-all hover:bg-primary-100">
+              <Edit2 size={12} /> Edit
+            </button>
+          ) : undefined}>
+          <div className="p-5">
+            {editing ? (
+              <div className="space-y-4">
+                <EditField label="Full name" value={draft.full_legal_name} onChange={v => setDraft({ ...draft, full_legal_name: v })} placeholder="Your name" />
+                <EditField label="Title" value={draft.official_title} onChange={v => setDraft({ ...draft, official_title: v })} placeholder="e.g. Student body candidate" />
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Agency / Department</label>
+                  <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
+                    <option value="">— Select agency —</option>
+                    {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Clearance level</label>
+                  <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
+                    <option value="">— Select level —</option>
+                    {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
+                  </select>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                <DataField icon={<Building2 size={14} />} label="Agency" value={profile.agency_id || 'Not set'} />
+                <DataField icon={<Lock size={14} />} label="Clearance" value={profile.clearance_level || 'Not set'} />
+                <DataField icon={<BadgeCheck size={14} />} label="Affiliation" value={profile.party_affiliation || 'Unaffiliated'} />
+                <DataField icon={<Calendar size={14} />} label="Joined" value={joinDate} />
               </div>
             )}
           </div>
-        </div>
+        </Section>
 
-        {/* ── Credential score strip ─────────────────────── */}
-        <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease both' }}>
-          <div className="max-w-2xl mx-auto w-full px-4 sm:px-5 pt-5">
-            <div className="grid grid-cols-3 gap-3">
-              {/* Credential completeness */}
-              <StatCard icon={<Award size={16} />} label="Credential Score" value={`${credCount}%`} sub={`${credsFilled}/6 fields`} color={US.gold} />
-              {/* Verified steps */}
-              <StatCard icon={<CheckCircle2 size={16} />} label="Verified Steps" value={`${completedSteps}/${steps.length}`} sub={completedSteps === steps.length ? 'All complete' : 'In progress'} color={US.green} />
-              {/* Member since */}
-              <StatCard icon={<Calendar size={16} />} label="Member Since" value={joinDate.split(' ')[0]} sub={joinDate.split(' ')[1] ?? ''} color={US.cyan} />
-            </div>
+        {/* About */}
+        <Section icon={<Edit2 size={14} />} title="About">
+          <div className="p-5">
+            {editing ? (
+              <>
+                <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={3}
+                  placeholder="Tell people a little about yourself (optional, max 280 characters)…"
+                  className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none resize-none transition-colors focus:border-primary-400 focus:bg-white" />
+                <div className="text-right mt-1"><span className="text-[10px] text-slate-400">{draft.bio.length}/280</span></div>
+              </>
+            ) : profile.bio ? (
+              <p className="text-sm leading-relaxed text-slate-700">{profile.bio}</p>
+            ) : (
+              <p className="text-sm text-slate-400">Nothing here yet — add a short introduction so friends can find you.</p>
+            )}
           </div>
-        </div>
+        </Section>
 
-        {/* ── Main content ───────────────────────────────── */}
-        <div className="relative max-w-2xl mx-auto w-full px-4 sm:px-5 py-5 pb-24 space-y-5">
-
-          {/* Verification Timeline */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.1s both' }}>
-            <div className="us-panel rounded-lg overflow-hidden">
-              <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: `1px solid ${US.border}` }}>
-                <div className="flex items-center gap-2">
-                  <ScrollText size={14} style={{ color: US.gold }} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
-                    Verification Timeline
-                  </span>
-                </div>
-                <span className="text-[9px] font-medium" style={{ color: US.textDim, fontFamily: CINZEL }}>
-                  {completedSteps}/{steps.length} COMPLETE
-                </span>
-              </div>
-              <div className="p-5">
-                <div className="relative">
-                  {/* Vertical line */}
-                  <div className="absolute left-[15px] top-2 bottom-2 w-0.5" style={{ background: US.border }} />
-                  <div className="space-y-4">
-                    {steps.map((step, i) => (
-                      <div key={step.label} className="flex items-center gap-3 relative" style={{ animation: mounted ? `fade-in-up 0.4s ease ${0.5 + i * 0.08}s both` : 'none' }}>
-                        {/* Step circle */}
-                        <div className="relative z-10 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                          style={step.done
-                            ? { background: 'rgba(46,204,113,0.15)', border: `1.5px solid ${US.green}60`, boxShadow: `0 0 12px ${US.green}30` }
-                            : { background: 'rgba(15,23,42,0.03)', border: `1px solid ${US.border}` }}>
-                          {step.done
-                            ? <CheckCircle2 size={15} style={{ color: US.green }} />
-                            : <Circle size={15} style={{ color: US.textDim }} />}
-                        </div>
-                        {/* Label */}
-                        <div className="flex-1 flex items-center justify-between">
-                          <span className="text-sm font-medium" style={{ color: step.done ? US.white : US.textDim, fontFamily: INTER }}>
-                            {step.label}
-                          </span>
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
-                            style={step.done
-                              ? { background: 'rgba(46,204,113,0.1)', border: '1px solid rgba(46,204,113,0.25)', color: US.green, fontFamily: CINZEL }
-                              : { background: 'rgba(15,23,42,0.03)', border: `1px solid ${US.border}`, color: US.textDim, fontFamily: CINZEL }}>
-                            {step.done ? 'DONE' : 'PENDING'}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+        {/* Security */}
+        <Section icon={<Fingerprint size={14} />} title="Security" isLast>
+          <div className="px-5 py-4 flex items-center gap-4">
+            <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-sky-50 text-sky-600">
+              <KeyRound size={15} />
             </div>
-          </div>
-
-          {/* Identity data grid */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.15s both' }}>
-            <div className="us-panel rounded-lg overflow-hidden">
-              <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: `1px solid ${US.border}` }}>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck size={14} style={{ color: US.gold }} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
-                    Official Identity
-                  </span>
-                </div>
-                {isOwn && !editing && (
-                  <button onClick={startEdit}
-                    className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full transition-opacity hover:opacity-80"
-                    style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.25)', color: US.goldLight, fontFamily: CINZEL }}>
-                    <Edit2 size={11} /> Edit
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-slate-800">Encryption key</p>
+              {editing ? (
+                <div className="flex items-center gap-2 mt-1.5">
+                  <input type="text" value={draft.key_fingerprint} onChange={e => setDraft({ ...draft, key_fingerprint: e.target.value })}
+                    placeholder="Your key fingerprint…"
+                    className="flex-1 px-2.5 py-1.5 rounded-lg text-xs text-slate-800 bg-slate-50 border border-slate-200 outline-none focus:border-primary-400 focus:bg-white" />
+                  <button onClick={() => setDraft({ ...draft, key_fingerprint: generateFingerprint() })}
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase rounded-lg bg-primary-50 text-primary-700 border border-primary-100 transition-colors hover:bg-primary-100">
+                    <KeyRound size={10} /> Generate
                   </button>
-                )}
-              </div>
-              <div className="p-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                  {/* Agency */}
-                  <DataField icon={<Building2 size={14} />} label="Agency / Department">
-                    {editing ? (
-                      <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
-                        className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
-                        <option value="">— Select agency —</option>
-                        {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
-                      </select>
-                    ) : (
-                      <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{profile.agency_id || 'Not assigned'}</span>
-                    )}
-                  </DataField>
-
-                  {/* Clearance */}
-                  <DataField icon={<Lock size={14} />} label="Clearance Level">
-                    {editing ? (
-                      <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
-                        className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-                        style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }}>
-                        <option value="">— Select level —</option>
-                        {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-                      </select>
-                    ) : (
-                      profile.clearance_level ? (
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full"
-                          style={{ background: `${clearanceColor}15`, border: `1px solid ${clearanceColor}30`, color: clearanceColor, fontFamily: CINZEL }}>
-                          <Lock size={9} /> {profile.clearance_level}
-                        </span>
-                      ) : <span className="text-sm" style={{ color: US.textDim, fontFamily: INTER }}>Not assigned</span>
-                    )}
-                  </DataField>
-
-                  {/* Party affiliation */}
-                  <DataField icon={<BadgeCheck size={14} />} label="Registered Affiliation">
-                    <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{profile.party_affiliation || 'Unaffiliated'}</span>
-                  </DataField>
-
-                  {/* Joined date */}
-                  <DataField icon={<Calendar size={14} />} label="Record Created">
-                    <span className="text-sm font-medium" style={{ color: '#102a43', fontFamily: INTER }}>{joinDate}</span>
-                  </DataField>
                 </div>
-
-                {editing && (
-                  <div className="mt-5 pt-5 space-y-4" style={{ borderTop: `1px solid ${US.border}` }}>
-                    <EditField label="Official Title" value={draft.official_title} onChange={v => setDraft({ ...draft, official_title: v })} placeholder="Election Integrity Officer" />
-                  </div>
-                )}
-              </div>
+              ) : (
+                <p className="text-[11px] mt-0.5 text-slate-400 truncate">
+                  {profile.key_fingerprint ? profile.key_fingerprint : 'No key yet — generate one to verify your votes.'}
+                </p>
+              )}
             </div>
-          </div>
-
-          {/* Verification Ledger */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.2s both' }}>
-            <div className="us-panel rounded-lg overflow-hidden">
-              <div className="px-5 py-3 flex items-center justify-between" style={{ borderBottom: `1px solid ${US.border}` }}>
-                <div className="flex items-center gap-2">
-                  <FileText size={14} style={{ color: US.gold }} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
-                    Verification Ledger
-                  </span>
-                </div>
-                <span className="text-[9px] font-medium" style={{ color: US.textDim, fontFamily: CINZEL }}>
-                  {editing ? 'EDIT MODE' : 'READ ONLY'}
-                </span>
-              </div>
-              <div>
-                <LedgerRow icon={<VoteIcon size={15} />} label="Voting Eligibility" status={profile.has_voted ? 'ACTIVE' : 'PENDING'} statusColor={profile.has_voted ? US.green : US.gold} detail={profile.has_voted ? 'Ballot submitted and verified' : 'No ballot on record'} />
-                <LedgerRow icon={<Fingerprint size={15} />} label="Public Key Fingerprint" status={profile.key_fingerprint ? 'VERIFIED' : 'NOT SET'} statusColor={profile.key_fingerprint ? US.green : US.textDim} detail={profile.key_fingerprint || 'No key on file'}
-                  editing={editing} editValue={draft.key_fingerprint} onEditChange={v => setDraft({ ...draft, key_fingerprint: v })} onGenerate={() => setDraft({ ...draft, key_fingerprint: generateFingerprint() })} />
-                <LedgerRow icon={<Building2 size={15} />} label="Agency Authorization" status={profile.agency_id ? 'AUTHORIZED' : 'UNAUTHORIZED'} statusColor={profile.agency_id ? US.green : '#cc3300'} detail={profile.agency_id || 'No agency assignment'} />
-                <LedgerRow icon={<ShieldCheck size={15} />} label="Clearance Status" status={profile.clearance_level ? 'ACTIVE' : 'NONE'} statusColor={profile.clearance_level ? clearanceColor : US.textDim} detail={profile.clearance_level || 'No clearance assigned'} isLast />
-              </div>
-            </div>
-          </div>
-
-          {/* Civic credentials cards */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.25s both' }}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <CivicCard
-                icon={<Landmark size={18} />}
-                title="Constitutional Right"
-                body="The 15th Amendment guarantees your right to vote shall not be denied or abridged."
-                color={US.blueLight}
-              />
-              <CivicCard
-                icon={<VoteIcon size={18} />}
-                title="Secret Ballot"
-                body="Your vote is anonymous and permanently sealed — no ballot can ever be traced to you."
-                color={US.green}
-              />
-            </div>
-          </div>
-
-          {/* Personal Statement */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.3s both' }}>
-            <div className="us-panel rounded-lg overflow-hidden">
-              <div className="px-5 py-3 flex items-center gap-2" style={{ borderBottom: `1px solid ${US.border}` }}>
-                <Quote size={14} style={{ color: US.gold }} />
-                <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.goldLight, fontFamily: CINZEL }}>
-                  Personal Statement
-                </span>
-              </div>
-              <div className="p-5">
-                {editing ? (
-                  <>
-                    <textarea value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} maxLength={280} rows={3}
-                      placeholder="Optional personal statement (max 280 characters)…"
-                      className="w-full px-3 py-2.5 rounded-lg text-sm outline-none resize-none"
-                      style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} autoFocus />
-                    <div className="text-right mt-1">
-                      <span className="text-[10px]" style={{ color: US.textDim, fontFamily: CINZEL }}>{draft.bio.length}/280</span>
-                    </div>
-                  </>
-                ) : profile.bio ? (
-                  <p className="text-sm leading-relaxed italic" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>
-                    "{profile.bio}"
-                  </p>
-                ) : (
-                  <p className="text-sm italic" style={{ color: US.textDim, fontFamily: INTER }}>No personal statement on file.</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Record footer */}
-          <div className="reveal-item" style={{ animation: 'reveal-up 0.5s ease 0.35s both' }}>
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <Sparkles size={11} style={{ color: US.gold, opacity: 0.5 }} />
-              <span className="text-[9px] uppercase tracking-[0.25em]" style={{ color: US.textDim, fontFamily: CINZEL }}>
-                Record ID: {recordHash.toUpperCase()} · E2EE Secured
+            {!editing && (
+              <span className={`flex-shrink-0 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${profile.key_fingerprint
+                ? 'bg-success-50 border border-success-200 text-success-700'
+                : 'bg-slate-100 border border-slate-200 text-slate-500'}`}>
+                {profile.key_fingerprint ? 'Ready' : 'Not set'}
               </span>
-              <Sparkles size={11} style={{ color: US.gold, opacity: 0.5 }} />
-            </div>
+            )}
           </div>
+        </Section>
 
-          {/* Error */}
-          {error && (
-            <div className="px-4 py-3 flex items-center gap-2 text-sm rounded-lg"
-              style={{ background: 'rgba(179,25,66,0.1)', border: '1px solid rgba(179,25,66,0.4)', color: '#cc3300' }}
-              role="alert">
-              <AlertCircle size={15} />
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className="px-4 py-3 flex items-center gap-2 text-sm rounded-xl bg-error-50 border border-error-200 text-error-700" role="alert">
+            <AlertCircle size={15} className="flex-shrink-0" />
+            {error}
+          </div>
+        )}
 
-          {/* Edit / Save controls */}
-          {isOwn && editing && (
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3" style={{ animation: 'fade-in-up 0.3s ease both' }}>
-              <button onClick={handleSave} disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all hover:scale-[1.02] disabled:opacity-50"
-                style={{ background: 'rgba(46,204,113,0.12)', border: '1px solid rgba(46,204,113,0.3)', color: US.green, fontFamily: CINZEL }}>
-                {saving ? <Loader2 size={15} className="animate-spin" /> : <><Save size={15} /> Save Changes</>}
-              </button>
-              <button onClick={() => { setEditing(false); setError(''); }}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs transition-opacity hover:opacity-80"
-                style={{ background: 'transparent', border: `1px solid ${US.border}`, color: US.textDim, fontFamily: CINZEL }}>
-                <X size={15} /> Cancel
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Watermark */}
-        <div className="fixed bottom-3 right-3 pointer-events-none" style={{ opacity: 0.04 }}>
-          <ShieldCheck size={120} style={{ color: US.gold }} />
-        </div>
+        {isOwn && editing && (
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+            <button onClick={handleSave} disabled={saving}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-xs text-white bg-gradient-to-r from-primary-600 to-primary-500 shadow-md shadow-primary-500/25 transition-all hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-60">
+              {saving ? <Loader2 size={15} className="animate-spin" /> : <><Save size={15} /> Save changes</>}
+            </button>
+            <button onClick={() => { setEditing(false); setError(''); }}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs text-slate-500 transition-colors hover:bg-slate-100">
+              <X size={15} /> Cancel
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-/* ── Stat Card ──────────────────────────────────────────── */
-function StatCard({ icon, label, value, sub, color }: {
-  icon: React.ReactNode; label: string; value: string; sub: string; color: string;
+/* ── Sub-components ─────────────────────────────────────── */
+
+function StatCard({ icon, label, value, sub, tone }: {
+  icon: React.ReactNode; label: string; value: string; sub: string; tone: 'primary' | 'success' | 'sky';
 }) {
+  const tones = {
+    primary: 'bg-primary-50 text-primary-600',
+    success: 'bg-success-50 text-success-600',
+    sky: 'bg-sky-50 text-sky-600',
+  };
   return (
-    <div className="us-panel rounded-lg p-3 sm:p-4 text-center transition-all hover:scale-[1.03]"
-      onMouseEnter={e => { e.currentTarget.style.borderColor = `${color}40`; e.currentTarget.style.boxShadow = `0 4px 20px ${color}15`; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = US.border; e.currentTarget.style.boxShadow = 'none'; }}>
-      <div className="w-8 h-8 mx-auto rounded-full flex items-center justify-center mb-2"
-        style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
-        <span style={{ color }}>{icon}</span>
+    <div className="rounded-2xl bg-white/80 backdrop-blur border border-slate-200 p-3 sm:p-4 text-center shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5">
+      <div className={`w-8 h-8 mx-auto rounded-full flex items-center justify-center mb-2 ${tones[tone]}`}>
+        {icon}
       </div>
-      <p className="text-lg font-bold tabular-nums" style={{ color: '#102a43', fontFamily: PLAYFAIR }}>{value}</p>
-      <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5" style={{ color: US.goldLight, fontFamily: CINZEL }}>{label}</p>
-      <p className="text-[9px] mt-0.5" style={{ color: US.textDim, fontFamily: INTER }}>{sub}</p>
+      <p className="text-base font-bold text-slate-800 tabular-nums">{value}</p>
+      <p className="text-[9px] font-bold uppercase tracking-wider mt-0.5 text-slate-400">{label}</p>
+      <p className="text-[9px] mt-0.5 text-slate-400">{sub}</p>
     </div>
   );
 }
 
-/* ── Civic Card ─────────────────────────────────────────── */
-function CivicCard({ icon, title, body, color }: {
-  icon: React.ReactNode; title: string; body: string; color: string;
+function Section({ icon, title, children, action, isLast }: {
+  icon: React.ReactNode; title: string; children: React.ReactNode; action?: React.ReactNode; isLast?: boolean;
 }) {
   return (
-    <div className="us-panel rounded-lg p-5 transition-all hover:scale-[1.02]"
-      onMouseEnter={e => { e.currentTarget.style.borderColor = `${color}40`; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = US.border; }}>
-      <div className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
-        style={{ background: `${color}15`, border: `1px solid ${color}30` }}>
-        <span style={{ color }}>{icon}</span>
-      </div>
-      <p className="text-sm font-bold mb-1.5" style={{ color: '#102a43', fontFamily: CINZEL }}>{title}</p>
-      <p className="text-[11px] leading-relaxed" style={{ color: US.textDim, fontFamily: INTER }}>{body}</p>
-    </div>
-  );
-}
-
-/* ── Data Field ─────────────────────────────────────────── */
-function DataField({ icon, label, children }: {
-  icon: React.ReactNode; label: string; children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <div className="flex items-center gap-1.5 mb-1.5">
-        <span style={{ color: US.textDim }}>{icon}</span>
-        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: US.textDim, fontFamily: CINZEL }}>
-          {label}
+    <div className={`rounded-2xl bg-white/80 backdrop-blur border border-slate-200 overflow-hidden shadow-sm transition-shadow hover:shadow-md ${isLast ? '' : ''}`}>
+      <div className="px-5 py-3.5 flex items-center justify-between border-b border-slate-100">
+        <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <span className="text-primary-600">{icon}</span>
+          {title}
         </span>
+        {action}
       </div>
       <div>{children}</div>
     </div>
+ );
+}
+
+function DataField({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-1">
+        <span className="text-slate-400">{icon}</span>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+      </div>
+      <p className="text-sm font-medium text-slate-800">{value}</p>
+    </div>
   );
 }
 
-/* ── Edit Field ─────────────────────────────────────────── */
 function EditField({ label, value, onChange, placeholder }: {
   label: string; value: string; onChange: (v: string) => void; placeholder: string;
 }) {
   return (
-    <div className="mb-2">
-      <label className="block text-[10px] font-bold uppercase tracking-wider mb-1"
-        style={{ color: US.textDim, fontFamily: CINZEL }}>
-        {label}
-      </label>
+    <div>
+      <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">{label}</label>
       <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full px-3 py-2.5 rounded-lg text-sm outline-none"
-        style={{ background: 'rgba(15,23,42,0.06)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: INTER }} />
-    </div>
-  );
-}
-
-/* ── Ledger Row ─────────────────────────────────────────── */
-function LedgerRow({ icon, label, status, statusColor, detail, editing, editValue, onEditChange, onGenerate, isLast }: {
-  icon: React.ReactNode; label: string; status: string; statusColor: string; detail: string;
-  editing?: boolean; editValue?: string; onEditChange?: (v: string) => void; onGenerate?: () => void; isLast?: boolean;
-}) {
-  return (
-    <div className="px-5 py-4 transition-colors hover:bg-white/[0.02]" style={{ borderBottom: isLast ? 'none' : `1px solid ${US.border}` }}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center"
-            style={{ background: 'rgba(0,102,255,0.08)', border: '1px solid rgba(0,102,255,0.12)' }}>
-            <span style={{ color: US.gold }}>{icon}</span>
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold truncate" style={{ color: '#102a43', fontFamily: INTER }}>{label}</p>
-            {editing && onEditChange ? (
-              <div className="flex items-center gap-2 mt-1.5">
-                <input type="text" value={editValue ?? ''} onChange={e => onEditChange(e.target.value)}
-                  placeholder="Enter fingerprint…"
-                  className="flex-1 px-2.5 py-1.5 rounded-lg text-xs outline-none"
-                  style={{ background: 'rgba(15,23,42,0.03)', border: '1px solid rgba(0,102,255,0.2)', color: '#102a43', fontFamily: CINZEL }} />
-                {onGenerate && (
-                  <button onClick={onGenerate}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase whitespace-nowrap rounded-lg transition-opacity hover:opacity-80"
-                    style={{ background: 'rgba(0,102,255,0.12)', border: '1px solid rgba(0,102,255,0.3)', color: US.goldLight, fontFamily: CINZEL }}>
-                    <KeyRound size={10} /> Gen
-                  </button>
-                )}
-              </div>
-            ) : (
-              <p className="text-[11px] mt-0.5 truncate" style={{ color: US.textDim, fontFamily: INTER }}>{detail}</p>
-            )}
-          </div>
-        </div>
-        {!editing && (
-          <span className="flex-shrink-0 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"
-            style={{ background: `${statusColor}15`, border: `1px solid ${statusColor}30`, color: statusColor, fontFamily: CINZEL }}>
-            {status}
-          </span>
-        )}
-      </div>
+        className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white" />
     </div>
   );
 }

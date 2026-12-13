@@ -9,12 +9,14 @@
 
 ## Brand personality & voice
 
-- Production-grade, non-cookie-cutter; premium, cohesive design language across all screens. Friendly, encouraging copy in voter-facing screens (e.g., "Ready to vote", "See you soon!" on sign-out).
+- Production-grade, non-cookie-cutter; premium, cohesive design language across all screens. Friendly, encouraging copy in voter-facing screens.
+- **User rejects old "ceremonial/government" styling and copy** (dark navy banners, "THE CAPITOL DISPATCH", eagle crests, "SECURE NODE" hashes, "OFFICIAL RECORD", civic-duty badges, amendment citations, record-ID hash footers). Modern sites should speak plainly: "Search people" not "Search citizens", "Voter/Verified/conversations" not "CITIZEN NETWORK / E2EE ACTIVE / SECURE THREADS". Security badges belong in the voting flow, not a friends list.
 
 ## Visual design & UX direction
 
-- App-wide light glassmorphic style: soft slate backgrounds, white frosted cards/headers/tab bars, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Red reserved for destructive actions only. Avoid dark ceremonial styling.
-- Typography: Inter (UI) and a code font — both self-hosted as local variable font files (one file per family covers all weights).
+- App-wide light glassmorphic style: soft slate backgrounds, white frosted cards/headers/tab bars, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Red reserved for destructive actions only.
+- **Reference style: the Settings page** — bright, optimistic blue-gradient welcome card treatment. Profile and Find Your Friends were redesigned (2025) to match: Profile gets a blue-gradient hero with photo, name, friendly status pill ("Ready to vote" / "Ballot cast & sealed") and encouraging line; "Your progress" checklist (identity added, agency connected, ballot cast…), Details/About/Security sections. Find Your Friends gets a blue-gradient hero whose subtitle adapts to connection count; Discover/Requests/Messages tabs unchanged.
+- Typography: Inter (UI) and a code font — self-hosted local variable font files.
 - Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain and flags tampering.
 - Live Results shows a public audit badge verifying published tally against its decryption proof in real time (or warning loudly).
 - Social/chat: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders.
@@ -36,10 +38,10 @@
 - Live-test election: real vote cast and verified in ledger; poll through Dec 31, single-choice, open eligibility, clean build.
 - `docs/API.md` documents all six edge functions; `docs/OPERATIONS.md` covers backups, API-key policy (only public key ships to browsers), rate limits, analytics reading.
 - Admin gate (deployed): roster upload, roster wipe, reminders verify caller is a signed-in election admin server-side.
-- **Cookie policy (no cookies by design):** no cookies; sign-in persistence via private on-device session storage that clears on sign-out; device-kept display preferences; no third-party trackers — hence no cookie banner.
-- **HTTP security hardening:** CSP with no `unsafe-inline`/`data:` in script-src (one external bundle); `nosniff`, frame-blocking, referrer headers via `_headers` file; COEP `credentialless`; build-time SRI on bundle + stylesheet. Header delivery depends on host (Netlify via Bolt one-click).
-- **style-src lesson (important regression fixed):** the earlier full `style-src` lockdown broke the entire app's appearance — the compiled stylesheet was blocked, rendering raw unstyled content, and build checks only verified headers, not visual output. Fix restored a style allowance (one `unsafe-inline` in style-src accepted; Observatory loses a few points). Accepted trade-off: usability over scanner score. Rewriting hundreds of inline styles into stylesheets to remove the allowance safely would be a larger project (offered, not requested). Always verify visual rendering after CSP changes.
-- Fonts self-hosted locally (no third-party font fetches); app loads nothing outside its origin and Supabase.
+- **Cookie policy (no cookies by design):** sign-in persistence via private on-device session storage clearing on sign-out; device-kept display preferences; no third-party trackers — no cookie banner.
+- **HTTP security hardening:** CSP with no `unsafe-inline`/`data:` in script-src; `nosniff`, frame-blocking, referrer headers via `_headers`; COEP `credentialless`; build-time SRI on bundle + stylesheet. Header delivery depends on host (Netlify via Bolt one-click).
+- **style-src lesson:** full `style-src` lockdown broke the app's appearance (compiled stylesheet blocked). Fix restored one `unsafe-inline` in style-src — accepted trade-off of usability over scanner score. Always verify visual rendering after CSP changes.
+- Fonts self-hosted locally; app loads nothing outside its origin and Supabase.
 - Section components should receive saved flags via props rather than reaching into parent state.
 
 ## Open questions & assumptions
@@ -51,5 +53,6 @@
 - Open: whether eligibility checks are fully wired end-to-end for SSO users.
 - Open: chat backend (Supabase realtime?) and friends data source for the directory.
 - Open: whether Simple mode should also relax admin-side monitoring/audit logging.
-- Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish — Observatory will flag the style allowance.
+- Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish.
 - Assumption: Candidate Management not needed again; rationale unclear.
+- Open: audit remaining screens for leftover ceremonial copy/dark banners now that Profile and Connect are migrated to the Settings look.

@@ -3,7 +3,7 @@ import {
   ArrowLeft, UserPlus, Check, Clock, X,
   Search, Loader2, Vote as VoteIcon, MessageCircle, Bell, UserCircle, Settings as SettingsIcon,
   Lock, Building2, ChevronRight, ShieldCheck, Fingerprint,
-  Filter, ArrowUpDown, AlertCircle,
+  Filter, ArrowUpDown, AlertCircle, Sparkles,
 } from 'lucide-react';
 import {
   supabase,
@@ -21,31 +21,27 @@ interface Props {
   onOpenSettings: () => void;
 }
 
-/* ── Premium palette: deep navy + gold accent on soft slate ── */
-const BG_GRAD = 'linear-gradient(180deg, #f0f4f8 0%, #e8eef5 40%, #dde7f0 100%)';
+/* ── Light palette (matches app-wide glassmorphic style) ── */
 const PANEL = '#ffffff';
-const PANEL_SOFT = '#f1f5f9';
 const BORDER = 'rgba(15,23,42,0.08)';
 const BORDER_ACCENT = 'rgba(0,102,255,0.20)';
 const TEXT = '#102a43';
 const TEXT_DIM = '#64748b';
-const TEXT_MUTED = '#94a3b8';
 const ACCENT = '#0066ff';
 const ACCENT_DARK = '#0052cc';
 const ACCENT_SOFT = 'rgba(0,102,255,0.06)';
+const TEXT_MUTED = '#94a3b8';
+const PANEL_SOFT = '#f1f5f9';
+const MONO = "'JetBrains Mono', monospace";
+const SERIF = "'Playfair Display', serif";
 const RED = '#b31942';
 const GREEN = '#10b981';
 const CYAN = '#0ea5e9';
 const AMBER = '#f59e0b';
 
-const MONO = "'JetBrains Mono', monospace";
-const SANS = "'Inter', sans-serif";
-const SERIF = "'Playfair Display', serif";
-
 const CLEARANCE_LEVELS = ['Public Trust', 'Confidential', 'Secret', 'Top Secret'];
 
-const CLEARANCE_ORDER: Record<string, number> = {
-  'Top Secret': 4, 'Secret': 3, 'Confidential': 2, 'Public Trust': 1,
+const CLEARANCE_ORDER: Record<string, number> = {  'Top Secret': 4, 'Secret': 3, 'Confidential': 2, 'Public Trust': 1,
 };
 
 const CLEARANCE_COLORS: Record<string, string> = {
@@ -252,17 +248,9 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
   }).filter(Boolean) as Profile[];
 
   const activeFilterCount = (filterClearance ? 1 : 0) + (filterAgency ? 1 : 0) + (filterEncryption ? 1 : 0);
-  const sessionHash = useRef(fakeHash(16)).current;
 
   return (
-    <div className="fixed inset-0 overflow-y-auto cd-scroll relative" style={{ background: BG_GRAD, fontFamily: SANS }}>
-      {/* Top accent stripe */}
-      <div className="flex h-1">
-        <div className="flex-1" style={{ background: RED }} />
-        <div className="flex-1" style={{ background: '#102a43' }} />
-        <div className="flex-1" style={{ background: ACCENT }} />
-      </div>
-
+    <div className="fixed inset-0 overflow-y-auto cd-scroll relative bg-gradient-to-b from-slate-50 via-white to-blue-50/60">
       {/* Header */}
       <header
         className="relative flex items-center justify-between px-4 sm:px-5 py-3 sticky top-0 z-30"
@@ -275,49 +263,34 @@ export default function ConnectPeople({ onBack, currentUserId, onOpenChat, onOpe
           <span className="text-xs font-medium">Back</span>
         </button>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full" style={{ background: GREEN, animation: 'cc-pulse-dot 2s infinite' }} />
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: TEXT, fontFamily: MONO }}>
-              Encrypted
-            </span>
-          </div>
           {unreadCount > 0 && (
             <span className="flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
-              style={{ background: 'rgba(179,25,66,0.10)', color: RED, fontFamily: MONO, border: '1px solid rgba(179,25,66,0.2)' }}>
+              style={{ background: 'rgba(0,102,255,0.08)', color: ACCENT_DARK, border: '1px solid rgba(0,102,255,0.2)' }}>
               <Bell size={10} /> {unreadCount}
             </span>
           )}
         </div>
       </header>
 
-      {/* Title block — premium hero with gradient + glow */}
-      <div className="relative px-4 sm:px-5 py-7 overflow-hidden flex items-center gap-4"
-        style={{ background: 'linear-gradient(135deg, #102a43 0%, #1a3a5c 50%, #0d2240 100%)', borderBottom: `1px solid ${BORDER}` }}>
-        {/* Subtle radial glow */}
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at 80% 30%, rgba(0,102,255,0.15) 0%, transparent 60%)' }} />
-        {/* Eagle crest */}
-        <div className="flex-shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center relative"
-          style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', backdropFilter: 'blur(8px)' }}>
-          <img
-            src="/assets/images/eagle.jpeg"
-            alt="Federal seal"
-            className="object-contain rounded-xl"
-            style={{ width: 40, height: 40, filter: 'brightness(0.9) contrast(1.1)', opacity: 0.9 }}
-          />
-        </div>
+      {/* Title block — friendly blue gradient hero */}
+      <div className="relative px-4 sm:px-6 py-7 overflow-hidden bg-gradient-to-br from-primary-600 via-primary-500 to-sky-400">
+        <div className="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none" />
+        <div className="absolute right-10 -bottom-14 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
 
         <div className="flex flex-col items-start relative">
           <div className="flex items-center gap-2">
-            <ShieldCheck size={12} style={{ color: ACCENT }} />
-            <span className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: ACCENT, fontFamily: MONO }}>
-              THE CAPITOL DISPATCH
+            <Sparkles size={13} className="text-white/90" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/85">
+              Connect
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1" style={{ color: '#ffffff', fontFamily: SERIF }}>
+          <h1 className="text-xl sm:text-2xl font-bold leading-tight mt-1 text-white">
             Find Your Friends
           </h1>
-          <p className="text-[10px] mt-1" style={{ color: 'rgba(255,255,255,0.55)', fontFamily: MONO }}>
-            SECURE NODE: {sessionHash.slice(0, 8)} · E2EE ACTIVE
+          <p className="text-xs mt-1.5 text-white/90 max-w-md leading-relaxed">
+            {acceptedProfiles.length > 0
+              ? `You're connected with ${acceptedProfiles.length} ${acceptedProfiles.length === 1 ? 'person' : 'people'} — say hi or start a conversation.`
+              : 'Discover classmates on the voter list and send them a connection request.'}
           </p>
         </div>
       </div>
@@ -440,7 +413,6 @@ function ToastNotification({ toast, onDismiss, onView }: {
         background: PANEL,
         border: `1px solid ${BORDER_ACCENT}`,
         boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-        fontFamily: SANS,
       }}
       onClick={onView}
     >
@@ -520,7 +492,7 @@ function DirectoryTab({
       <div className="flex gap-2 mb-4">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: TEXT_MUTED }} />
-          <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search citizens…"
+          <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search people…"
             className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-shadow focus:shadow-md"
             style={{ background: PANEL, border: `1px solid ${BORDER}`, color: TEXT }} />
         </div>
@@ -610,7 +582,7 @@ function DirectoryTab({
       {/* Result count + status */}
       <div className="flex items-center justify-between mb-3">
         <p className="text-[11px]" style={{ color: TEXT_DIM }}>
-          <span style={{ color: ACCENT_DARK, fontWeight: 700 }}>{profiles.length}</span> / {allCount} citizens
+          <span style={{ color: ACCENT_DARK, fontWeight: 700 }}>{profiles.length}</span> / {allCount} people
         </p>
         <span className="flex items-center gap-1.5 text-[10px] font-medium" style={{ color: GREEN, fontFamily: MONO }}>
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: GREEN, animation: 'cc-pulse-dot 2s infinite' }} /> ONLINE
@@ -625,7 +597,7 @@ function DirectoryTab({
             <Search size={24} style={{ color: TEXT_DIM }} />
           </div>
           <p className="text-xs" style={{ color: TEXT_DIM }}>
-            {search || activeFilterCount > 0 ? 'No matches found' : 'No citizens yet'}
+            {search || activeFilterCount > 0 ? 'No matches found' : 'No people here yet'}
           </p>
         </div>
       ) : (
@@ -874,9 +846,9 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
       <div className="px-4 sm:px-6 pt-6 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.28em]" style={{ color: ACCENT, fontFamily: MONO }}>THE CAPITOL DISPATCH</p>
-            <h2 className="mt-1 text-2xl font-semibold" style={{ color: TEXT, fontFamily: SERIF }}>Messages</h2>
-            <p className="mt-1 text-[11px]" style={{ color: TEXT_DIM }}>Private conversations across the citizen network.</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: ACCENT }}>Messages</p>
+            <h2 className="mt-1 text-2xl font-semibold text-slate-800">Your conversations</h2>
+            <p className="mt-1 text-[11px] text-slate-400">Private chats with people you're connected with.</p>
           </div>
           <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full" style={{ background: ACCENT_SOFT, border: '1px solid rgba(0,102,255,0.18)' }}>
             <MessageCircle size={19} style={{ color: ACCENT }} />
@@ -892,7 +864,7 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
 
       <div className="flex items-center gap-2 px-4 sm:px-6 pb-4">
         <span className="rounded-full px-3 py-1.5 text-[10px] font-bold" style={{ background: ACCENT_SOFT, color: ACCENT_DARK, fontFamily: MONO }}>ALL MESSAGES</span>
-        <span className="text-[10px]" style={{ color: TEXT_MUTED, fontFamily: MONO }}>{visibleConnections.length} SECURE THREAD{visibleConnections.length === 1 ? '' : 'S'}</span>
+        <span className="text-[10px] text-slate-400">{visibleConnections.length} conversation{visibleConnections.length === 1 ? '' : 's'}</span>
       </div>
 
       <div className="border-t" style={{ borderColor: BORDER }}>
@@ -911,11 +883,11 @@ function CommsTab({ connections, onOpenChat, onOpenProfile }: {
                   <p className="truncate text-sm font-semibold" style={{ color: TEXT }}>{displayName}</p>
                   {p.key_fingerprint && <ShieldCheck size={13} style={{ color: CYAN, flexShrink: 0 }} />}
                 </div>
-                <p className="mt-1 truncate text-xs" style={{ color: TEXT_DIM }}>{p.official_title || `@${p.username}`} · Secure channel ready</p>
+                <p className="mt-1 truncate text-xs text-slate-400">{p.official_title || `@${p.username}`}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: clearanceColor, fontFamily: MONO }}>{p.clearance_level || 'CITIZEN NETWORK'}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: clearanceColor }}>{p.clearance_level || 'Voter'}</span>
                   <span className="h-1 w-1 rounded-full" style={{ background: BORDER }} />
-                  <span className="text-[9px]" style={{ color: TEXT_MUTED, fontFamily: MONO }}>E2EE ACTIVE</span>
+                  <span className="text-[9px] text-slate-400"><ShieldCheck size={10} className="inline mr-1" />Verified</span>
                 </div>
               </div>
               <ChevronRight size={17} className="flex-shrink-0 transition-transform group-hover:translate-x-1" style={{ color: TEXT_MUTED }} />

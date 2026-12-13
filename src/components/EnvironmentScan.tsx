@@ -3,7 +3,6 @@ import {
   Camera, Mic, Wifi, CheckCircle, AlertCircle, Loader2,
   Video, ShieldAlert, X, RefreshCw, ScanFace, MonitorOff,
 } from 'lucide-react';
-import { ScanFace } from 'lucide-react';
 import { detectFaces, getLargestFaceRatio, getFaceModel } from '@/lib/faceDetection';
 import { AudioAnalyzer, type AudioThreat } from '@/lib/audioAnalysis';
 import { loadDeviceModel, detectDevicesInVideo } from '@/lib/deviceModel';

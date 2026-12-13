@@ -1,8 +1,8 @@
 import { useState, useRef } from 'react';
 import {
   ArrowLeft, Camera, Loader2, Edit2, Check, X, Vote as VoteIcon,
-  Calendar, AtSign, ShieldCheck, Fingerprint, Building2, BadgeCheck,
-  KeyRound, Lock, Save, AlertCircle, Award, CheckCircle2, Circle,
+  Calendar, AtSign, ShieldCheck, BadgeCheck,
+  Save, AlertCircle, Award, CheckCircle2, Circle,
 } from 'lucide-react';
 import { uploadAvatar, updateProfile, type Profile } from '@/lib/supabase';
 
@@ -11,24 +11,6 @@ interface Props {
   profile: Profile;
   isOwn: boolean;
   onProfileUpdate: () => void;
-}
-
-const CLEARANCE_LEVELS = ['Public Trust', 'Confidential', 'Secret', 'Top Secret'];
-const AGENCY_PRESETS = [
-  'Department of State', 'Department of Defense', 'Department of Justice',
-  'Department of Homeland Security', 'Department of Treasury', 'Department of Veterans Affairs',
-  'General Services Administration', 'Election Assistance Commission', 'Federal Bureau of Investigation',
-];
-
-function generateFingerprint(): string {
-  const hex = '0123456789ABCDEF';
-  const parts: string[] = [];
-  for (let i = 0; i < 8; i++) {
-    let part = '';
-    for (let j = 0; j < 4; j++) part += hex[Math.floor(Math.random() * 16)];
-    parts.push(part);
-  }
-  return parts.join(':');
 }
 
 export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }: Props) {
@@ -41,24 +23,20 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
 
   const [draft, setDraft] = useState({
     full_legal_name: profile.full_legal_name ?? '',
-    agency_id: profile.agency_id ?? '',
-    clearance_level: profile.clearance_level ?? '',
     official_title: profile.official_title ?? '',
-    key_fingerprint: profile.key_fingerprint ?? '',
     bio: profile.bio ?? '',
   });
 
   const joinDate = new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const displayName = profile.full_legal_name || profile.nickname;
 
-  const credsFilled = [profile.full_legal_name, profile.agency_id, profile.clearance_level, profile.official_title, profile.key_fingerprint, profile.bio].filter(Boolean).length;
-  const credPct = Math.round((credsFilled / 6) * 100);
+  const credsFilled = [profile.full_legal_name, profile.official_title, profile.bio].filter(Boolean).length;
+  const credPct = Math.round((credsFilled / 3) * 100);
 
   const steps = [
-    { label: 'Identity added', done: !!profile.full_legal_name },
-    { label: 'Agency connected', done: !!profile.agency_id },
-    { label: 'Clearance set', done: !!profile.clearance_level },
-    { label: 'Encryption key ready', done: !!profile.key_fingerprint },
+    { label: 'Name added', done: !!profile.full_legal_name },
+    { label: 'Title set', done: !!profile.official_title },
+    { label: 'Introduction written', done: !!profile.bio },
     { label: 'Ballot cast', done: profile.has_voted },
   ];
   const completedSteps = steps.filter(s => s.done).length;
@@ -84,10 +62,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
     setSaving(true);
     const { error: err } = await updateProfile({
       full_legal_name: draft.full_legal_name.trim() || null,
-      agency_id: draft.agency_id.trim() || null,
-      clearance_level: draft.clearance_level || null,
       official_title: draft.official_title.trim() || null,
-      key_fingerprint: draft.key_fingerprint.trim() || null,
       bio: draft.bio.trim() || null,
     });
     if (err) setError(err);
@@ -103,10 +78,7 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
   function startEdit() {
     setDraft({
       full_legal_name: profile.full_legal_name ?? '',
-      agency_id: profile.agency_id ?? '',
-      clearance_level: profile.clearance_level ?? '',
       official_title: profile.official_title ?? '',
-      key_fingerprint: profile.key_fingerprint ?? '',
       bio: profile.bio ?? '',
     });
     setEditing(true);
@@ -180,14 +152,14 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
           )}
           <p className="relative mt-1 text-[12px] leading-relaxed text-white/90">
             {profile.has_voted
-              ? 'Thanks for making your voice heard — your ballot is anonymous and safely counted.'
-              : 'Complete your profile and your vote will be encrypted on your device the moment you cast it.'}
+              ? 'Thanks for making your voice heard — your ballot is in and counted.'
+              : 'Add a few details so friends can recognize you, then cast your ballot when the election opens.'}
           </p>
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <StatCard icon={<Award size={15} />} label="Profile" value={`${credPct}%`} sub={`${credsFilled}/6 details`} tone="primary" />
+          <StatCard icon={<Award size={15} />} label="Profile" value={`${credPct}%`} sub={`${credsFilled}/3 details`} tone="primary" />
           <StatCard icon={<CheckCircle2 size={15} />} label="Progress" value={`${completedSteps}/${steps.length}`} sub={completedSteps === steps.length ? 'All done' : 'In progress'} tone="success" />
           <StatCard icon={<Calendar size={15} />} label="Member" value={joinDate.split(' ')[0]} sub={joinDate.split(' ')[1] ?? ''} tone="sky" />
         </div>
@@ -227,28 +199,10 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
               <div className="space-y-4">
                 <EditField label="Full name" value={draft.full_legal_name} onChange={v => setDraft({ ...draft, full_legal_name: v })} placeholder="Your name" />
                 <EditField label="Title" value={draft.official_title} onChange={v => setDraft({ ...draft, official_title: v })} placeholder="e.g. Student body candidate" />
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Agency / Department</label>
-                  <select value={draft.agency_id} onChange={e => setDraft({ ...draft, agency_id: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
-                    <option value="">— Select agency —</option>
-                    {AGENCY_PRESETS.map(a => <option key={a} value={a}>{a}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1.5">Clearance level</label>
-                  <select value={draft.clearance_level} onChange={e => setDraft({ ...draft, clearance_level: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl text-sm text-slate-800 bg-slate-50 border border-slate-200 outline-none transition-colors focus:border-primary-400 focus:bg-white">
-                    <option value="">— Select level —</option>
-                    {CLEARANCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-                  </select>
-                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
-                <DataField icon={<Building2 size={14} />} label="Agency" value={profile.agency_id || 'Not set'} />
-                <DataField icon={<Lock size={14} />} label="Clearance" value={profile.clearance_level || 'Not set'} />
-                <DataField icon={<BadgeCheck size={14} />} label="Affiliation" value={profile.party_affiliation || 'Unaffiliated'} />
+                <DataField icon={<BadgeCheck size={14} />} label="School" value={profile.party_affiliation || 'Not set'} />
                 <DataField icon={<Calendar size={14} />} label="Joined" value={joinDate} />
               </div>
             )}
@@ -269,40 +223,6 @@ export default function ProfilePage({ onBack, profile, isOwn, onProfileUpdate }:
               <p className="text-sm leading-relaxed text-slate-700">{profile.bio}</p>
             ) : (
               <p className="text-sm text-slate-400">Nothing here yet — add a short introduction so friends can find you.</p>
-            )}
-          </div>
-        </Section>
-
-        {/* Security */}
-        <Section icon={<Fingerprint size={14} />} title="Security" isLast>
-          <div className="px-5 py-4 flex items-center gap-4">
-            <div className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-sky-50 text-sky-600">
-              <KeyRound size={15} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-800">Encryption key</p>
-              {editing ? (
-                <div className="flex items-center gap-2 mt-1.5">
-                  <input type="text" value={draft.key_fingerprint} onChange={e => setDraft({ ...draft, key_fingerprint: e.target.value })}
-                    placeholder="Your key fingerprint…"
-                    className="flex-1 px-2.5 py-1.5 rounded-lg text-xs text-slate-800 bg-slate-50 border border-slate-200 outline-none focus:border-primary-400 focus:bg-white" />
-                  <button onClick={() => setDraft({ ...draft, key_fingerprint: generateFingerprint() })}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase rounded-lg bg-primary-50 text-primary-700 border border-primary-100 transition-colors hover:bg-primary-100">
-                    <KeyRound size={10} /> Generate
-                  </button>
-                </div>
-              ) : (
-                <p className="text-[11px] mt-0.5 text-slate-400 truncate">
-                  {profile.key_fingerprint ? profile.key_fingerprint : 'No key yet — generate one to verify your votes.'}
-                </p>
-              )}
-            </div>
-            {!editing && (
-              <span className={`flex-shrink-0 text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${profile.key_fingerprint
-                ? 'bg-success-50 border border-success-200 text-success-700'
-                : 'bg-slate-100 border border-slate-200 text-slate-500'}`}>
-                {profile.key_fingerprint ? 'Ready' : 'Not set'}
-              </span>
             )}
           </div>
         </Section>

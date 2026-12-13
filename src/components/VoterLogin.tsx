@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, UserPlus, Loader2, ShieldCheck, Fingerprint, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { EnvironmentScanIcon } from '@/components/votePlaceholders';
+import { ChevronRight, UserPlus, Loader2, ShieldCheck, Fingerprint, CheckCircle2, ArrowLeft, Vote } from 'lucide-react';
 import { registerFingerprint, isFingerprintSignInAvailable } from '@/lib/passkeys';
 import { fetchSsoEnabled, signInWithGoogle } from '@/lib/supabase';
 
@@ -65,7 +64,7 @@ export default function VoterLogin({ isSignedIn, account, onNext, onOpenAccount,
         <div className="p-5 sm:p-8 pt-12">
           <div className="flex justify-center mb-5">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-600 to-sky-400 flex items-center justify-center shadow-lg shadow-primary-500/25">
-              <EnvironmentScanIcon />
+              <Vote size={26} className="text-white" />
             </div>
           </div>
 

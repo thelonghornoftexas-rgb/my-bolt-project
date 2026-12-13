@@ -223,8 +223,8 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
             </div>
             <p className="relative mt-4 text-[12px] leading-relaxed text-white/90">
               {profile.has_voted
-                ? 'Your ballot is encrypted, anonymous, and safely counted. Your receipt code lets you verify it any time.'
-                : 'Your account is protected end-to-end. Whenever you are ready, your ballot will be encrypted on your device before it ever leaves.'}
+                ? 'Your ballot is in and counted. Your receipt code lets you check it any time.'
+                : 'Everything is set up. When you are ready, pick your candidate and make your voice heard.'}
             </p>
           </div>
 
@@ -309,27 +309,13 @@ export default function SettingsPage({ onBack, profile, onSignOut, onProfileUpda
             </div>
           </SettingsSection>
 
-          {/* Security & Authentication */}
-          <SettingsSection icon={<Lock size={14} />} title="Security">
-            <MandatoryRow icon={<Fingerprint size={16} />} label="Biometric verification" description="Fingerprint or Face ID confirms it is really you before every ballot" />
-            <ToggleRow icon={<Smartphone size={16} />} label="Auto session lock" description="Lock your voting session after 10 minutes of inactivity" checked={settings.autoSessionLock} onChange={v => update('autoSessionLock', v)} />
-            <InfoRow icon={<KeyRound size={16} />} label="Public key fingerprint" value={profile.key_fingerprint ? `${profile.key_fingerprint.slice(0, 24)}…` : 'Not configured'} status={profile.key_fingerprint ? 'Verified' : 'Pending'} statusOk={!!profile.key_fingerprint} isLast />
+          {/* Account details */}
+          <SettingsSection icon={<Bell size={14} />} title="Notifications">
+            <ToggleRow icon={<Bell size={16} />} label="Vote receipt alerts" description="A friendly confirmation the moment your ballot is sealed" checked={settings.voteReceiptAlerts} onChange={v => update('voteReceiptAlerts', v)} />
+            <ToggleRow icon={<ShieldCheck size={16} />} label="Ballot updates" description="A friendly heads-up when your receipt is verified" checked={settings.encryptionNotifications} onChange={v => update('encryptionNotifications', v)} isLast />
           </SettingsSection>
 
           {/* Notifications */}
-          <SettingsSection icon={<Bell size={14} />} title="Notifications">
-            <ToggleRow icon={<Bell size={16} />} label="Vote receipt alerts" description="A friendly confirmation the moment your ballot is sealed" checked={settings.voteReceiptAlerts} onChange={v => update('voteReceiptAlerts', v)} />
-            <ToggleRow icon={<ShieldCheck size={16} />} label="Encryption notices" description="Hear about it whenever your encryption keys are accessed or rotated" checked={settings.encryptionNotifications} onChange={v => update('encryptionNotifications', v)} isLast />
-          </SettingsSection>
-
-          {/* Privacy & Data */}
-          <SettingsSection icon={<Eye size={14} />} title="Privacy &amp; data">
-            <InfoRow icon={<FileText size={16} />} label="Ballot anonymity" value="Your vote is sealed and never linked back to you" status="Always on" statusOk />
-            <InfoRow icon={<Globe size={16} />} label="Profile visibility" value={profile.party_affiliation ? `Affiliation visible as ${profile.party_affiliation}` : 'Unaffiliated'} status="Visible" statusOk={false} />
-            <InfoRow icon={<EyeOff size={16} />} label="Vote history" value={profile.has_voted ? '1 ballot on record (anonymous)' : 'No ballots on record'} status={profile.has_voted ? 'Sealed' : 'Empty'} statusOk={profile.has_voted} isLast />
-          </SettingsSection>
-
-          {/* Accessibility */}
           <SettingsSection icon={<Volume2 size={14} />} title="Accessibility">
             <ToggleRow icon={<Eye size={16} />} label="Large text" description="Bigger, easier-to-read ballot and interface text" checked={settings.largeText} onChange={v => update('largeText', v)} />
             <ToggleRow icon={<EyeOff size={16} />} label="High contrast" description="Stronger contrast between text and background" checked={settings.highContrast} onChange={v => update('highContrast', v)} />

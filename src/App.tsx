@@ -22,6 +22,7 @@ import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
 import SecurityFailure from '@/components/SecurityFailure';
 import NotFound from '@/components/NotFound';
 import LegalPage from '@/components/LegalPage';
+import SiteFooter from '@/components/SiteFooter';
 import DeleteAccount from '@/components/DeleteAccount';
 import Onboarding from '@/components/Onboarding';
 import CookieBanner from '@/components/CookieBanner';
@@ -73,6 +74,7 @@ type Screen =
   | 'cookies'
   | 'refund'
   | 'about'
+  | 'dpa'
   | 'delete-account'
   | 'security-failure';
 
@@ -919,6 +921,8 @@ export default function App() {
       return <LegalPage kind="refund" onBack={() => navigate(prevScreen)} />;
     case 'about':
       return <LegalPage kind="about" onBack={() => navigate(prevScreen)} />;
+    case 'dpa':
+      return <LegalPage kind="dpa" onBack={() => navigate(prevScreen)} />;
     case 'delete-account':
       if (!profile) { setScreen('home'); return null; }
       return <DeleteAccount onBack={() => navigate(prevScreen)} onDeleted={handleAccountDeleted} />;
@@ -934,6 +938,12 @@ export default function App() {
       <div key={screen} className={animClass}>
       {screenContent}
       </div>
+      {screen === 'home' && (
+        <SiteFooter
+          onOpen={kind => { setPrevScreen('home'); navigate(kind); }}
+          onContact={() => { /* mailto handled natively; fallback no-op */ }}
+        />
+      )}
       {gazeWarning && showSecurityMonitor && (
         <div className="fixed top-0 left-0 right-0 z-[55] pointer-events-none">
           <div className="mx-auto max-w-2xl mt-2 px-4 pointer-events-auto">

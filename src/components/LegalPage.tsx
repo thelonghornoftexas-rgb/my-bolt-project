@@ -1,25 +1,35 @@
 interface LegalPageProps {
-  kind: 'privacy' | 'terms' | 'cookies' | 'refund' | 'about';
+  kind: 'privacy' | 'terms' | 'cookies' | 'refund' | 'about' | 'dpa';
   onBack: () => void;
 }
 
-const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; sections: { heading: string; body: string[] }[] }> = {
+const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; sections: { heading: string; body: string[] }[]; table?: { name: string; purpose: string; expires: string }[] }> = {
   privacy: {
     title: 'Privacy Policy',
-    updated: 'December 12, 2026',
+    updated: 'December 14, 2026',
     sections: [
       {
         heading: 'What we collect',
         body: [
-          'CivicPulse collects the minimum information needed to run a secure election: a username you choose, a nickname, a password (stored only as an irreversible hash), your self-declared age range, and anonymous usage statistics such as which screens are visited.',
+          'CivicPulse collects the minimum information needed to run a secure election: a username you choose, a nickname, a password (stored only as an irreversible hash), your self-declared age range, and — only if you allow it in the stats banner — anonymous usage statistics such as which screens are visited.',
           'We never store your birthdate — only a coarse age range, used solely to apply minor-privacy protections. We do not collect phone numbers, addresses, or government identification.',
+          'Election organizers upload what is needed to verify who may vote: voter email addresses or access codes, and voter names where the election’s eligibility mode uses a roster. Organizers control this data and can export or erase it at any time.',
         ],
       },
       {
-        heading: 'Ballot secrecy',
+        heading: 'How voter anonymity works',
         body: [
-          'Your vote is encrypted on your own device before it is sent anywhere. Ballots are stored anonymously: no record connects your account to your vote. Each ballot is sealed with end-to-end public-key encryption and counted without ever being decrypted individually — in elections where the stronger homomorphic engine is active, ballots are even tallied in their encrypted state.',
+          'Eligibility checks and ballot choices are kept separate. When you sign in, the system records that you are eligible and, after you vote, that you have voted — but ballots themselves are stored anonymously: no record connects your account to your vote.',
+          'Your vote is encrypted on your own device before it is sent anywhere. Each ballot is sealed with end-to-end public-key encryption and counted without ever being decrypted individually — in elections where the stronger homomorphic engine is active, ballots are even tallied in their encrypted state.',
           'A tamper-evident receipt code lets you confirm your ballot was recorded — without revealing what it says.',
+        ],
+      },
+      {
+        heading: 'Student & educational data (FERPA / COPPA)',
+        body: [
+          'Student data is never sold, never used for advertising, and never shared with third parties. Education records such as voter rosters belong to the school or organization that uploaded them — not to CivicPulse.',
+          'School administrators control their own election data: they decide who is on the voter list, can export or delete it, and are responsible for any parental-consent requirements at their institution.',
+          'We collect no birthdates. For participants under 13, the app asks the school to confirm consent per its own policy. Age signals from the App Store or Google Play are honored where provided. Camera and microphone analysis in high-security elections runs on the voter’s device only — recordings are never uploaded.',
         ],
       },
       {
@@ -35,40 +45,41 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
         ],
       },
       {
-        heading: 'Your choices',
+        heading: 'How long we keep data',
         body: [
-          'You may delete your account at any time from Settings. Deleting your account removes your profile, messages, and connections. Anonymous ballots already cast remain counted but stay permanently disconnected from any identity.',
+          'Account profiles last as long as you keep your account. Voter rosters are purged automatically after results are certified. Ballots and their receipts are kept only as long as the election’s organizer needs them for verification and auditing, then deleted with the election.',
+          'You may request deletion of your account or data at any time: delete your own account from Settings, or contact your election administrator for anything tied to a specific election. Organizers can request full deletion of their election data through support.',
         ],
       },
       {
         heading: 'Contact',
         body: [
-          'Questions about this policy can be sent to your election administrator, who manages this CivicPulse deployment.',
+          'Questions about this policy can be sent to support@yourdomain.com (placeholder — replace with your real support address before publishing), or to your election administrator, who manages this CivicPulse deployment.',
         ],
       },
     ],
   },
   cookies: {
-    title: 'Cookie Policy',
-    updated: 'December 13, 2026',
+    title: 'Cookie & Storage Notice',
+    updated: 'December 14, 2026',
     sections: [
       {
-        heading: 'Short version: no cookies, and stats only with your okay',
+        heading: 'No cookies, no banner needed for them',
         body: [
-          'CivicPulse does not use cookies — not for sign-in, not for analytics, not for anything else. When you first visit, a small banner asks whether you allow anonymous usage statistics. Nothing is collected until you choose Allow, and choosing “No thanks” keeps stats off.',
+          'CivicPulse sets no advertising or tracking cookies of any kind — the app is entirely free of third-party cookies. Because everything stored below is strictly necessary for the app to work or is a private on-device preference, no intrusive “Accept Cookies” popup is required.',
+          'When you first visit, a small banner asks whether you allow anonymous usage statistics. Nothing is collected until you choose Allow, and choosing “No thanks” keeps stats off.',
+        ],
+      },
+      {
+        heading: 'Everything stored on your device',
+        body: [
+          'The table below lists every item this app writes to your browser storage — there are no others. All are kept in your browser’s local storage, a private area of your own device that websites cannot read from each other.',
         ],
       },
       {
         heading: 'How sign-in works without cookies',
         body: [
-          'Most websites remember that you are signed in using a small file called a cookie. CivicPulse instead keeps your sign-in session in your browser\u2019s local storage, which is a private area of your own device that websites you visit cannot read from each other.',
-          'This session data never leaves your device except when talking directly to the election server, and signing out erases it. You can also wipe it any time by clearing your browser\u2019s site data.',
-        ],
-      },
-      {
-        heading: 'What else is stored on your device',
-        body: [
-          'Your interface preferences (larger text, high contrast, reduced motion), whether you have seen the welcome tour, and your stats choice from the banner are also kept in local storage. These are convenience settings only — nothing personal, nothing that identifies you to anyone else.',
+          'Most websites remember that you are signed in using a small file called a cookie. CivicPulse instead keeps your sign-in session in local storage, which never leaves your device except when talking directly to the election server. Signing out erases it; unchecking “Remember me” at sign-in keeps it for the current tab only.',
         ],
       },
       {
@@ -151,24 +162,30 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
   },
   terms: {
     title: 'Terms of Service',
-    updated: 'December 12, 2026',
+    updated: 'December 14, 2026',
     sections: [
       {
         heading: 'Acceptance',
         body: [
-          'By creating a CivicPulse account or casting a ballot, you agree to these terms. CivicPulse is an independent platform for schools and private organizations — it is not affiliated with any government election authority.',
+          'By creating a CivicPulse account or casting a ballot, you agree to these terms. CivicPulse is an independent platform for schools, colleges, and corporate organizations — it is not affiliated with any government election authority.',
         ],
       },
       {
         heading: 'One voter, one ballot',
         body: [
-          'You may vote only once per election, only from your own account, and only if you are eligible under the election\'s rules. Attempting to vote multiple times, share accounts, or interfere with the election may result in removal and reporting to your election administrator.',
+          'You may vote only once per election, only from your own account, and only if you are eligible under the election’s rules. Attempting to vote multiple times, sharing accounts, or otherwise interfering with the election may result in removal and reporting to your election administrator.',
         ],
       },
       {
         heading: 'Acceptable use',
         body: [
-          'Do not attempt to break, probe, or circumvent the platform\'s security controls. Do not upload malicious content, harass other voters in chat, or impersonate other people. Content you post in chat must follow your school or organization\'s code of conduct.',
+          'Do not attempt to break, probe, or circumvent the platform’s security controls. Do not use bots or automated tools to vote, scrape, or interact with the platform. Do not upload malicious content, harass other voters in chat, or impersonate other people. Content you post in chat must follow your school or organization’s code of conduct.',
+        ],
+      },
+      {
+        heading: 'Organizers are responsible for eligibility',
+        body: [
+          'The school, college, or company running an election is solely responsible for deciding who may vote, verifying voter eligibility, and configuring poll options (candidates, questions, dates, and security level) correctly. CivicPulse enforces the rules as configured but does not independently verify that each voter qualifies under the organization’s own rules.',
         ],
       },
       {
@@ -180,13 +197,13 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
       {
         heading: 'Election results',
         body: [
-          'Results are produced by cryptographic tallying with public verification proofs. CivicPulse provides the tally as recorded by the system; your election administrator is responsible for the election\'s official outcome.',
+          'Results are produced by cryptographic tallying with public verification proofs. CivicPulse provides the tally as recorded by the system; your election administrator is responsible for the election’s official outcome.',
         ],
       },
       {
-        heading: 'No warranty; liability',
+        heading: 'No warranty; limitation of liability',
         body: [
-          'The service is provided "as is." To the fullest extent permitted by law, CivicPulse is not liable for indirect or consequential damages. Nothing in these terms limits liability that cannot be limited by law.',
+          'The service is provided "as is" and "as available," without warranties of any kind. To the fullest extent permitted by law, CivicPulse is not legally liable for disputed election results, errors in polls as configured by the organizer, or temporary service interruptions — and is not liable for indirect or consequential damages. Nothing in these terms limits liability that cannot be limited by law.',
         ],
       },
       {
@@ -197,7 +214,39 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
       },
     ],
   },
+  dpa: {
+    title: 'Data Processing Overview',
+    updated: 'December 14, 2026',
+    sections: [
+      {
+        heading: 'In plain English',
+        body: [
+          'Your organization owns its data. The voter lists, election questions, and results that a school, college, or company puts into CivicPulse belong to that organization — always. CivicPulse works on that data only to run the election, and never sells it, uses it for advertising, or shares it with third parties.',
+          'In legal terms, your organization is the data controller and CivicPulse acts strictly as a data processor, following your instructions to provide the voting service. This summary is for information only and does not replace a signed data processing agreement where one is required.',
+        ],
+      },
+      {
+        heading: 'What this means for schools and IT/HR teams',
+        body: [
+          'You decide what data goes in (voter emails or codes, names where a roster is used) and can export or delete it at any time. Voter rosters are purged automatically after results are certified.',
+          'Voter anonymity is structural: eligibility records and ballot choices are stored separately, so even organization admins cannot see how any individual voted.',
+          'Data lives in our own database in the region selected at deployment, protected by row-level access controls. Subprocessors are limited to the database and hosting provider (Supabase) and are listed on request.',
+          'For privacy requests, deletion requests, or a formal data processing agreement, contact support@yourdomain.com (placeholder — replace with your real support address before publishing).',
+        ],
+      },
+    ],
+  },
 };
+
+const STORAGE_ITEMS: { name: string; purpose: string; expires: string }[] = [
+  { name: 'sb-<project>-auth-token', purpose: 'Keeps you signed in between visits (only when "Remember me" is checked at sign-in). Contains no password.', expires: 'When you sign out, or when the session expires' },
+  { name: 'civicpulse_consent', purpose: 'Remembers whether you allowed anonymous usage statistics in the banner. Not written until you choose.', expires: 'Until you clear your browser site data' },
+  { name: 'votenandi_settings', purpose: 'Your interface preferences: larger text, high contrast, reduced motion, notification toggles.', expires: 'Until you clear your browser site data' },
+  { name: 'votenandi_onboarding_done', purpose: 'Remembers you have already seen the welcome tour so it is not shown again.', expires: 'Until you clear your browser site data' },
+  { name: 'nandi-button-pos', purpose: 'Remembers where you dragged the assistant button on the screen.', expires: 'Until you clear your browser site data' },
+  { name: 'votenandi.receipts', purpose: 'Your own copy of your ballot receipt codes, so you can look them up later. Never leaves your device.', expires: 'Until you clear your browser site data' },
+  { name: 'votenandi_device_id', purpose: 'A random ID for this device used by the security systems that block capture attempts and abuse. Contains no personal details.', expires: 'Until you clear your browser site data' },
+];
 
 export default function LegalPage({ kind, onBack }: LegalPageProps) {
   const page = CONTENT[kind];
@@ -228,6 +277,31 @@ export default function LegalPage({ kind, onBack }: LegalPageProps) {
             ))}
           </section>
         ))}
+        {kind === 'cookies' && (
+          <section className="mb-7">
+            <h2 className="text-sm font-bold text-primary-900 mb-2">Storage inventory</h2>
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50">
+                    <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Item</th>
+                    <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">What it is for</th>
+                    <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">When it expires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STORAGE_ITEMS.map(row => (
+                    <tr key={row.name} className="border-b border-slate-100 last:border-0">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-primary-800 break-all">{row.name}</td>
+                      <td className="px-4 py-3 text-xs text-slate-600 leading-relaxed">{row.purpose}</td>
+                      <td className="px-4 py-3 text-xs text-slate-600">{row.expires}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
       </article>
     </div>
   );

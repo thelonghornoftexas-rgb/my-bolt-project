@@ -53,9 +53,9 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
     updated: 'December 13, 2026',
     sections: [
       {
-        heading: 'Short version: we use no cookies',
+        heading: 'Short version: no cookies, and stats only with your okay',
         body: [
-          'CivicPulse does not use cookies — not for sign-in, not for analytics, not for anything else. There is no cookie banner because there is nothing to consent to.',
+          'CivicPulse does not use cookies — not for sign-in, not for analytics, not for anything else. When you first visit, a small banner asks whether you allow anonymous usage statistics. Nothing is collected until you choose Allow, and choosing “No thanks” keeps stats off.',
         ],
       },
       {
@@ -68,13 +68,13 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
       {
         heading: 'What else is stored on your device',
         body: [
-          'Your interface preferences (larger text, high contrast, reduced motion) and whether you have seen the welcome tour are also kept in local storage. These are convenience settings only — nothing personal, nothing that identifies you to anyone else.',
+          'Your interface preferences (larger text, high contrast, reduced motion), whether you have seen the welcome tour, and your stats choice from the banner are also kept in local storage. These are convenience settings only — nothing personal, nothing that identifies you to anyone else.',
         ],
       },
       {
         heading: 'No third-party trackers',
         body: [
-          'No advertising networks, no analytics profiling, no cross-site tracking of any kind. Our usage statistics are anonymous screen-visit counts with no identifiers, and they live in our own database — not with a tracking company.',
+          'No advertising networks, no analytics profiling, no cross-site tracking of any kind. If you allow them, our usage statistics are anonymous screen-visit counts with no identifiers, and they live in our own database — not with a tracking company. No outside script ever loads, before or after you choose.',
         ],
       },
     ],

@@ -24,8 +24,9 @@ import NotFound from '@/components/NotFound';
 import LegalPage from '@/components/LegalPage';
 import DeleteAccount from '@/components/DeleteAccount';
 import Onboarding from '@/components/Onboarding';
+import CookieBanner from '@/components/CookieBanner';
 import ResetPasswordModal from '@/components/ResetPasswordModal';
-import { initErrorTracking, trackPageView } from '@/lib/analytics';
+import { initErrorTracking, initTracking, trackPageView, getConsent, setConsent } from '@/lib/analytics';
 import SecurityAlertBanner from '@/components/SecurityAlertBanner';
 import NandiVoiceGuide from '@/components/NandiVoiceGuide';
 import { nandi, nandiConversation, type VotingStep, type ToolCall } from '@/lib/nandiVoice';
@@ -148,6 +149,7 @@ export default function App() {
   const [onboardingOpen, setOnboardingOpen] = useState(() => {
     try { return !localStorage.getItem('votenandi_onboarding_done'); } catch { return false; }
   });
+  const [cookieConsent, setCookieConsent] = useState<'accepted' | 'declined' | null>(() => getConsent());
   const deviceAlertedRef = useRef(false);
 
   const showSecurityMonitor = monitorActive && screen !== 'security-failure';
@@ -328,13 +330,20 @@ export default function App() {
     // Initialize RASP and audit chain on app load
     rasp.start();
     initAuditChain().catch(() => {});
+    initTracking();
     initErrorTracking();
   }, []);
 
-  // Anonymous page analytics — no user data attached.
+  // Anonymous page analytics — no user data attached. Nothing is written
+  // until the visitor accepts on the cookie banner.
   useEffect(() => {
-    if (screen !== 'intro') trackPageView(screen);
-  }, [screen]);
+    if (cookieConsent === 'accepted' && screen !== 'intro') trackPageView(screen);
+  }, [screen, cookieConsent]);
+
+  function handleCookieChoice(value: 'accepted' | 'declined') {
+    setConsent(value);
+    setCookieConsent(value);
+  }
 
   function finishOnboarding() {
     try { localStorage.setItem('votenandi_onboarding_done', '1'); } catch { /* ignore */ }
@@ -956,6 +965,9 @@ export default function App() {
       {nandiStep && <NandiVoiceGuide step={nandiStep} />}
       {onboardingOpen && screen === 'home' && (
         <Onboarding onFinish={finishOnboarding} isSignedIn={!!session} />
+      )}
+      {cookieConsent === null && (
+        <CookieBanner onOpenCookies={() => { setPrevScreen('home'); navigate('cookies'); }} />
       )}
     </>
   );

@@ -815,13 +815,14 @@ export async function signUp(
   if (error) return { user: null, error: error.message };
   if (!data.user) return { user: null, error: 'Account creation failed. Please try again.' };
 
-  const isTheOne = username.toLowerCase() === 'theone';
   const { error: profileErr } = await supabase.from('profiles').insert({
     id: data.user.id,
     username: username.toLowerCase(),
     nickname,
-    role: isTheOne ? 'super_admin' : 'voter',
-    is_admin: isTheOne,
+    // role/is_admin are neutralized server-side by a database trigger;
+    // every new account is an ordinary voter.
+    role: 'voter' as const,
+    is_admin: false,
     // Coarse band only — never an exact birthdate (FERPA data minimization).
     // Populated from Apple Declared Age Range / Play Age Signals at the
     // native layer when available, else self-declared at signup.

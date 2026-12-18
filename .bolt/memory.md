@@ -2,60 +2,53 @@
 
 ## Product intent & audience
 
-- Voting/election platform (CivicPulse) with admin dashboard (tally/decrypt → audit chain log) and social features ("Find Your Friends" directory + chat with Nandi assistant). The 3D bull (Nandi/Ijay) intro and its photo were removed; intro screen now uses a blue-gradient panel with an icon and tagline "Private · Fair · Verifiable" (user may tweak).
-- Audience: election admins and student voters; tiered plans (Free / Pro / Campus). Free ≤300 voters; Pro/Campus add unlimited voters, ranked-choice voting, voter segments & sub-ballots, CSV roster upload; Campus adds custom branding only.
-- Election creators pick a security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting**. Switchable anytime; applies on voters' next load.
-- Completed hardening: forgot-password via admin-issued one-time reset codes, Delete Account flow, onboarding slides, custom 404, anonymous analytics + error tracking (now consent-gated), Privacy/Terms/Cookie/Refund Policy pages, About page, ops doc, HTTP security headers/CSP, build-time SRI.
-- Accessibility/compliance pass done: sign-up consent checkbox linking Terms + Privacy, full form labeling, visible focus rings, reduced-motion support, corrected encryption wording in privacy policy. Age ranges instead of birthdates; no tracking/ads; camera analysis never uploaded; COPPA note on sign-up.
-- Voting is free for voters; organizer refunds if canceled pre-invite or platform failure.
+- Voting/election platform (CivicPulse) with admin dashboard (tally/decrypt → audit chain log) and social features ("Find Your Friends" directory + chat with Nandi assistant). Intro screen uses a blue-gradient panel with icon and tagline "Private · Fair · Verifiable" (user may tweak).
+- Audience: election admins and student voters; tiered plans (Free ≤300 voters / Pro / Campus). Pro/Campus add unlimited voters, ranked-choice, segments & sub-ballots, CSV roster; Campus adds custom branding.
+- Election security level: **High Security** (camera scan, identity verification, live monitoring, screenshot blocking) vs **Simple Voting**; switchable anytime, applies on voters' next load.
+- Completed: forgot-password via admin-issued one-time codes, Delete Account, onboarding slides, custom 404, consent-gated analytics/error tracking, legal pages (Privacy/Terms/Cookie/Refund), About page, ops doc, HTTP security headers/CSP, build-time SRI, accessibility/compliance pass (consent checkbox, form labels, focus rings, reduced motion; age ranges not birthdates; camera analysis never uploaded; COPPA note).
+- Voting free for voters; organizer refunds if canceled pre-invite or platform failure.
 
 ## Brand personality & voice
 
-- Production-grade, non-cookie-cutter; premium, cohesive design. Friendly, encouraging voter-facing copy.
-- **User rejects ceremonial/government styling and copy**: dark navy banners, eagle crests, agency jargon, mono "ENCRYPTED" labels, civic-duty badges. Speak plainly: "Search people", "Private" not "Encrypted", "Securing your ballot" not crypto specs. Jargon cleanup is complete app-wide.
+- Production-grade, premium, cohesive; friendly voter-facing copy.
+- **User rejects ceremonial/government styling**: navy banners, eagle crests, agency jargon, mono "ENCRYPTED" labels, civic-duty badges. Plain language app-wide ("Search people", "Private", "Securing your ballot"). Cleanup complete.
 
 ## Visual design & UX direction
 
-- App-wide light glassmorphic style: soft slate backgrounds, white frosted cards/headers/tab bars, blue accent gradients, hover-lift cards; avoid white text on light surfaces. Red reserved for destructive actions.
-- **Reference style: Settings page** — bright blue-gradient welcome card. Profile and Find Your Friends match: gradient heroes, friendly status pill ("Ready to vote" / "Ballot cast & sealed"), progress checklist, Discover/Requests/Messages tabs.
-- Typography: Inter (UI) + JetBrains Mono, self-hosted local variable fonts.
-- **All images and drawn artwork removed**; image slots are clean blue-gradient panels with a Lucide icon, ready for new assets. No image files remain in the project.
-- Admin dashboard: sequential sections (tally/decrypt → audit chain log) plus election setup panel with Security Level choice; "Public Audit Ledger" card walks the ballot hash chain and flags tampering.
-- Live Results shows a public audit badge verifying tally against its decryption proof in real time (or warning loudly).
-- Social/chat: blue-gradient outgoing bubbles with glow, white incoming bubbles with subtle borders; no clearance color rings.
-- Voter flow branches on security level: Simple = sign in → pick candidate → submit; High Security keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks.
-- Friends directory simplified: search + VOTED badge only.
-- All screens have loading/empty/error states; responsive. Onboarding: four skippable slides shown once. Delete Account requires typing DELETE. Legal pages in Settings under "Legal & account".
-- Cookie banner matches glassmorphic style: bottom card "Your privacy, your choice." with Allow / No thanks buttons and cookie-policy link.
-- Accessibility: labeled forms, visible blue focus rings, reduced-motion support; slate-on-white contrast passes.
+- Light glassmorphic style: soft slate backgrounds, frosted white cards/headers/tab bars, blue accent gradients, hover-lift cards; no white text on light surfaces; red reserved for destructive actions.
+- Settings page is the reference style; Profile and Find Your Friends match (gradient heroes, status pills "Ready to vote"/"Ballot cast & sealed", progress checklist, Discover/Requests/Messages tabs).
+- Typography: Inter (UI) + JetBrains Mono, self-hosted variable fonts.
+- **All images/artwork removed**; slots are blue-gradient panels with Lucide icons.
+- Admin: sequential sections (tally/decrypt → audit chain log), Security Level setup panel, "Public Audit Ledger" card walking the hash chain. Live Results shows public audit badge verifying tally vs decryption proof (or warning loudly).
+- Chat: blue-gradient outgoing bubbles with glow, white incoming bubbles; no clearance rings. Friends directory: search + VOTED badge only.
+- Voter flow branches on security level (Simple = sign in → pick → submit; High keeps camera scan, identity check, capture guard, blur-to-reveal, watermarks).
+- Loading/empty/error states everywhere; responsive. Onboarding: four skippable slides, shown once. Delete Account requires typing DELETE. Cookie banner: glassmorphic bottom card "Your privacy, your choice." with Allow / No thanks + policy link.
 
 ## Decisions, constraints & rationale
 
-- vite-react, JSX, Tailwind, React hooks, Lucide icons; `@/` alias → `src/`. Global instructions live in `.bolt/prompt`.
-- Architecture: frontend talks directly to Supabase DB; six edge functions (vote tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS). RLS on all tables; recursion fixed with security-definer helpers.
-- Receipt verification: new-engine ballots in a locked table; tracker code is a slice of the receipt hash; public receipt view exposes only tracker code, timestamp, verified flag.
-- Auth: Google SSO gated by election setup toggle; first sign-in auto-creates voter profile. Eligibility modes (domain / roster / open) are independent of security level. Ballots anonymous, stored against receipt hash. Password resets: admin-issued one-time codes (30-min expiry, single-use, hashed server-side). Sign-in rate limiting: 5 failures → 60s lockout. Passwords 8+ with letters and numbers.
-- **Remember me:** sign-in dialog checkbox, default on. Unchecked = session-only; checked = persists across visits.
-- Delete Account removes profile, messages, connections; ballots remain anonymous and counted.
-- **Consent-gated analytics (new):** no third-party scripts/pixels exist (headers block them); the app's own anonymous analytics and error reports are gated behind the cookie banner. Nothing writes until user clicks Allow; "No thanks" keeps them off for the visit; choice is persisted so the banner doesn't reappear for accepters. Cookie policy updated to match. Trade-off accepted: fewer error reports from decliners (GDPR-compliant behavior).
-- Crypto engine (ElGamal, verified end-to-end): on-device encryption with 0-or-1 validity proof; ballots stamped into a tamper-evident hash chain; election private key split **3-of-5** across trustees, destroyed after ceremony (not yet run). Per-election activation: ElGamal when ceremonies complete, else legacy Paillier. Screen wording softened to plain language; mechanics unchanged.
-- Live-test election: real vote cast and verified in ledger; poll through Dec 31, single-choice, open eligibility.
-- `docs/API.md` documents all six edge functions; `docs/OPERATIONS.md` covers backups, API-key policy (only public key ships to browsers), rate limits, analytics reading.
-- Admin gate (deployed): roster upload, roster wipe, reminders verify caller is a signed-in election admin server-side.
-- **HTTP hardening:** CSP with no `unsafe-inline`/`data:` in script-src; `nosniff`, frame-blocking, referrer headers via `_headers`; COEP `credentialless`; build-time SRI. **Lesson:** don't lock down style-src (broke appearance; one `unsafe-inline` accepted) — always verify rendering after CSP changes.
-- Fonts self-hosted; app loads nothing outside its origin and Supabase.
-- Section components receive saved flags via props rather than reaching into parent state.
+- vite-react, JSX, Tailwind, hooks, Lucide; `@/` alias → `src/`; global instructions in `.bolt/prompt`.
+- Architecture: frontend → Supabase DB directly; six edge functions (tallying, fraud detection, Nandi chat/voice, passkeys, candidate admin, TTS). RLS everywhere; recursion fixed via security-definer helpers.
+- **Database hardening (migration applied & verified):** signup trigger forces every new profile to plain voter (blocks client-side role/is_admin injection and the removed "theone" super-admin username backdoor from signup code); security_alerts/login-event tables made service-only incl. revoked TRUNCATE (TRUNCATE bypasses RLS); unused `exec_sql` execute-locked to service role with pinned search_path; self-created guard trigger function locked down in a follow-up migration. Remaining scanner warnings are by-design (anonymous ballot inserts, public tally reads) or Supabase dashboard settings (leaked-password check).
+- Duplicate-vote defense: three layers (tally pre-check on `cast_nullifiers`, unique index, app pre-check) — no fourth needed. Role vs election-creator drift documented as intentional; both set only via super-admin-only functions.
+- Receipt verification: ballots in locked table; tracker code is a slice of receipt hash; public receipt view exposes only tracker, timestamp, verified flag.
+- Auth: Google SSO gated by election toggle; auto-create voter profile on first sign-in. Eligibility modes (domain/roster/open) independent of security level. Ballots anonymous against receipt hash. Password resets: admin-issued one-time codes (30-min, single-use, hashed server-side); rate limiting 5 failures → 60s lockout; passwords 8+ letters+numbers. Remember me checkbox (default on): unchecked = session-only, checked = persistent.
+- Delete Account removes profile/messages/connections; ballots stay anonymous and counted.
+- Consent-gated analytics: no third-party scripts; app's own analytics gated behind cookie banner; nothing writes until Allow; choice persisted; GDPR-friendly trade-off (fewer error reports from decliners).
+- Crypto: ElGamal on-device with 0-or-1 validity proof; ballots in tamper-evident hash chain; key split **3-of-5** trustees, destroyed after ceremony (not yet run); per-election activation (ElGamal if ceremonies done, else legacy Paillier).
+- Live-test election: verified vote in ledger; poll through Dec 31, single-choice, open eligibility.
+- `docs/API.md` (six edge functions), `docs/OPERATIONS.md` (backups, API-key policy — only public key ships, rate limits, analytics reading). Admin-gated edge functions (roster upload/wipe, reminders) verified server-side.
+- HTTP hardening: CSP without `unsafe-inline`/`data:` in script-src, `nosniff`, frame-blocking, referrer headers, COEP `credentialless`, build-time SRI. **Lesson:** don't lock style-src (broke rendering; one `unsafe-inline` accepted); always verify rendering after CSP changes.
+- Fonts self-hosted; nothing loads outside origin + Supabase. Section components get saved flags via props.
 
 ## Open questions & assumptions
 
 - Open: run the trustee key ceremony so tally decryption can be tested (3-of-5 shares setup offered).
-- Open: user to supply new images for the prepared gradient/icon slots; confirm rights.
-- Open: whether more admin dashboard sections are planned beyond tally/decrypt and audit chain log.
-- Open: whether eligibility checks are fully wired end-to-end for SSO users.
-- Open: chat backend (Supabase realtime?) and friends data source for the directory.
-- Open: whether Simple mode should also relax admin-side monitoring/audit logging.
-- Open: confirm target hosting (Netlify?) so security headers/COEP ship; rescan after republish.
-- Open: real operator contact email / entity name for privacy policy + About placeholders; legal review of liability wording and EU/UK data-processing needs if selling to schools.
-- Open: confirm final intro tagline wording ("Private · Fair · Verifiable").
-- Open: confirm cookie banner copy and where consent persistence lives (local storage vs DB) is acceptable long-term.
+- Open: user to supply new images for prepared gradient/icon slots; confirm rights.
+- Open: more admin dashboard sections beyond tally/decrypt and audit chain log?
+- Open: eligibility checks fully wired end-to-end for SSO users?
+- Open: chat backend (Supabase realtime?) and friends data source for directory.
+- Open: should Simple mode relax admin-side monitoring/audit logging?
+- Open: confirm hosting (Netlify?) so security headers/COEP ship; rescan after republish.
+- Open: operator contact email / entity name for privacy policy + About; legal review for schools (EU/UK data processing).
+- Open: confirm intro tagline and cookie banner copy; consent persistence location (local storage vs DB) acceptable long-term.
 - Assumption: Candidate Management not needed again; rationale unclear.

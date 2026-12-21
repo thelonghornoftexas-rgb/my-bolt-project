@@ -7,6 +7,7 @@ import {
   Fingerprint, KeyRound, Zap,
 } from 'lucide-react';
 import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
+import BallotBox3D from '@/components/Hero3D';
 import ComplianceNotice from '@/components/ComplianceNotice';
 
 interface Props {
@@ -266,7 +267,8 @@ export default function CivicPulseHome({
         <section className="relative overflow-hidden px-5 pt-16 pb-12 sm:pt-24 sm:pb-20">
           <div className="absolute inset-0 grid-bg opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-50" />
-          <div className="relative max-w-3xl mx-auto text-center">
+          <div className="relative max-w-5xl mx-auto grid lg:grid-cols-2 gap-10 items-center text-center">
+            <div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 border border-primary-100 mb-6">
               <Sparkles size={14} className="text-primary-600" />
               <span className="text-xs font-medium text-primary-700">Voting your community can trust</span>
@@ -305,6 +307,8 @@ export default function CivicPulseHome({
                 </div>
               ))}
             </div>
+            </div>
+            <BallotBox3D hasVoted={!!profile?.has_voted} />
           </div>
         </section>
 

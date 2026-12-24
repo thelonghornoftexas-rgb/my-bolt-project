@@ -336,3 +336,5 @@ Sequenced so each step is shippable on its own:
    dashboard section.
 
 *Prepared 2026-12-24. Review with counsel before relying on any clause.*
+
+Individual accounts are strictly for users aged 13 and older. If we learn that a user under 13 has created an individual account without verified school authorization, we will immediately delete the account and all associated data

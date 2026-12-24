@@ -417,7 +417,7 @@ export default function AdminDashboard({ onBack }: Props) {
           <>
             <ElectionSetupPanel electionId={electionId} rosterCount={rosterCount} onRefresh={() => refresh(true)} />
 
-            <BallotSetupPanel onRefresh={() => refresh(true)} />
+            <BallotSetupPanel electionId={electionId} onRefresh={() => refresh(true)} />
 
             {/* KPI cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">

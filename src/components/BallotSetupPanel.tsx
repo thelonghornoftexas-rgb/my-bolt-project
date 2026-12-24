@@ -6,6 +6,7 @@ import {
 import { fetchCandidates, supabase, type CandidateRow } from '@/lib/supabase';
 
 interface Props {
+  electionId: string;
   onRefresh: () => void;
 }
 
@@ -27,7 +28,7 @@ async function adminFetch(path: string, body?: unknown): Promise<Response> {
   });
 }
 
-export default function BallotSetupPanel({ onRefresh }: Props) {
+export default function BallotSetupPanel({ electionId, onRefresh }: Props) {
   const [candidates, setCandidates] = useState<CandidateRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -96,8 +97,8 @@ export default function BallotSetupPanel({ onRefresh }: Props) {
       const isEdit = edit?.mode === 'edit' && edit.id;
       const url = isEdit ? `${CANDIDATE_ADMIN_URL}/update` : `${CANDIDATE_ADMIN_URL}/create`;
       const body = isEdit
-        ? { id: edit.id, candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null }
-        : { candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null };
+        ? { id: edit.id, candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null, election_id: electionId }
+        : { candidate_name: name, party, contest_name: contest, precinct_scope: scope, description: description || null, election_id: electionId };
 
       const res = await adminFetch(isEdit ? 'update' : 'create', body);
 
@@ -125,7 +126,7 @@ export default function BallotSetupPanel({ onRefresh }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const res = await adminFetch('delete', { id });
+      const res = await adminFetch('delete', { id, election_id: electionId });
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Delete failed' }));
         setError(err.error ?? `Delete failed (${res.status})`);

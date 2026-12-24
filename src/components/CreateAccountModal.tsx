@@ -68,7 +68,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
-  const [age, setAge] = useState<AgeResult | 'ask' | 'loading'>('loading');
+  const [age, setAge] = useState<AgeResult | 'picked-under-13' | 'ask' | 'loading'>('loading');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -221,6 +221,12 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
             <div className="text-center mt-4">
               {age === 'loading' && <p className="text-sm text-slate-500">Checking…</p>}
               {age === 'under-13' && <p className="text-sm text-slate-700">Sorry, you can’t create or sign in to a CivicPulse account.</p>}
+              {age === 'picked-under-13' && (
+                <>
+                  <p className="text-sm text-slate-700 mb-4">You must be 13 or older to use CivicPulse.</p>
+                  <button type="button" onClick={() => setAge('ask')} className="cp-btn-primary w-full">Go back</button>
+                </>
+              )}
               {age === 'verify' && <p className="text-sm text-slate-700">Open the Google Play Store to confirm your age, then try again.</p>}
               {age === 'ask' && (
                 <>
@@ -228,7 +234,7 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
                   <div className="grid grid-cols-3 gap-2">
                     {(['under-13', '13-17', '18+'] as const).map(band => (
                       <button key={band} type="button"
-                        onClick={() => { if (band === 'under-13') setBlocked(true); setAge(band); }}
+                        onClick={() => setAge(band === 'under-13' ? 'picked-under-13' : band)}
                         className="py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300">
                         {band === 'under-13' ? 'Under 13' : band === '13-17' ? '13–17' : '18+'}
                       </button>

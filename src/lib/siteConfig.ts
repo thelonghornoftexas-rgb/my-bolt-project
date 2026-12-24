@@ -1,1 +1,1 @@
-export const SUPPORT_EMAIL = 'support@civicpulse.app';
+export const SUPPORT_EMAIL = 'ijayvarshan@gmail.com';

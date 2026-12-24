@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { fetchLiveTally, uploadAvatar, supabase, type TallyRow, type Profile } from '@/lib/supabase';
 import BallotBox3D from '@/components/Hero3D';
+import SiteFooter from '@/components/SiteFooter';
 import ComplianceNotice from '@/components/ComplianceNotice';
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
   profile: Profile | null;
   onOpenProfile: (p: Profile) => void;
   canSeeResults: boolean;
+  onOpenLegal: (kind: 'privacy' | 'cookies' | 'terms' | 'dpa') => void;
 }
 
 type OrgType = 'high-school' | 'college' | 'corporate' | 'national';
@@ -70,7 +72,7 @@ const PARTY_COLORS: Record<string, string> = {
 
 export default function CivicPulseHome({
   onBeginVoting, onViewResults, onOpenAccount, onOpenConnect, onSignOut,
-  onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenProfile, profile, canSeeResults,
+  onProfileUpdate, onOpenSettings, onOpenVerify, onOpenAdmin, onOpenProfile, profile, canSeeResults, onOpenLegal,
 }: Props) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [tally, setTally] = useState<TallyRow[]>([]);
@@ -502,6 +504,7 @@ export default function CivicPulseHome({
         <footer className="px-5 py-8 border-t border-slate-200">
           <div className="max-w-6xl mx-auto flex flex-col gap-4">
             <ComplianceNotice compact />
+            <SiteFooter onOpen={onOpenLegal} />
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-primary-900 flex items-center justify-center">

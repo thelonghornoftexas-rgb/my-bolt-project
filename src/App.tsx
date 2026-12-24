@@ -22,7 +22,6 @@ import CaptureProhibitionGuard from '@/components/CaptureProhibitionGuard';
 import SecurityFailure from '@/components/SecurityFailure';
 import NotFound from '@/components/NotFound';
 import LegalPage from '@/components/LegalPage';
-import SiteFooter from '@/components/SiteFooter';
 import DeleteAccount from '@/components/DeleteAccount';
 import Onboarding from '@/components/Onboarding';
 import CookieBanner from '@/components/CookieBanner';
@@ -741,6 +740,7 @@ export default function App() {
             onOpenAdmin={handleOpenAdmin}
             profile={profile}
             canSeeResults={isRegistered || canAccessAdmin(profile)}
+            onOpenLegal={kind => { setPrevScreen('home'); navigate(kind); }}
           />
           <CreateAccountModal
             open={accountModalOpen}
@@ -975,11 +975,6 @@ export default function App() {
       <div key={screen} className={animClass}>
       {screenContent}
       </div>
-      {screen === 'home' && (
-        <SiteFooter
-          onOpen={kind => { setPrevScreen('home'); navigate(kind); }}
-        />
-      )}
       {gazeWarning && showSecurityMonitor && (
         <div className="fixed top-0 left-0 right-0 z-[55] pointer-events-none">
           <div className="mx-auto max-w-2xl mt-2 px-4 pointer-events-auto">

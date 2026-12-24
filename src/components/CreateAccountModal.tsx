@@ -24,11 +24,6 @@ function setBlocked(on: boolean) {
   } catch { /* storage unavailable */ }
 }
 
-function bandFromAge(age: number): AgeResult {
-  if (age < 13) { setBlocked(true); return 'under-13'; }
-  return age < 18 ? '13-17' : '18+';
-}
-
 // Asks Apple/Google first. null means no answer, so ask the user.
 async function checkStoreAge(): Promise<AgeResult | null> {
   if (Capacitor.isNativePlatform()) {
@@ -74,7 +69,6 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   const [success, setSuccess] = useState(false);
   const [fingerprintAvailable, setFingerprintAvailable] = useState(false);
   const [age, setAge] = useState<AgeResult | 'ask' | 'loading'>('loading');
-  const [ageInput, setAgeInput] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -118,8 +112,6 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
   if (!open) return null;
 
   const allowed = age === '13-17' || age === '18+';
-  const typedAge = Number(ageInput);
-  const validAge = Number.isInteger(typedAge) && typedAge > 0 && typedAge < 120;
 
   function handleClose() {
     setUsername(''); setPassword(''); setNickname('');
@@ -232,10 +224,16 @@ export default function CreateAccountModal({ open, onClose, onAuthSuccess, onFor
               {age === 'verify' && <p className="text-sm text-slate-700">Open the Google Play Store to confirm your age, then try again.</p>}
               {age === 'ask' && (
                 <>
-                  <label htmlFor="ca-age" className="block text-sm font-semibold text-primary-900 mb-2">How old are you?</label>
-                  <input id="ca-age" inputMode="numeric" value={ageInput} onChange={e => setAgeInput(e.target.value)} className={`${inputClass} mb-4`} />
-                  <button disabled={!validAge} onClick={() => setAge(bandFromAge(typedAge))}
-                    className="cp-btn-primary w-full disabled:opacity-60">Continue</button>
+                  <p className="text-sm font-semibold text-primary-900 mb-3">Age range</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['under-13', '13-17', '18+'] as const).map(band => (
+                      <button key={band} type="button"
+                        onClick={() => { if (band === 'under-13') setBlocked(true); setAge(band); }}
+                        className="py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300">
+                        {band === 'under-13' ? 'Under 13' : band === '13-17' ? '13–17' : '18+'}
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
             </div>

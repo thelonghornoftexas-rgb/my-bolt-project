@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from '@/lib/siteConfig';
+
 interface LegalPageProps {
   kind: 'privacy' | 'terms' | 'cookies' | 'refund' | 'about' | 'dpa';
   onBack: () => void;
@@ -54,7 +56,7 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
       {
         heading: 'Contact',
         body: [
-          'Questions about this policy can be sent to support@yourdomain.com (placeholder — replace with your real support address before publishing), or to your election administrator, who manages this CivicPulse deployment.',
+          `Questions about this policy can be sent to ${SUPPORT_EMAIL}, or to your election administrator, who manages this CivicPulse deployment.`,
         ],
       },
     ],
@@ -231,7 +233,7 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
           'You decide what data goes in (voter emails or codes, names where a roster is used) and can export or delete it at any time. Voter rosters are purged automatically after results are certified.',
           'Voter anonymity is structural: eligibility records and ballot choices are stored separately, so even organization admins cannot see how any individual voted.',
           'Data lives in our own database in the region selected at deployment, protected by row-level access controls. Subprocessors are limited to the database and hosting provider (Supabase) and are listed on request.',
-          'For privacy requests, deletion requests, or a formal data processing agreement, contact support@yourdomain.com (placeholder — replace with your real support address before publishing).',
+          `For privacy requests, deletion requests, or a formal data processing agreement, contact ${SUPPORT_EMAIL}.`,
         ],
       },
     ],
@@ -272,9 +274,30 @@ export default function LegalPage({ kind, onBack }: LegalPageProps) {
         {page.sections.map(section => (
           <section key={section.heading} className="mb-7">
             <h2 className="text-sm font-bold text-primary-900 mb-2">{section.heading}</h2>
-            {section.body.map((para, i) => (
-              <p key={i} className="text-sm text-slate-600 leading-relaxed mb-2">{para}</p>
-            ))}
+            {section.body.map((para, i) => {
+              const parts = para.split(SUPPORT_EMAIL);
+              return (
+                <p key={i} className="text-sm text-slate-600 leading-relaxed mb-2">
+                  {parts.length === 1
+                    ? para
+                    : parts.map((part, j) =>
+                        j === 0 ? (
+                          part
+                        ) : (
+                          <span key={j}>
+                            <a
+                              href={`mailto:${SUPPORT_EMAIL}`}
+                              className="text-primary-700 font-medium underline underline-offset-2 hover:text-primary-900 transition-colors"
+                            >
+                              {SUPPORT_EMAIL}
+                            </a>
+                            {part}
+                          </span>
+                        ),
+                      )}
+                </p>
+              );
+            })}
           </section>
         ))}
         {kind === 'cookies' && (

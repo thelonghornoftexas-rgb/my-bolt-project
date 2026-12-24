@@ -1,11 +1,11 @@
 import { ShieldCheck } from 'lucide-react';
+import { SUPPORT_EMAIL } from '@/lib/siteConfig';
 
 interface Props {
   onOpen: (kind: 'privacy' | 'cookies' | 'terms' | 'dpa') => void;
-  onContact: () => void;
 }
 
-export default function SiteFooter({ onOpen, onContact }: Props) {
+export default function SiteFooter({ onOpen }: Props) {
   const links: { label: string; kind: 'privacy' | 'cookies' | 'terms' | 'dpa' }[] = [
     { label: 'Privacy Policy', kind: 'privacy' },
     { label: 'Cookie & Storage Notice', kind: 'cookies' },
@@ -27,8 +27,7 @@ export default function SiteFooter({ onOpen, onContact }: Props) {
             </button>
           ))}
           <a
-            href="mailto:support@yourdomain.com"
-            onClick={e => { if (onContact) { e.preventDefault(); onContact(); } }}
+            href={`mailto:${SUPPORT_EMAIL}`}
             className="text-xs font-medium text-slate-500 hover:text-primary-700 transition-colors underline-offset-2 hover:underline"
           >
             Contact

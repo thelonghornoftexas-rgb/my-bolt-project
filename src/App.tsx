@@ -119,8 +119,19 @@ function generateCode() {
   return s;
 }
 
+// Legal pages live at real URLs (/privacy, /terms, …) so they can be linked
+// from app-store listings, emails, and school procurement documents.
+const LEGAL_ROUTES: Record<string, Screen> = {
+  '/privacy': 'privacy',
+  '/terms': 'terms',
+  '/cookies': 'cookies',
+  '/refund': 'refund',
+  '/about': 'about',
+  '/dpa': 'dpa',
+};
+
 export default function App() {
-  const [screen, setScreen] = useState<Screen>('intro');
+  const [screen, setScreen] = useState<Screen>(() => LEGAL_ROUTES[window.location.pathname] ?? 'intro');
   const [voterName, setVoterName] = useState('');
   const [voterId, setVoterId] = useState('');
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>('');
@@ -257,8 +268,33 @@ export default function App() {
 
   function navigate(next: Screen) {
     setNavDirection(FORWARD_SCREENS.has(next) ? 'forward' : 'back');
+    // Keep the address bar in sync so legal pages are linkable and the
+    // browser back button works when arriving from an external link.
+    try {
+      const legalPath = Object.keys(LEGAL_ROUTES).find(p => LEGAL_ROUTES[p] === next);
+      if (legalPath) {
+        if (window.location.pathname !== legalPath) history.pushState({}, '', legalPath);
+      } else if (window.location.pathname !== '/' && window.location.pathname !== '') {
+        history.pushState({}, '', '/');
+      }
+    } catch { /* ignore */ }
     setScreen(next);
   }
+
+  // Browser back/forward buttons: land on the legal page from a link, then
+  // pressing back should leave it (and not show a stale internal screen).
+  useEffect(() => {
+    function onPopState() {
+      const legal = LEGAL_ROUTES[window.location.pathname];
+      if (legal) {
+        setScreen(legal);
+        return;
+      }
+      setScreen(s => (['privacy', 'terms', 'cookies', 'refund', 'about', 'dpa'].includes(s) ? 'home' : s));
+    }
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   function handleSecurityFailure(failedScanKey: string) {
     setSecurityFailureKey(failedScanKey);
@@ -303,7 +339,8 @@ export default function App() {
       setSession(data.session);
       if (data.session) {
         getCurrentProfile().then(p => setProfile(p));
-        setScreen('home');
+        // Don't clobber a legal deep link (/privacy etc.) with the home screen.
+        setScreen(s => (s === 'intro' ? 'home' : s));
       }
       setCheckingAuth(false);
     });
@@ -941,7 +978,6 @@ export default function App() {
       {screen === 'home' && (
         <SiteFooter
           onOpen={kind => { setPrevScreen('home'); navigate(kind); }}
-          onContact={() => { /* mailto handled natively; fallback no-op */ }}
         />
       )}
       {gazeWarning && showSecurityMonitor && (

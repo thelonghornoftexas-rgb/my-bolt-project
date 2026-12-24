@@ -3,11 +3,13 @@ import { setConsent } from '@/lib/analytics';
 
 interface Props {
   onOpenCookies: () => void;
+  onChoose: (value: 'accepted' | 'declined') => void;
 }
 
-export default function CookieBanner({ onOpenCookies }: Props) {
+export default function CookieBanner({ onOpenCookies, onChoose }: Props) {
   function choose(value: 'accepted' | 'declined') {
     setConsent(value);
+    onChoose(value);
   }
 
   return (

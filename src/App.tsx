@@ -1008,7 +1008,10 @@ export default function App() {
         <Onboarding onFinish={finishOnboarding} isSignedIn={!!session} />
       )}
       {cookieConsent === null && (
-        <CookieBanner onOpenCookies={() => { setPrevScreen('home'); navigate('cookies'); }} />
+        <CookieBanner
+          onOpenCookies={() => { setPrevScreen('home'); navigate('cookies'); }}
+          onChoose={handleCookieChoice}
+        />
       )}
     </>
   );

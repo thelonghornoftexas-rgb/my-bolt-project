@@ -415,7 +415,7 @@ export default function AdminDashboard({ onBack }: Props) {
           </div>
         ) : (
           <>
-            <ElectionSetupPanel rosterCount={rosterCount} onRefresh={() => refresh(true)} />
+            <ElectionSetupPanel electionId={electionId} rosterCount={rosterCount} onRefresh={() => refresh(true)} />
 
             <BallotSetupPanel onRefresh={() => refresh(true)} />
 

@@ -5,14 +5,13 @@ import {
 } from '@/lib/supabase';
 import { parseRosterCsv, TIER_INFO, FREE_TIER_VOTER_CAP, type ElectionTier, type EligibilityMode, type VotingMode, type SecurityLevel } from '@/lib/rcv';
 
-const ELECTION_ID = 'student-council-2026';
-
 interface Props {
+  electionId: string;
   rosterCount: number;
   onRefresh: () => void;
 }
 
-export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
+export default function ElectionSetupPanel({ electionId, rosterCount, onRefresh }: Props) {
   const [settings, setSettings] = useState<{
     voting_mode: VotingMode;
     eligibility_mode: EligibilityMode;
@@ -35,7 +34,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
   const [addingVoter, setAddingVoter] = useState(false);
 
   const load = useCallback(async () => {
-    const s = await fetchElectionSettings(ELECTION_ID);
+    const s = await fetchElectionSettings(electionId);
     if (s) {
       setSettings({
         voting_mode: s.voting_mode,
@@ -50,7 +49,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     } else {
       setSettings({ voting_mode: 'standard', eligibility_mode: 'open', allowed_domain: null, tier: 'free', roster_wiped: false, sso_enabled: false, sso_provider: null, security_level: 'high' });
     }
-  }, []);
+  }, [electionId]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -60,7 +59,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
     setSettings(next);
     setSaving(true);
     const { error } = await saveElectionSettings({
-      election_id: ELECTION_ID,
+      election_id: electionId,
       voting_mode: next.voting_mode,
       eligibility_mode: next.eligibility_mode,
       allowed_domain: next.eligibility_mode === 'domain' ? next.allowed_domain : null,
@@ -103,7 +102,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ electionId: ELECTION_ID, voters }),
+        body: JSON.stringify({ electionId, voters }),
       });
       if (!res.ok) {
         setUploadMsg(`Upload failed (${res.status}).`);
@@ -138,7 +137,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ electionId: ELECTION_ID, voters: [{ voterKey, segment: null }] }),
+        body: JSON.stringify({ electionId, voters: [{ voterKey, segment: null }] }),
       });
       if (!res.ok) {
         setUploadMsg(`Could not add the voter (${res.status}).`);
@@ -157,7 +156,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
 
   async function handleWipe() {
     setWiping(true);
-    const { error } = await triggerDataWipe(ELECTION_ID);
+    const { error } = await triggerDataWipe(electionId);
     setWiping(false);
     setWipeConfirm(false);
     if (error) {
@@ -171,7 +170,7 @@ export default function ElectionSetupPanel({ rosterCount, onRefresh }: Props) {
   async function handleRemind() {
     setReminding(true);
     setRemindMsg(null);
-    const { reminded, error } = await triggerReminders(ELECTION_ID);
+    const { reminded, error } = await triggerReminders(electionId);
     setReminding(false);
     setRemindMsg(error ?? `Reminders queued for ${reminded} eligible voter${reminded === 1 ? '' : 's'} who has not voted yet.`);
   }

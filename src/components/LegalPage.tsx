@@ -8,7 +8,7 @@ interface LegalPageProps {
 const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; sections: { heading: string; body: string[] }[]; table?: { name: string; purpose: string; expires: string }[] }> = {
   privacy: {
     title: 'Privacy Policy',
-    updated: 'December 14, 2026',
+    updated: 'December 25, 2026',
     sections: [
       {
         heading: 'What we collect',
@@ -31,7 +31,8 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
         body: [
           'Student data is never sold, never used for advertising, and never shared with third parties. Education records such as voter rosters belong to the school or organization that uploaded them — not to CivicPulse.',
           'School administrators control their own election data: they decide who is on the voter list, can export or delete it, and are responsible for any parental-consent requirements at their institution.',
-          'We collect no birthdates. For participants under 13, the app asks the school to confirm consent per its own policy. Age signals from the App Store or Google Play are honored where provided. Camera and microphone analysis in high-security elections runs on the voter’s device only — recordings are never uploaded.',
+          'We collect no birthdates — only a coarse age range, used solely to apply minor-privacy protections. Age signals from the App Store or Google Play are honored where provided. Accounts for children under 13 are not permitted: individual sign-up requires a verified age of at least 13, and we delete any account we learn belongs to a child under 13.',
+          'Elections that include participants under 13 may only be created and run by a verified school administrator, who signs into CivicPulse as an organizer and is responsible for confirming, per that school’s own policies, that consent has been obtained from each child’s parent or guardian before the child participates. Individual (self) sign-up is never available to under-13 users — the age check at sign-up blocks it, and no school-consent pathway exists outside a school-run election.',
         ],
       },
       {
@@ -164,12 +165,19 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
   },
   terms: {
     title: 'Terms of Service',
-    updated: 'December 14, 2026',
+    updated: 'December 25, 2026',
     sections: [
       {
         heading: 'Acceptance',
         body: [
           'By creating a CivicPulse account or casting a ballot, you agree to these terms. CivicPulse is an independent platform for schools, colleges, and corporate organizations — it is not affiliated with any government election authority.',
+        ],
+      },
+      {
+        heading: 'Age requirement and eligibility of minors',
+        body: [
+          'If you are signing up individually, you must be at least 13 years old to create or hold a CivicPulse account, and we verify this with an age check at sign-up plus device age signals where available. Users under 13 may only participate in elections created and run by an official school administrator, and the school — not CivicPulse — is responsible for obtaining any consent required from a parent or guardian before that child participates.',
+          'If you are under 18, your parent or guardian must agree to these terms on your behalf; by using CivicPulse you affirm that this agreement has been obtained. We may suspend any account we learn belongs to a child under 13.',
         ],
       },
       {
@@ -200,6 +208,25 @@ const CONTENT: Record<LegalPageProps['kind'], { title: string; updated: string; 
         heading: 'Election results',
         body: [
           'Results are produced by cryptographic tallying with public verification proofs. CivicPulse provides the tally as recorded by the system; your election administrator is responsible for the election’s official outcome.',
+        ],
+      },
+      {
+        heading: 'Content, moderation, and your license',
+        body: [
+          'You are responsible for content you submit — chat messages, candidate names, descriptions, and election materials. We may remove any content or suspend any user at our sole discretion if it violates these terms, the law, or your organization’s policies, and we may report content that appears illegal to the appropriate authorities. We do not pre-screen chat, but we investigate reports and provide blocking and reporting tools.',
+          'When you submit content to an election you organize, you grant CivicPulse a limited license to store and display it as needed to run the election and publish its results. This license ends when the election data is deleted, except for ballot and audit records, which are kept in anonymous form as described in the Privacy Policy. You keep ownership of your own content.',
+        ],
+      },
+      {
+        heading: 'Intellectual property',
+        body: [
+          'The CivicPulse platform — its software, design, branding, name, and original content — is the property of its creator and is protected by intellectual-property laws. You receive a limited, revocable right to use the service as intended; you may not copy, modify, resell, or create derivative works from the platform itself. Candidate names, party names, and election titles belong to the organizing school or organization.',
+        ],
+      },
+      {
+        heading: 'Governing law and disputes',
+        body: [
+          'These terms and any dispute arising from your use of CivicPulse are governed by the laws of the State of Texas, without regard to its conflict-of-laws rules. You and CivicPulse agree to attempt good-faith resolution through your election administrator or our support address first.',
         ],
       },
       {

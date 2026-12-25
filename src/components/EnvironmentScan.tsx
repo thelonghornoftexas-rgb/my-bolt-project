@@ -59,6 +59,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
   const [items, setItems] = useState<ScanItem[]>(INITIAL_ITEMS);
   const [allPassed, setAllPassed] = useState(false);
   const [anyFailed, setAnyFailed] = useState(false);
+  const [started, setStarted] = useState(false);
   const [personCount, setPersonCount] = useState(0);
   const [audioLevel, setAudioLevel] = useState(0);
   const [audioThreats, setAudioThreats] = useState<AudioThreat[]>([]);
@@ -125,6 +126,7 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
   }, []);
 
   useEffect(() => {
+    if (!started) return;
     cancelledRef.current = false;
     let faceInterval: ReturnType<typeof setInterval> | null = null;
     const mobile = isMobile();
@@ -566,6 +568,10 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  function handleStart() {
+    setStarted(true);
+  }
+
   function handleRetry() {
     streamRef.current?.getTracks().forEach(t => t.stop());
     streamRef.current = null;
@@ -626,6 +632,37 @@ export default function EnvironmentScan({ onComplete, onCancel }: Props) {
           <p className="text-xs sm:text-sm mb-4 leading-relaxed" style={{ color: '#64748b' }}>
             Verifying your surroundings and device integrity. The AI confirms only one face is present, the room is silent, and your browser hasn't been tampered with.
           </p>
+
+          {/* Explicit pre-permission notice — shown before camera/mic activate.
+              Nothing from the camera or microphone is ever recorded or sent. */}
+          {!started && !allPassed && !anyFailed && (
+            <div className="mb-4 p-4 rounded-xl" style={{ background: '#f0f7ff', border: '1px solid #c5defc' }}>
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                  style={{ background: 'rgba(0,102,255,0.1)', border: '1px solid rgba(0,102,255,0.35)', color: '#0066ff' }}>
+                  <ScanFace size={18} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold" style={{ color: '#102a43' }}>
+                    Your camera and microphone are about to turn on
+                  </p>
+                  <p className="text-xs mt-1 leading-relaxed" style={{ color: '#64748b' }}>
+                    The check runs entirely on your device. Nothing is recorded,
+                    saved, or sent to any server — the app only sees live results
+                    like "one face" or "room is silent". Your school or election
+                    administrator never sees video or hears audio. Your browser
+                    will ask you to allow camera and microphone access.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!started && (
+            <button onClick={handleStart} className="cp-btn-primary w-full flex items-center justify-center gap-2 mb-4">
+              <ScanFace size={16} /> Start the check
+            </button>
+          )}
 
           {/* Live camera preview */}
           <div className="mb-3 relative rounded-lg overflow-hidden" style={{ background: '#000', aspectRatio: '4/3' }}>
